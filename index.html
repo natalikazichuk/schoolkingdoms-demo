@@ -2,149 +2,35 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SchoolKingdoms — приклади тестів для 1 класу</title>
-<meta name="description" content="Демо-версія SchoolKingdoms: тренажери, тести та ігри для 1 класу без реєстрації.">
-<link rel="icon" href="favicon-32.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Playfair+Display:wght@800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SchoolKingdoms — скоро демо-тестування</title>
+<meta name="description" content="Демо-версія SchoolKingdoms тимчасово вимкнена. Скоро — демо-тестування.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%B0%3C/text%3E%3C/svg%3E">
 <style>
-:root{--ink:#fff;--gold:#f2c75c;--navy:#1f2f5c;--cream:#ffe9a8;--muted:#cfe0ff}
-*{box-sizing:border-box}
-body{margin:0;font-family:"Nunito",system-ui,sans-serif;color:var(--ink);
-  background:#7cc4fb url("img/bg/klas-1.webp") center bottom/cover fixed no-repeat;min-height:100vh}
-.top{display:flex;align-items:center;gap:10px;padding:5px 12px;background:linear-gradient(180deg,#1f2f5c,#28407a);
-  border-bottom:3px solid var(--gold);color:#fff}
-.top img{height:34px}
-.top b{font-size:1.1rem;letter-spacing:.02em}
-.top span{display:block;font-size:.72rem;letter-spacing:.14em;color:#f2d98a;text-transform:uppercase}
-.badge{margin-left:auto;background:var(--gold);color:var(--navy);font-weight:900;font-size:.75rem;padding:5px 10px;border-radius:999px;white-space:nowrap}
-@media(max-width:480px){.top span{display:none}}
-main{max-width:1080px;margin:0 auto;padding:10px 16px 60px}
-/* панелі й плитки — як картки на сторінці тестів повної версії */
-.glass{background:linear-gradient(165deg,rgba(30,52,92,.62),rgba(12,28,54,.7));
-  border:2px solid rgba(242,199,92,.45);box-shadow:0 12px 30px rgba(0,0,0,.38);
-  backdrop-filter:blur(2px)}
-.hero{border-radius:24px;padding:14px 20px;display:flex;align-items:center;gap:20px;text-align:left}
-.hero img{width:160px;flex:none;margin-left:-6px}
-.hero-text{min-width:0}
-@media(max-width:640px){.hero{flex-direction:column;text-align:center;padding:12px}.hero img{width:170px;margin:0}.hero .chips{justify-content:flex-start}.hero-text{width:100%}}
-.hero h1{margin:6px 0 4px;font-family:"Playfair Display",Georgia,serif;font-weight:800;
-  font-size:clamp(1.4rem,4vw,2rem);color:var(--cream);text-shadow:0 2px 6px rgba(0,0,0,.35)}
-.hero p{margin:0;max-width:640px;font-weight:700;color:var(--muted)}
-.chips{display:flex;flex-wrap:nowrap;gap:5px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chips a{flex:none;white-space:nowrap;background:rgba(255,255,255,.10);border:1.5px solid rgba(242,199,92,.5);border-radius:999px;padding:4px 9px;
-  color:#fff;font-weight:800;text-decoration:none;font-size:.78rem;transition:.15s border-color}
-.chips a:hover{border-color:var(--gold)}
-section{margin-top:22px;border-radius:22px;padding:18px;border-top:6px solid var(--accent,var(--gold))}
-section h2{margin:0 0 12px;font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:1.3rem;
-  display:flex;align-items:center;gap:8px;color:var(--cream);text-shadow:0 2px 6px rgba(0,0,0,.35)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.tile{display:flex;align-items:center;gap:10px;border-radius:16px;padding:12px;color:#fff;text-decoration:none;
-  font-weight:800;line-height:1.25;transition:.15s transform,.15s border-color,.15s box-shadow}
-.tile:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 16px 34px rgba(0,0,0,.46)}
-.tile .ic{font-size:1.6rem;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
-.tile small{display:block;font-weight:700;color:var(--muted);opacity:.85;font-size:.78rem}
-.empty{color:var(--muted);font-weight:700}
-footer{text-align:center;color:#fff;font-weight:700;font-size:.85rem;margin-top:26px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
-footer a{color:var(--cream)}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{display:flex;align-items:center;justify-content:center;padding:24px;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;text-align:center;
+    background:radial-gradient(ellipse at 50% 0%,#2a4a8a 0%,#16294f 55%,#0c1730 100%)}
+  .card{max-width:520px;width:100%;padding:36px 28px;border-radius:24px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-top:4px solid #e0a42a;
+    box-shadow:0 12px 40px rgba(0,0,0,.35)}
+  .logo{font-size:64px;line-height:1}
+  .name{margin-top:6px;font-weight:800;letter-spacing:.5px;color:#ffe08a}
+  h1{margin:18px 0 10px;font-size:clamp(26px,6vw,36px);line-height:1.15}
+  p{margin:0;color:#c7d6ee;font-size:17px;line-height:1.5}
+  .badge{display:inline-block;margin-top:22px;padding:8px 16px;border-radius:999px;
+    background:#e0a42a;color:#1e2a44;font-weight:800;font-size:14px}
 </style>
 </head>
 <body>
-<header class="top">
-  <img src="logo-small.png" alt="">
-  <div><b>SchoolKingdoms</b><span>вивчай · грай · досягай</span></div>
-  <div class="badge">DEMO · 1 клас</div>
-</header>
-
-<main>
-  <div class="hero glass">
-    <img src="logo-big.webp" alt="SchoolKingdoms">
-    <div class="hero-text">
-      <h1>Приклади тестів для 1 класу</h1>
-      <div class="chips" id="chips"></div>
-    </div>
-  </div>
-  <div id="sections"></div>
-  <footer>
-    SchoolKingdoms · гейміфікована освітня платформа ·
-    <a href="prezentaciya.html">відео-презентація</a>
-  </footer>
-</main>
-
-<script>
-var BACK = '&skback=index.html';
-var SUBJECTS = [
-  { id:'math', icon:'🧮', name:'Математика', accent:'#5C6BC0', items:[
-    ['komponenty-game-10','🔢','Компоненти дій','10 рівнів'],
-    ['rozriadnist-game-10','🔟','Десятки і одиниці','10 рівнів'],
-    ['susidy','👫','Цифри-сусіди','числовий ряд'],
-    ['zadachi-diya','❓','Вибери правильну дію','текстові задачі']
-  ]},
-  { id:'ukr', icon:'🌺', name:'Українська мова', accent:'#D6577A', items:[
-    ['ukrainian-abetka','🔤','Українська абетка','тренажер'],
-    ['vchymo-abetku','🅰️','Вчимо абетку','порядок букв'],
-    ['slovnykovi-slova','📖','Словникові слова','1 клас'],
-    ['slovo','🔍','Вгадай слово','гра']
-  ]},
-  { id:'eng', icon:'🔤', name:'English', accent:'#3FB6A8', items:[
-    ['english-reading','📘','Уроки читання','English']
-  ]},
-  { id:'yads', icon:'🌍', name:'Я досліджую світ', accent:'#E0954E', items:[
-    ['dni-tyzhnya','📅','Дні тижня','тренажер-гра'],
-    ['komputer','🖥','Компʼютерний детектив','тренажер'],
-    ['../learn/learn_kompyuter','💡','Вивчаємо: компʼютер','презентація']
-  ]},
-  { id:'fun', icon:'🎡', name:'Дозвілля', accent:'#8E7CC3', items:[
-    ['princesa-kanikuly','👑','Чарівні канікули принцеси','тест'],
-    ['yak-kanikuly','🏖','Як ти проводиш канікули?','тест'],
-    ['yakyy-sport','⚽','Який спорт тобі підходить?','тест']
-  ]}
-];
-var GAMES = [
-  ['zabig','🏃','Королівський Забіг','аркада'],
-  ['zmiyka','🐍','Королівська Змійка','аркада'],
-  ['hrestyky','✕◯','Хрестики-нулики','логіка'],
-  ['shashky','🔴','Королівські шашки','логіка'],
-  ['shakhy','♞','Королівські шахи','логіка'],
-  ['kartynka','🧩','Картинка-пазл','памʼять'],
-  ['pamyat','🧠','Памʼять королівства','памʼять']
-];
-
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function tile(href,ic,name,sub){
-  return '<a class="tile glass" href="'+esc(href)+'"><span class="ic">'+esc(ic)+'</span><span>'+esc(name)+'<small>'+esc(sub)+'</small></span></a>';
-}
-function section(id,icon,name,accent,body){
-  return '<section class="glass" id="'+id+'" style="--accent:'+accent+'"><h2>'+icon+' '+esc(name)+'</h2>'+body+'</section>';
-}
-
-var html = '', chips = '';
-SUBJECTS.forEach(function(s){
-  var tiles = s.items.map(function(it){
-    var p = it[0].indexOf('../') === 0 ? it[0].slice(3) : 'klas-1/' + it[0];
-    return tile(p + '.html?skback=index.html', it[1], it[2], it[3]);
-  }).join('');
-  html += section(s.id, s.icon, s.name, s.accent, '<div class="grid">'+tiles+'</div>');
-  chips += '<a href="#'+s.id+'">'+s.icon+' '+esc(s.name)+'</a>';
-});
-html += section('tests','🎯','Тести','#F2994A','<div class="grid" id="testGrid"><span class="empty">Завантаження…</span></div>');
-html += section('games','🕹','Ігри','#9B6BD6','<div class="grid">'+GAMES.map(function(g){
-  return tile('games/'+g[0]+'.html', g[1], g[2], g[3]);
-}).join('')+'</div>');
-chips += '<a href="#tests">🎯 Тести</a><a href="#games">🕹 Ігри</a>';
-document.getElementById('sections').innerHTML = html;
-document.getElementById('chips').innerHTML = chips;
-
-fetch('data/tests.json').then(function(r){ return r.json(); }).then(function(list){
-  list = list.filter(function(t){ return t.active !== false && Number(t.grade) === 1 && (t.questions || t.levels); });
-  document.getElementById('testGrid').innerHTML = list.length
-    ? list.map(function(t){ return tile('test.html?id='+encodeURIComponent(t.id)+BACK, '📝', t.title, t.subject || 'тест'); }).join('')
-    : '<span class="empty">Тести скоро зʼявляться.</span>';
-}).catch(function(){
-  document.getElementById('testGrid').innerHTML = '<span class="empty">Тести скоро зʼявляться.</span>';
-});
-</script>
+  <main class="card">
+    <div class="logo" aria-hidden="true">🏰</div>
+    <div class="name">SchoolKingdoms</div>
+    <h1>🚧 Скоро демо-тестування</h1>
+    <p>Демо-версію тимчасово вимкнено: готуємо нову, з усіма свіжими тренажерами.</p>
+    <span class="badge">Повертайтеся трохи згодом</span>
+  </main>
 </body>
 </html>

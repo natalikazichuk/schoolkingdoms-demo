@@ -1,10 +1,11 @@
-# SchoolKingdoms — demo (1st grade)
+# 🏰 SchoolKingdoms — демо
 
-Public demo of [SchoolKingdoms](https://github.com/natalikazichuk/schoolkingdoms), a gamified learning platform for kids:
-1st-grade trainers, tests and games, without registration, Hero stats, Arena or a database.
+🚧 **Скоро демо-тестування.** Демо-версію тимчасово вимкнено: готуємо нову.
 
-**Live:** https://natalikazichuk.github.io/schoolkingdoms-demo/
+---
 
-This repository is generated — do not edit by hand. Source and build script:
-`tools/build-demo.mjs` in the main repo (`node tools/build-demo.mjs` → `dist-demo/`),
-checked with `tools/demo-smoke.mjs` (Chromium smoke test, 39/39 pages pass).
+© 2026 Nataliia Kazichuk. All Rights Reserved.
+
+This repository is provided for portfolio and demonstration purposes only.
+No permission is granted to copy, reproduce, modify, distribute, or commercially use any part
+of this project without prior written permission from the author.
