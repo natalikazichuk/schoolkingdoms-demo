@@ -413,6 +413,7 @@ body{background:#9fd3fb url(../img/kran/bg.webp) center bottom/cover no-repeat}
 @keyframes blink{50%{opacity:0}}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 </style>
+<style>.prog-card{display:none!important}</style>
 </head>
 <body>
 <div class="wrap">
@@ -818,7 +819,7 @@ function drawMap(){
   $("map").innerHTML = "";
   LEVELS.forEach((lv,i) => {
     const b = document.createElement("button");
-    const locked = i > S.unlocked;
+    const locked = false;
     const best = S.best[i]|0, k = starCount(i, best);
     b.className = "lvl" + (S.done[i] ? " done" : "") + (locked ? " lock" : "");
     const tag = locked ? "🔒 зачинено" : (best > 0 ? `рекорд ${best} з ${QN(i)}` : `${QN(i)} завдань`);

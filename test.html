@@ -490,7 +490,7 @@ function loadEver(){
   }catch(e){ return {}; }
 }
 function saveJSON(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
-function isUnlocked(i){ if(i<=0) return true; return !!loadDone()[levelId(i-1)]; }
+function isUnlocked(i){ return true; if(i<=0) return true; return !!loadDone()[levelId(i-1)]; }
 
 /* позначити ЦЕЙ тест як пройдений (≥55%); true — якщо це сталося вперше.
    Ключ синхронізується у Firebase разом з рештою localStorage. */

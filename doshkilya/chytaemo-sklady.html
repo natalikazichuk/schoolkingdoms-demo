@@ -380,6 +380,7 @@ h1,h2,h3,.disp{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;letter-
   #printArea .pa-tbl thead th:first-child{background:transparent;border:none}
 }
 </style>
+<style>.prog-card{display:none!important}</style>
 </head>
 <body>
 <div class="wrap">
@@ -621,8 +622,8 @@ function refreshStart(){
   const card=document.getElementById('startProgCard');
   if(card) card.classList.toggle('done',done);            // 100% → зірка «загоряється»
   const gb=document.getElementById('startGamesBtn');
-  gb.textContent=done?'🎮 Гратися в ігри':'🔒 Ігри (вивчи всі склади)';
-  gb.classList.toggle('locked',!done);
+  gb.textContent = true ?'🎮 Гратися в ігри':'🔒 Ігри (вивчи всі склади)';
+  gb.classList.toggle('locked',false);
 }
 
 /* helpers */
@@ -769,7 +770,7 @@ document.addEventListener('keydown',e=>{ if(!document.getElementById('learn').cl
 
 /* хаб ігор */
 function renderGamesHub(){
-  const locked=!allLearned();
+  const locked=false;
   document.getElementById('gamesLock').classList.toggle('on',locked);
   document.getElementById('gamesList').classList.toggle('locked',locked);
   document.getElementById('lockText').textContent='Вивчено '+learnedCount()+' із '+ALL+'. Пройди всі склади — і відкриються 5 ігор!';

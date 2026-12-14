@@ -429,6 +429,7 @@ h1,h2,h3,.disp{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;letter-
 .nline span.no{background:#fbe7e7;border-color:#e06666;color:#b33;text-decoration:line-through}
 .restart-note{font-size:14px;font-weight:800;margin-top:6px;color:#7a5a12}
 </style>
+<style>.prog-card{display:none!important}</style>
 </head>
 <body>
 <div class="wrap">
@@ -703,8 +704,8 @@ function refreshStart(){
   const fill=document.getElementById('startProgFill'); if(fill) fill.style.width=Math.round(n/ALL*100)+'%';
   const card=document.getElementById('startProgCard'); if(card) card.classList.toggle('done',done);
   const gb=document.getElementById('startGamesBtn');
-  gb.textContent = done ? '🎮 Гратися в ігри' : '🔒 Ігри (вивчи всі цифри)';
-  gb.classList.toggle('locked',!done);
+  gb.textContent = true ? '🎮 Гратися в ігри' : '🔒 Ігри (вивчи всі цифри)';
+  gb.classList.toggle('locked',false);
   renderDoneCard();
 }
 /* Що саме дитина отримала за цей тренажер (з PRIZE_KEY). Старе значення '1'
@@ -960,7 +961,7 @@ document.addEventListener('keydown',e=>{
 
 /* ══════ ХАБ ІГОР ══════ */
 function renderGamesHub(){
-  const locked=!allLearned();
+  const locked=false;
   document.getElementById('gamesLock').classList.toggle('on',locked);
   document.getElementById('gamesList').classList.toggle('locked',locked);
   document.getElementById('lockText').textContent=

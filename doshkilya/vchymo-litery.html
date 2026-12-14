@@ -424,6 +424,7 @@ h1,h2,h3,.disp{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;letter-
 }
 
 </style>
+<style>.prog-card{display:none!important}</style>
 </head>
 <body>
 <div class="wrap">
@@ -708,8 +709,8 @@ function refreshStart(){
   const card=document.getElementById('startProgCard');
   if(card) card.classList.toggle('done',done);            // 100% → зірка «загоряється»
   const gb=document.getElementById('startGamesBtn');
-  gb.textContent = done ? '🎮 Гратися в ігри' : '🔒 Ігри (вивчи всі літери)';
-  gb.classList.toggle('locked',!done);
+  gb.textContent = true ? '🎮 Гратися в ігри' : '🔒 Ігри (вивчи всі літери)';
+  gb.classList.toggle('locked',false);
   renderDoneCard();
 }
 
@@ -979,7 +980,7 @@ document.addEventListener('keydown',e=>{
 
 /* ══════ ХАБ ІГОР ══════ */
 function renderGamesHub(){
-  const locked=!allLearned();
+  const locked=false;
   document.getElementById('gamesLock').classList.toggle('on',locked);
   document.getElementById('gamesList').classList.toggle('locked',locked);
   document.getElementById('lockText').textContent=

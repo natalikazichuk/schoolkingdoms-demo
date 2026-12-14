@@ -160,7 +160,7 @@ function drawMap(){
   $("map").innerHTML = "";
   LEVELS.forEach((lv,i)=>{
     const b = document.createElement("button");
-    const locked = i > S.unlocked;
+    const locked = false;
     b.className = "lvl" + (S.done[i]?" done":"") + (locked?" lock":"");
     b.innerHTML = `<span class="n">РІВЕНЬ ${pad(i+1)}</span>${lv.t}
       <span class="tag">${locked ? "зачинено" : (S.done[i] ? "пройдено · повтор без XP" : lv.s)}</span>`;

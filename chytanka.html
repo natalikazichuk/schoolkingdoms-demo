@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Читанка — SchoolKingdoms</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
+<style>
+/* «Читанка» — хаб читання (01.12): Випробування з читання · хвилинка читання · вчимо вірш · бібліотека.
+   Прогрес — з localStorage дитини: sk_read_log (спроби читання), sk_read_learned (вивчені вірші),
+   sk_k5_reports (звіти Випробувань). Ті самі ключі бачать батьки в кабінеті. ?klas=N (поки 1 клас). */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:'Nunito',system-ui,sans-serif;color:#2c2b3a;min-height:100vh;padding:16px 16px calc(96px + env(safe-area-inset-bottom));
+  background:radial-gradient(circle at 12% 8%,rgba(255,212,59,.28),transparent 42%),radial-gradient(circle at 88% 14%,rgba(77,171,247,.26),transparent 44%),
+    radial-gradient(circle at 78% 92%,rgba(204,93,232,.22),transparent 46%),radial-gradient(circle at 8% 86%,rgba(81,207,102,.24),transparent 44%),#fff9ef}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{margin:4px 0 0;text-align:center;font-family:'Fredoka','Nunito',sans-serif;font-size:2rem;color:#1e3a6b}
+.sub{margin:0;text-align:center;color:#6b6a7d;font-weight:700}
+.tile{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;background:#fff;border:3px solid #ece3d2;border-radius:22px;padding:16px;
+  box-shadow:0 6px 0 rgba(44,43,58,.1);transition:.15s}
+.tile:hover{transform:translateY(-2px)}
+.tile .ic{flex:none;width:70px;height:70px;border-radius:20px;display:grid;place-items:center;font-size:2.4rem}
+.tile .tx{flex:1;min-width:0}.tile h2{margin:0;font-family:'Fredoka','Nunito',sans-serif;font-size:1.35rem}
+.tile p{margin:3px 0 0;color:#6b6a7d;font-weight:700;font-size:.92rem;line-height:1.35}
+.tile .st{margin-top:6px;font-weight:800;font-size:.88rem;color:#1f6b3a}
+.tile.exam{flex-wrap:wrap;border-color:#f2c75c;background:linear-gradient(165deg,#fff8e1,#fff)}
+.tile .ic img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.tile .ic.has-img{background:none!important}
+.tile.exam .ic{background:#ffe08a}.ic.b{background:#e6effc}.ic.g{background:#e4f7ec}.ic.p{background:#efe7fb}
+.sems{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.sems a{display:block;text-decoration:none;text-align:center;border-radius:16px;padding:12px 8px;font:700 1.1rem 'Fredoka','Nunito',sans-serif;color:#fff;background:#4dabf7;box-shadow:0 5px 0 #2f8fd6}
+.sems a small{display:block;font:800 .75rem 'Nunito',sans-serif;opacity:.95;margin-top:2px}
+.spark{display:flex;align-items:flex-end;gap:3px;height:34px;margin-top:6px}
+.spark i{flex:1;max-width:22px;background:linear-gradient(180deg,#51cf66,#37a052);border-radius:4px 4px 0 0}
+.note{font-size:.82rem;color:#6b6a7d;font-weight:700;text-align:center}
+.wrap{position:relative}
+.sk-back{position:absolute;left:10px;top:10px;z-index:30;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#2b6cb0;font-size:22px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 3px 8px rgba(60,90,140,.25);display:grid;place-items:center}
+.sk-back:active{transform:translateY(2px)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <button class="sk-back" type="button" onclick="skBack('tests.html')" title="Назад" aria-label="Назад">←</button>
+  <h1>📖 Читанка</h1>
+  <p class="sub" id="sub">1 клас · читаємо, розуміємо, вчимо вірші</p>
+
+  <div class="tile exam">
+    <span class="ic"><img src="img/tr/chytanka-vyprobuvannia.webp" alt="" onload="this.parentNode.classList.add('has-img')" onerror="this.replaceWith('🏆')"></span>
+    <div class="tx"><h2>Випробування з читання</h2>
+      <p>Новий текст: 1 хвилина читання вголос → питання на розуміння. Спершу — оціни себе. Результат побачать батьки.</p></div>
+    <div class="sems" id="sems"></div>
+  </div>
+
+  <a class="tile" id="tMin" href="klas-1/chytannia-vgolos.html?mode=read">
+    <span class="ic b"><img src="img/tr/chytanka-khvylynka.webp" alt="" onload="this.parentNode.classList.add('has-img')" onerror="this.replaceWith('⏱️')"></span>
+    <div class="tx"><h2>Хвилинка читання</h2>
+      <p>Читай уголос 1 хвилину — слова загоряються зеленим. Потім кілька питань, щоб перевірити, чи все зрозуміло.</p>
+      <div class="st" id="minSt"></div><div class="spark" id="spark"></div></div>
+  </a>
+
+  <!-- ⏱️ Читанка з секундоміром (03.12): 1 / 2 хв або весь текст, позначка останнього слова, сл/хв проти орієнтиру -->
+  <a class="tile" id="tSw" href="klas-1/chytannia-sekundomir.html">
+    <span class="ic b"><img src="img/tr/chytanka-sekundomir.webp" alt="" onload="this.parentNode.classList.add('has-img')" onerror="this.replaceWith('⏱️')"></span>
+    <div class="tx"><h2>Читанка з секундоміром</h2>
+      <p>Читай уголос 1 хвилину, 2 хвилини або весь текст — під секундомір. Потім торкнись слова, де зупинився, і побач свою швидкість.</p></div>
+  </a>
+
+  <a class="tile" href="klas-1/chytannia-vgolos.html?mode=learn">
+    <span class="ic g"><img src="img/tr/chytanka-virsh.webp" alt="" onload="this.parentNode.classList.add('has-img')" onerror="this.replaceWith('🧠')"></span>
+    <div class="tx"><h2>Вчимо вірш</h2>
+      <p>Слухай і повторюй: весь текст → перші літери → лише картинки. Потім «Розказати» напамʼять — і вірш вивчено!</p>
+      <div class="st" id="learnSt"></div></div>
+  </a>
+
+  <a class="tile" href="biblioteka.html">
+    <span class="ic p"><img src="img/tr/chytanka-biblioteka.webp" alt="" onload="this.parentNode.classList.add('has-img')" onerror="this.replaceWith('📚')"></span>
+    <div class="tx"><h2>Бібліотека</h2>
+      <p>Книжки з картинками: читай сторінку — відповідай на питання. Прочитане потрапляє в читацький щоденник.</p></div>
+  </a>
+  <p class="note">Тексти, вірші й книги додає адміністратор в адмінці «Читанка». Батьки бачать швидкість читання, розуміння й вивчені вірші в кабінеті.</p>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var KLAS = +((/[?&]klas=(\d)/.exec(location.search) || [])[1] || 1);
+  function get(k, d){ try{ return JSON.parse(localStorage.getItem(k) || 'null') || d; }catch(e){ return d; } }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  document.getElementById('sub').textContent = KLAS + ' клас · читаємо, розуміємо, вчимо вірші';
+  // «Хвилинка» й «Вивчити вірш» — тексти цього класу
+  document.querySelectorAll('a[href^="klas-1/chytannia-vgolos.html?mode="]').forEach(function(a){ a.href = a.getAttribute('href') + '&klas=' + KLAS; });
+  var sw = document.getElementById('tSw'); if(sw) sw.href = 'klas-1/chytannia-sekundomir.html?klas=' + KLAS;
+  // Випробування: останній результат кожного семестру
+  var reps = get('sk_k5_reports', []);
+  if(!Array.isArray(reps)) reps = [];
+  document.getElementById('sems').innerHTML = ['s1', 's2'].map(function(sem, i){
+    var r = reps.filter(function(x){ return x && x.kind === 'read' && x.title && x.title.indexOf((i + 1) + ' семестр') >= 0; })[0];
+    return '<a href="klas-1/chytannia-vgolos.html?exam=' + sem + '&klas=' + KLAS + '">' + (i + 1) + ' семестр'
+      + '<small>' + (r ? '✅ ' + esc(r.wpm) + ' сл/хв · ' + esc(r.score) + '/' + esc(r.total) + ' · ' + esc(r.date || '') : 'ще не проходив(ла)') + '</small></a>';
+  }).join('');
+  // хвилинка: останні спроби читання
+  var log = get('sk_read_log', { a: [] }).a || [];
+  var reads = log.filter(function(x){ return x && x.m === 'read' && x.wpm > 0; });
+  if(reads.length){
+    var last = reads[reads.length - 1], best = Math.max.apply(null, reads.map(function(x){ return x.wpm; }));
+    document.getElementById('minSt').textContent = '📈 Остання: ' + last.wpm + ' сл/хв · рекорд ' + best + (last.q ? ' · розуміння ' + last.ok + '/' + last.q : '');
+    var tail = reads.slice(-10), mx = Math.max.apply(null, tail.map(function(x){ return x.wpm; })) || 1;
+    document.getElementById('spark').innerHTML = tail.map(function(x){ return '<i title="' + x.wpm + ' сл/хв" style="height:' + Math.max(8, Math.round(x.wpm / mx * 100)) + '%"></i>'; }).join('');
+  } else document.getElementById('minSt').textContent = 'Ще не читав(ла) на час — спробуй!';
+  // вивчені вірші
+  var learned = get('sk_read_learned', {}), n = Object.keys(learned).length;
+  document.getElementById('learnSt').textContent = n ? '🏅 Вивчено напамʼять: ' + n + ' (' + Object.keys(learned).map(function(k){ return learned[k].t; }).slice(-3).join(', ') + ')' : 'Ще немає вивчених віршів — обери перший!';
+})();
+</script>
+<script type="module" src="firebase-config.js"></script>
+<script src="sk-footer.js?v=14" data-base="" data-back="tests.html"></script>
+<script>/* ← Назад: туди, звідки прийшли (як нижня «Назад»), інакше ?skback / запасна сторінка */
+function skBack(fb){ var b=document.getElementById('heroBackBtn'); if(b){ b.click(); return; }
+  if(history.length>1){ history.back(); return; }
+  var s=''; try{ s=new URLSearchParams(location.search).get('skback')||''; }catch(e){} location.href=s||fb; }</script>
+</body>
+</html>

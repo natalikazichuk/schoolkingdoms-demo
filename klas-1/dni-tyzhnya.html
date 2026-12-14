@@ -478,7 +478,7 @@ function starStr(n){ n=n||0; return '★★★☆☆☆'.slice(3-n,6-n).slice(0,
 function goGames(){
   show('games');
   loadSched();
-  const locked=!allSeen();
+  const locked=false;
   document.getElementById('gamesLock').classList.toggle('on',locked);
   const list=document.getElementById('gamesList');
   list.classList.toggle('locked',locked);

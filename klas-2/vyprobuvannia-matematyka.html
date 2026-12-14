@@ -1,1 +1,43 @@
-<!DOCTYPE html><meta charset="utf-8"><title>SchoolKingdoms demo</title><meta http-equiv="refresh" content="0;url=../index.html"><script>location.replace("../index.html")</script>
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Випробування семестру — Математика, 2 клас</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Nunito',system-ui,sans-serif;color:#2c2b3a;
+  background:
+    radial-gradient(circle at 12% 8%,rgba(255,212,59,.28),transparent 42%),
+    radial-gradient(circle at 88% 14%,rgba(77,171,247,.26),transparent 44%),
+    radial-gradient(circle at 78% 92%,rgba(204,93,232,.22),transparent 46%),
+    radial-gradient(circle at 8% 86%,rgba(81,207,102,.24),transparent 44%),
+    #fff9ef;
+  min-height:100vh;padding:14px 16px;padding-bottom:calc(90px + env(safe-area-inset-bottom));
+}
+@media print{body{background:#fff;padding:0}}
+</style>
+</head>
+<body>
+<!-- Діагностичне Випробування: 1 або 2 семестр (?sem=1 / ?sem=2, або вибір на старті).
+     Рушій — ../sk-diag.js, теми — diag-matematyka-2.js, звіт батькам — ../klas-5/sk-k5-report.js. -->
+<div id="diag"></div>
+
+<script src="../sk-footer.js?v=14" data-base="../" data-back="tests.html"></script>
+<script src="../klas-5/sk-k5-report.js?v=1"></script>
+<script src="../sk-diag.js?v=6"></script>
+<script src="diag-matematyka-2.js?v=1"></script>
+<script>SKDIAG.mount(document.getElementById('diag'), window.SKDIAG_DATA);</script>
+<script src="../sk-voice.js?v=2"></script>
+<script type="module" src="../firebase-config.js"></script>
+<script src="../sk-finish.js?v=9"></script>
+</body>
+</html>

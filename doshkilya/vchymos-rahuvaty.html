@@ -449,6 +449,7 @@ h1,h2,h3,.disp{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;letter-
 .lc-pic .eq-vis.sm .op,.lc-pic .eq-vis.xs .op{font-size:clamp(22px,5vw,30px)}
 #abcGrid .gcell{font-size:19px;font-weight:700}
 </style>
+<style>.prog-card{display:none!important}</style>
 </head>
 <body>
 <div class="wrap">
@@ -736,8 +737,8 @@ function refreshStart(){
   const fill=document.getElementById('startProgFill'); if(fill) fill.style.width=Math.round(n/ALL*100)+'%';
   const card=document.getElementById('startProgCard'); if(card) card.classList.toggle('done',done);
   const gb=document.getElementById('startGamesBtn');
-  gb.textContent = done ? '🎮 Гратися в ігри' : '🔒 Ігри (спочатку навчись)';
-  gb.classList.toggle('locked',!done);
+  gb.textContent = true ? '🎮 Гратися в ігри' : '🔒 Ігри (спочатку навчись)';
+  gb.classList.toggle('locked',false);
   renderDoneCard();
 }
 
@@ -993,7 +994,7 @@ document.addEventListener('keydown',e=>{
 
 /* ══════ ХАБ ІГОР ══════ */
 function renderGamesHub(){
-  const locked=!allLearned();
+  const locked=false;
   document.getElementById('gamesLock').classList.toggle('on',locked);
   document.getElementById('gamesList').classList.toggle('locked',locked);
   document.getElementById('lockText').textContent=

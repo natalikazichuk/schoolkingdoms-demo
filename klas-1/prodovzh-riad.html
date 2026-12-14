@@ -372,6 +372,7 @@ h1,h2,.disp{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;letter-spa
 .task.big{font-size:clamp(22px,4vh,30px)}
 .board.nopic{display:none}
 </style>
+<style>.prog-card{display:none!important}</style>
 </head>
 <body>
 <div class="wrap">
@@ -652,7 +653,7 @@ function drawMap(){
   $("map").innerHTML = "";
   LEVELS.forEach((lv,i) => {
     const b = document.createElement("button");
-    const locked = i > S.unlocked;
+    const locked = false;
     const best = S.best[i]|0, k = starCount(i, best);
     b.className = "lvl" + (S.done[i] ? " done" : "") + (locked ? " lock" : "");
     const tag = locked ? "🔒 зачинено" : (best > 0 ? `рекорд ${best} з ${QN(i)}` : `${QN(i)} завдань`);

@@ -1,1 +1,329 @@
-<!DOCTYPE html><meta charset="utf-8"><title>SchoolKingdoms demo</title><meta http-equiv="refresh" content="0;url=../index.html"><script>location.replace("../index.html")</script>
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Читанка з секундоміром — SchoolKingdoms</title>
+<meta name="description" content="Читання вголос на час: 1 хвилина, 2 хвилини або весь текст. Секундомір, сигнал, позначка останнього слова, швидкість у словах за хвилину й порівняння з орієнтиром класу.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&family=Literata:opsz,wght@7..72,500;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* «Читанка з секундоміром» (03.12, перенесено з макета-артефакту на сайт).
+   Сторінка зошита + секундомір: 1 хв / 2 хв / весь текст → 3-2-1 і сигнал → читання вголос →
+   дитина торкається останнього прочитаного слова → слів за хвилину проти орієнтиру класу (SKREAD.NORM).
+   Тексти: вбудовані (по одному на клас) + тексти класу з адмінки «Читанка» (колекція books, kind text/poem,
+   без Випробувань) + «Свій текст». Результат — у журнал sk_read_log (m:'read', src:'sec'): його бачать
+   батьки (тижневий звіт, дашборд дитини), хаб Читанки показує останню швидкість. */
+:root{--bg:#fff9ef;--paper:#ffffff;--line:#d9e4f7;--ink:#13234f;--soft:#5a6789;--blue:#1f4fd8;--blueBg:#eaf0ff;
+  --red:#e23a2e;--sun:#ffc83d;--hl:#fff1b8;--panel:#f3f6fd}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:radial-gradient(circle at 12% 8%,rgba(255,212,59,.25),transparent 42%),radial-gradient(circle at 88% 14%,rgba(77,171,247,.22),transparent 44%),var(--bg);
+  color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 18px;font-weight:800}
+button:focus-visible,select:focus-visible,textarea:focus-visible,.w:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{position:relative;padding:14px max(4vw,16px) 0 max(4vw,64px);max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+h1{font-family:Fredoka,Nunito,sans-serif;font-size:clamp(26px,4.4vw,40px);line-height:1.05;margin:0;font-weight:700}
+.pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pick select{min-height:46px;border-radius:14px;border:2px solid var(--line);background:var(--paper);padding:0 12px;font-weight:800;max-width:min(78vw,420px)}
+.sk-back{position:absolute;left:12px;top:12px;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;background:#fff;color:#2b6cb0;font-size:22px;box-shadow:0 3px 8px rgba(60,90,140,.25);display:grid;place-items:center}
+main{max-width:1240px;margin:0 auto;padding:14px max(4vw,16px) 30px;display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:24px;align-items:start}
+.watch{position:sticky;top:12px;background:var(--panel);border-radius:24px;padding:20px;display:grid;gap:14px;justify-items:center;box-shadow:0 6px 0 rgba(44,43,58,.08)}
+.dial{position:relative;width:210px;height:210px}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial .track{stroke:var(--line)}.dial .arc{stroke:var(--blue);transition:stroke .3s}.dial.late .arc{stroke:var(--red)}
+.dial .face{fill:var(--paper)}.dial .ticks line{stroke:var(--soft);stroke-width:2}
+.digits{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.digits b{font-size:52px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+.digits small{color:var(--soft);font-size:14px;font-weight:700}
+.crown{position:absolute;left:50%;top:-14px;width:34px;height:16px;margin-left:-17px;background:var(--soft);border-radius:8px 8px 3px 3px}
+.modes{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.modes button{background:var(--paper);min-height:44px;padding:0 12px;font-size:15px;border:2px solid var(--line)}
+.modes button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+.go{background:var(--sun);color:#13234f;font-size:22px;width:100%;min-height:60px;border-radius:18px;box-shadow:0 5px 0 #d9a31f}
+.go.stop{background:var(--red);color:#fff;box-shadow:0 5px 0 #a8261d}
+.hint{margin:0;text-align:center;color:var(--soft);font-size:15px;min-height:1.5em}
+.hint.big{color:var(--red);font-size:18px;font-weight:800}
+.row{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--soft)}
+.row input{width:20px;height:20px}
+.sheet{background:var(--paper);border-radius:24px;padding:clamp(18px,3vw,34px) clamp(18px,4vw,44px) clamp(18px,3vw,34px) clamp(30px,5vw,56px);box-shadow:0 0 0 2px var(--line);
+  background-image:repeating-linear-gradient(transparent 0 calc(2.1em - 1px),var(--line) calc(2.1em - 1px) 2.1em);background-position:0 clamp(18px,3vw,34px);
+  font-family:Literata,Georgia,serif;font-size:clamp(21px,2.6vw,27px);line-height:2.1em;position:relative}
+.sheet::before{content:"";position:absolute;top:0;bottom:0;left:clamp(14px,2.6vw,32px);border-left:2px solid rgba(226,58,46,.45)}
+.sheet h2{font-size:1em;margin:0;line-height:2.1em;text-align:center;font-weight:600}
+.sheet .au{display:block;text-align:center;font-size:.6em;line-height:1.4;color:var(--soft);margin:-.4em 0 .4em}
+.sheet p{margin:0}
+.w{border-radius:6px;padding:0 1px;transition:background .15s}
+.marking .w{cursor:pointer}.marking .w:hover{background:var(--blueBg)}
+.w.read{background:var(--hl)}.w.last{background:var(--red);color:#fff}
+.reading .sheet{box-shadow:0 0 0 3px var(--blue)}
+.res{display:none;background:var(--blueBg);border-radius:20px;padding:18px 20px;margin-bottom:18px;line-height:1.4}
+.res.on{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;align-items:center}
+.res .n{font-size:clamp(52px,9vw,76px);font-weight:900;line-height:1;color:var(--blue);grid-row:span 2}
+.res .t{font-size:20px;font-weight:800}
+.res .stars{font-size:30px;color:var(--sun);letter-spacing:4px}
+.res .m{grid-column:1/-1;color:var(--soft);font-size:15px}
+.res .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.res .acts button{background:var(--blue);color:#fff}.res .acts button.ghost{background:var(--paper);color:var(--ink)}
+.qs{margin-top:18px;line-height:1.5;font-size:17px}.qs h3{margin:0 0 4px;font-size:18px}.qs ol{margin:0;padding-left:1.3em}
+.side{display:grid;gap:18px}
+.hist{font-size:15px}.hist h3{margin:0 0 6px;font-size:18px}
+.hist table{width:100%;border-collapse:collapse}
+.hist td,.hist th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.hist .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.own{display:none;gap:10px}.own.on{display:grid}
+.own textarea{width:100%;min-height:150px;font-size:16px;border-radius:14px;border:2px solid var(--line);background:var(--paper);padding:12px}
+.own button{background:var(--blue);color:#fff;justify-self:start}
+.note{font-size:14px;color:var(--soft);margin:0}
+@media(max-width:760px){
+  main{grid-template-columns:minmax(0,1fr);gap:14px}
+  .watch{grid-template-columns:auto minmax(0,1fr);justify-items:stretch;align-items:center;padding:12px;gap:10px;border-radius:18px;z-index:5;box-shadow:0 6px 18px rgba(19,35,79,.14)}
+  .dial{width:112px;height:112px;grid-row:span 3}.crown{display:none}
+  .digits b{font-size:30px}.digits small{font-size:12px}
+  .modes{justify-content:flex-start}.go{font-size:19px;min-height:52px}.hint{text-align:left}
+  .watch .row{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <button class="sk-back" type="button" onclick="skBack('../chytanka.html')" title="Назад" aria-label="Назад">←</button>
+  <h1>⏱️ Читанка з секундоміром</h1>
+  <div class="pick"><label for="txt" class="row" style="font-weight:800">Текст:</label><select id="txt" aria-label="Обери текст"></select></div>
+</header>
+<main id="main">
+  <section class="watch" aria-label="Секундомір">
+    <div class="dial" id="dial">
+      <span class="crown"></span>
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="face" cx="60" cy="60" r="56"/>
+        <g class="ticks" id="ticks"></g>
+        <circle class="track" cx="60" cy="60" r="48" fill="none" stroke-width="9"/>
+        <circle class="arc" id="arc" cx="60" cy="60" r="48" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
+      </svg>
+      <div class="digits"><b id="clock">1:00</b><small id="clockSub">на читання</small></div>
+    </div>
+    <div class="modes" id="modes" role="group" aria-label="Скільки читати">
+      <button data-m="60" aria-pressed="true">1 хвилина</button>
+      <button data-m="120" aria-pressed="false">2 хвилини</button>
+      <button data-m="0" aria-pressed="false">Весь текст</button>
+    </div>
+    <button class="go" id="go">Почати читати</button>
+    <p class="hint" id="hint">Натисни «Почати». Після «3, 2, 1» пролунає сигнал — читай уголос.</p>
+    <label class="row"><input type="checkbox" id="snd" checked> Звуковий сигнал</label>
+  </section>
+  <div class="side">
+    <div class="res" id="res" aria-live="polite"></div>
+    <div class="own" id="own">
+      <label for="ownText"><b>Свій текст</b> — вставте або надрукуйте текст, кожне речення можна з нового рядка.</label>
+      <textarea id="ownText"></textarea>
+      <button id="ownSave">Готово</button>
+    </div>
+    <article class="sheet" id="sheet"></article>
+    <div class="qs" id="qs"></div>
+    <div class="hist" id="hist"></div>
+    <p class="note">Орієнтир швидкості — підказка на кінець семестру. НУШ не встановлює жорстких нормативів, тому дивіться передусім на розуміння і на те, як дитина росте від спроби до спроби. Результати бачать батьки в кабінеті.</p>
+  </div>
+</main>
+
+<script src="../sk-readtext.js?v=5"></script>
+<script>
+(function(){
+'use strict';
+/* вбудовані тексти — по одному на клас (з макета) */
+const TEXTS = [
+  {id:'sw-snigovyk',g:1,t:'Сніговик',lines:['Настала зима. Випав білий сніг.','Діти вийшли гуляти.','Оля і Петрик ліпили сніговика.','Петрик котив велику грудку.','Оля зробила голову.','Замість носа дали моркву.','Очі зробили з вуглинок.','На голову вдягли старе відро.','Гарний вийшов сніговик!','Діти весело сміялися.'],q:['Хто ліпив сніговика?','З чого зробили ніс і очі?','Що вдягли сніговикові на голову?']},
+  {id:'sw-yizhachok',g:2,t:'Їжачок і яблуко',lines:['Восени маленький їжачок вийшов на галявину.','Під старою яблунею лежало багато яблук.','Їжачок хотів узяти одне, але воно було важке.','Тоді він покотив яблуко лапками.','Яблуко покотилося з горбочка і впало в калюжу.','Їжачок засмутився.','Аж тут прилетіла сорока.','— Не плач, — сказала вона. — Згорнися клубочком і покотися по яблуках.','Їжачок так і зробив.','Яблука настромилися на його голочки.','Щасливий їжачок поніс їх додому.'],q:['Чому їжачок засмутився?','Хто йому допоміг?','Яку пораду дала сорока?']},
+  {id:'sw-gosti',g:3,t:'Гості біля вікна',lines:['Узимку Марко з татом змайстрували годівницю для птахів.','Вони повісили її на старій груші біля вікна.','Щоранку хлопчик насипав у годівницю насіння й крихти.','Першими прилетіли синички в жовтих жилетках.','Потім завітали горобці, а згодом — червоногрудий снігур.','Марко записував у зошит усіх гостей.','Одного морозного ранку він захворів і не зміг вийти надвір.','Хлопчик сумно дивився у вікно на порожню годівницю.','Синички стрибали по гілках і стукали дзьобиками в шибку.','Тоді Марко попросив сестричку нагодувати пташок.','Невдовзі на груші знову весело защебетали.','«Справжні друзі не залишають у біді», — усміхнувся хлопчик.'],q:['Які птахи прилітали до годівниці?','Що сталося одного ранку?','Як ви розумієте останні слова Марка?']},
+  {id:'sw-bdzholy',g:4,t:'Бджолиний танець',lines:['Чи знаєте ви, що бджоли вміють розмовляти?','Щоправда, не словами, а танцем.','Коли бджола-розвідниця знаходить галявину з квітами, вона повертається до вулика.','Там вона починає кружляти на стільнику.','Якщо квіти ростуть близько, бджола танцює по колу.','Якщо ж далеко, вона біжить прямо й швидко виляє черевцем.','Що довше триває такий танець, то далі треба летіти.','Напрямок танцю підказує, куди саме прямувати відносно сонця.','Інші бджоли уважно стежать за розвідницею, торкаються її вусиками і відчувають запах квітів.','Потім вони вилітають з вулика і без помилок знаходять дорогу до нектару.','Вчені довго спостерігали за бджолами, щоб розгадати цю таємницю.','Тепер ми знаємо: маленька комаха — справжній майстер орієнтування.','Тож коли побачите бджілку на квітці, не заважайте їй працювати!'],q:['Як бджоли «розмовляють»?','Чим танець «близько» відрізняється від танцю «далеко»?','Як бджоли дізнаються, які саме квіти шукати?']}
+];
+const KLAS = Math.min(4, Math.max(1, +((/[?&]klas=(\d)/.exec(location.search) || [])[1] || 1)));
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lsGet = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } };
+const lsSet = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+const C = 2 * Math.PI * 48;
+/* орієнтир класу: SKREAD.NORM[клас][семестр]; семестр — за місяцем (вересень–грудень — 1-й) */
+const SEM = (new Date().getMonth() >= 8) ? 's1' : 's2';
+function norm(){ const N = window.SKREAD && SKREAD.NORM && SKREAD.NORM[KLAS]; return (N && N[SEM]) || [30, 40]; }
+
+let LIST = TEXTS.filter(x => x.g === KLAS).concat(TEXTS.filter(x => x.g !== KLAS));   // свій клас — першим
+let sel = lsGet('sk_sw_text', '') || LIST[0].id;
+let mode = lsGet('sk_sw_mode', 60), own = lsGet('sk_sw_own', '');
+let state = 'idle', t0 = 0, elapsed = 0, raf = 0, cdTimer = 0, total = 0, marked = 0, ac = null, lock = null, saved = false;
+
+$('ticks').innerHTML = Array.from({length:12}, (_, i) => { const a = i * Math.PI / 6;
+  return '<line x1="'+(60+52*Math.cos(a))+'" y1="'+(60+52*Math.sin(a))+'" x2="'+(60+55*Math.cos(a))+'" y2="'+(60+55*Math.sin(a))+'"/>'; }).join('');
+
+function fillSelect(){
+  $('txt').innerHTML = LIST.map(x => '<option value="'+esc(x.id)+'">'+esc(x.t)+(x.g ? ' · '+x.g+' клас' : '')+'</option>').join('')
+    + '<option value="own">✏️ Свій текст</option>';
+  if(sel !== 'own' && !LIST.some(x => x.id === sel)) sel = LIST[0].id;
+  $('txt').value = sel;
+}
+function current(){
+  if(sel === 'own'){
+    const lines = String(own || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+    return { id:'own', t:'', au:'', lines: lines.length ? lines : ['Вставте свій текст у поле вище і натисніть «Готово».'], q:[] };
+  }
+  return LIST.find(x => x.id === sel) || LIST[0];
+}
+function render(){
+  const x = current(); let i = 0;
+  const isWord = s => /[\p{L}\p{N}]/u.test(s);
+  const body = x.lines.map(l => '<p>' + l.split(/(\s+)/).map(tok => {
+    if(!tok.trim()) return tok; if(!isWord(tok)) return esc(tok);
+    i++; return '<span class="w" data-i="'+i+'">'+esc(tok)+'</span>'; }).join('') + '</p>').join('');
+  total = i;
+  $('sheet').innerHTML = (x.t ? '<h2>'+esc(x.t)+'</h2>' : '') + (x.au ? '<span class="au">'+esc(x.au)+'</span>' : '') + body;
+  $('qs').innerHTML = x.q && x.q.length ? '<h3>Запитання після читання</h3><ol>'+x.q.map(q => '<li>'+esc(q)+'</li>').join('')+'</ol>' : '';
+  $('own').classList.toggle('on', sel === 'own');
+  $('ownText').value = own || '';
+  for(const b of $('modes').children) b.setAttribute('aria-pressed', +b.dataset.m === mode);
+  renderHist();
+}
+
+/* звук і вібрація */
+function beep(f, d, when, vol){
+  when = when || 0; vol = vol || .35;
+  if(!$('snd').checked || !ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + when;
+  o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.setValueAtTime(vol, t + d - .05); g.gain.linearRampToValueAtTime(0, t + d);
+  o.start(t); o.stop(t + d + .02);
+}
+const buzz = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
+function endSignal(){ beep(880,.25,0,.45); beep(660,.25,.3,.45); beep(880,.6,.6,.5); buzz([300,120,300,120,500]); }
+
+/* секундомір */
+const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60), r = Math.floor(s % 60); return m + ':' + String(r).padStart(2, '0'); };
+function showClock(){
+  const e = elapsed / 1000;
+  if(mode){
+    $('clock').textContent = fmt(Math.ceil(mode - e)); $('clockSub').textContent = state === 'idle' ? 'на читання' : 'залишилось';
+    $('arc').style.strokeDashoffset = C * (1 - Math.min(1, e / mode));
+    $('dial').classList.toggle('late', state === 'reading' && mode - e <= 10);
+  } else {
+    $('clock').textContent = fmt(e); $('clockSub').textContent = state === 'idle' ? 'секундомір' : 'читаю';
+    $('arc').style.strokeDashoffset = C * (1 - (e % 60) / 60); $('dial').classList.remove('late');
+  }
+}
+function tick(){
+  elapsed = performance.now() - t0;
+  if(mode && elapsed >= mode * 1000){ elapsed = mode * 1000; showClock(); endSignal(); toMark(true); return; }
+  showClock(); raf = requestAnimationFrame(tick);
+}
+function setHint(s, big){ $('hint').textContent = s; $('hint').classList.toggle('big', !!big); }
+function start(){
+  try{ ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); }catch(e){ ac = null; }
+  clear(); state = 'count'; elapsed = 0; showClock();
+  document.body.classList.remove('marking');
+  $('go').textContent = 'Скасувати'; $('go').className = 'go stop';
+  let n = 3;
+  const step = () => {
+    if(n > 0){ $('clock').textContent = n; $('clockSub').textContent = 'приготуйся'; setHint('Приготуйся…'); beep(600,.15); n--; cdTimer = setTimeout(step, 1000); }
+    else {
+      beep(1000,.45,0,.5); buzz(200); state = 'reading'; document.body.classList.add('reading'); t0 = performance.now();
+      $('go').textContent = mode ? 'Стоп' : 'Дочитав(ла)!';
+      setHint(mode ? 'Читай уголос, поки не пролунає сигнал.' : 'Читай уголос. Коли дочитаєш — натисни «Дочитав(ла)!».');
+      try{ navigator.wakeLock && navigator.wakeLock.request('screen').then(l => lock = l).catch(() => {}); }catch(e){}
+      tick();
+    }
+  };
+  step();
+}
+function toMark(timeUp){
+  cancelAnimationFrame(raf); state = 'mark';
+  try{ lock && lock.release(); }catch(e){} lock = null;
+  document.body.classList.remove('reading'); document.body.classList.add('marking');
+  $('go').textContent = 'Почати знову'; $('go').className = 'go';
+  if(!mode && !timeUp){ beep(880,.3); mark(total); setHint('Якщо дочитав(ла) не до кінця — торкнися слова, де зупинився(лась).'); }
+  else {
+    setHint((timeUp ? 'Час вийшов! ' : 'Зупинено. ') + 'Торкнися слова, на якому зупинився(лась).', true);
+    $('res').className = 'res on';
+    $('res').innerHTML = '<div class="t" style="grid-column:1/-1">Торкнися в тексті останнього прочитаного слова — і побачиш, скільки слів ти прочитав(ла).</div>';
+    $('sheet').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+}
+function cancel(){
+  clearTimeout(cdTimer); cancelAnimationFrame(raf); state = 'idle'; elapsed = 0;
+  document.body.classList.remove('reading', 'marking');
+  $('go').textContent = 'Почати читати'; $('go').className = 'go';
+  setHint('Натисни «Почати». Після «3, 2, 1» пролунає сигнал — читай уголос.'); showClock();
+}
+function clear(){ marked = 0; saved = false; for(const w of document.querySelectorAll('.w')) w.classList.remove('read', 'last'); $('res').className = 'res'; $('res').innerHTML = ''; }
+
+const wordForm = n => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'слово' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'слова' : 'слів'; };
+function mark(n){
+  marked = n;
+  for(const w of document.querySelectorAll('.w')){ const i = +w.dataset.i; w.classList.toggle('read', i < n); w.classList.toggle('last', i === n); }
+  const sec = elapsed / 1000, wpm = Math.round(n / (sec / 60)), [lo, hi] = norm();
+  const stars = wpm > hi ? 3 : wpm >= lo ? 2 : 1;
+  const verdict = wpm > hi ? 'Чудово! Швидше за орієнтир.' : wpm >= lo ? 'Молодець! Це в межах орієнтиру.' : 'Потренуймося ще — і буде краще!';
+  const all = n === total ? ' Увесь текст!' : '';
+  $('res').className = 'res on';
+  $('res').innerHTML = '<div class="n">'+n+'</div><div class="t">'+wordForm(n)+' за '+fmt(sec)+all+'</div>'
+    + '<div><span class="stars" aria-label="'+stars+' з 3">'+'★'.repeat(stars)+'☆'.repeat(3 - stars)+'</span> <b>'+verdict+'</b></div>'
+    + '<div class="m">Швидкість: <b>'+wpm+' слів за хвилину</b>. Орієнтир для '+KLAS+' класу ('+(SEM === 's1' ? '1' : '2')+' семестр) — '+lo+'–'+hi+'. Торкнись іншого слова, щоб виправити.</div>'
+    + '<div class="acts"><button id="save">'+(saved ? 'Збережено ✓' : 'Зберегти результат')+'</button><button class="ghost" id="again">Ще раз</button></div>';
+  $('save').disabled = saved;
+  $('save').onclick = () => save(n, sec, wpm);
+  $('again').onclick = start;
+}
+/* журнал читання — той самий, що в «Читаю вголос»: бачать батьки (тижневий звіт, дашборд дитини) */
+function save(n, sec, wpm){
+  const x = current();
+  const L = lsGet('sk_read_log', { v: 1, a: [] }); if(!Array.isArray(L.a)) L.a = [];
+  L.a.push({ at: Date.now(), id: x.id, t: x.t || 'Свій текст', m: 'read', src: 'sec', wpm: wpm, w: n, s: Math.round(sec), all: n === total ? 1 : 0, lim: mode });
+  L.a = L.a.slice(-60); lsSet('sk_read_log', L);
+  try{ if(window.SK && SK.flushProgress) setTimeout(() => SK.flushProgress(false), 300); }catch(e){}
+  saved = true; $('save').textContent = 'Збережено ✓'; $('save').disabled = true; renderHist();
+}
+function renderHist(){
+  const L = lsGet('sk_read_log', { v: 1, a: [] });
+  const h = (Array.isArray(L.a) ? L.a : []).filter(r => r && r.m === 'read' && r.wpm > 0).slice(-8).reverse();
+  $('hist').innerHTML = h.length ? '<h3>Мої результати</h3><table><thead><tr><th>Дата</th><th>Текст</th><th class="num">Слів</th><th class="num">Час</th><th class="num">Сл/хв</th></tr></thead><tbody>'
+    + h.map(r => '<tr><td>'+esc(new Date(r.at).toLocaleDateString('uk-UA', {day:'numeric', month:'short'}))+'</td><td>'+esc(r.t || '')+(r.src === 'sec' ? ' ⏱️' : '')+'</td>'
+      + '<td class="num">'+(+r.w || 0)+'</td><td class="num">'+(r.s ? fmt(+r.s) : '—')+'</td><td class="num"><b>'+(+r.wpm)+'</b></td></tr>').join('') + '</tbody></table>' : '';
+}
+
+$('txt').onchange = () => { sel = $('txt').value; lsSet('sk_sw_text', sel); cancel(); clear(); render(); };
+$('modes').onclick = e => { const b = e.target.closest('button'); if(!b || state === 'count' || state === 'reading') return; mode = +b.dataset.m; lsSet('sk_sw_mode', mode); cancel(); clear(); render(); };
+$('go').onclick = () => { if(state === 'count') cancel(); else if(state === 'reading') toMark(false); else start(); };
+$('sheet').onclick = e => { const w = e.target.closest('.w'); if(w && state === 'mark') mark(+w.dataset.i); };
+$('ownSave').onclick = () => { own = $('ownText').value; lsSet('sk_sw_own', own); cancel(); clear(); render(); };
+document.addEventListener('keydown', e => { if(e.code === 'Space' && e.target === document.body){ e.preventDefault(); $('go').click(); } });
+
+/* тексти класу з адмінки «Читанка» (books: kind text / poem, без Випробувань) — додаємо, коли підвантажаться */
+(function whenSK(){
+  let tries = 0;
+  (function tickSK(){
+    if(window.SK && SK.ready && SK.listActiveBooks && window.SKREAD){
+      SK.ready.then(() => SK.listActiveBooks()).then(books => {
+        const db = (books || []).map(SKREAD.fromBook).filter(e => e && e.active !== false && e.text && !e.exam && (!e.grade || +e.grade === KLAS))
+          .map(e => { const p = SKREAD.parse(e);
+            return { id: e.id, g: p.grade || KLAS, t: p.title, au: p.author, lines: [].concat(...p.stanzas), q: (p.questions || []).map(q => q.q) }; });
+        if(!db.length) return;
+        LIST = LIST.filter(x => x.g === KLAS).concat(db, LIST.filter(x => x.g !== KLAS));
+        const keep = sel; fillSelect(); if(keep !== $('txt').value){ sel = $('txt').value; }
+        if(state === 'idle') render();
+      }).catch(() => {});
+      return;
+    }
+    if(tries++ < 120) setTimeout(tickSK, 50);
+  })();
+})();
+
+fillSelect(); render(); showClock();
+})();
+</script>
+<script type="module" src="../firebase-config.js"></script>
+<script src="../sk-footer.js?v=14" data-base="../" data-back="chytanka.html"></script>
+<script>/* ← Назад: туди, звідки прийшли (як нижня «Назад»), інакше ?skback / запасна сторінка */
+function skBack(fb){ var b=document.getElementById('heroBackBtn'); if(b){ b.click(); return; }
+  var s=''; try{ s=new URLSearchParams(location.search).get('skback')||''; }catch(e){} location.href=s||fb; }</script>
+</body>
+</html>
