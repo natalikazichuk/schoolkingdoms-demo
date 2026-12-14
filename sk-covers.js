@@ -39,6 +39,8 @@
     [/module 9\b.*toys/,               'english-1-m09',    /англ|english/],
     [/module 10\b.*(weather|summer)/,  'english-1-m10',    /англ|english/],
     [/fly ?high/,                      'flyhigh-2-test',   /англ|english/],   // тести Fly High 2
+    /* Математика: тести «Склад числа» (рівні, без власної обкладинки в адмінці) */
+    [/склад числа/,                    'sklad-chysla',     /матем/],
     /* Інформатика 1 кл. */
     [/миш.*клавіатур/,                 'inf1-mysha-klaviatura'],
     [/пристрої навколо/,               'inf1-mysha-klaviatura-2'],
