@@ -4,7 +4,7 @@
    Ідентичний футеру hero.html (ромби-роздільники ◈, ВЕЛИКІ підписи).
 
    Підключення (наприкінці <body>, там де раніше стояв <nav class="botnav">):
-     <script src="sk-footer.js?v=14" data-active="tests"></script>
+     <script src="sk-footer.js?v=15" data-active="tests"></script>
 
    Атрибути на теґу <script>:
      data-active = home | tests | navch | games | arena | tools | none

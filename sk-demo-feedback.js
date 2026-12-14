@@ -13,7 +13,7 @@
   if (window.__skDemoFb) return;
   window.__skDemoFb = true;
 
-  var SHEET_URL = '';
+  var SHEET_URL = 'https://script.google.com/macros/s/AKfycbz0349jZ4IdThlR2mmwMHrl7CzbIokpEcUQWyEraT7uGqjB1twQQHnEmJaEl81aey5aag/exec';
   var TG = 'https://t.me/schoolkingdoms';
   var KEY = 'sk_demo_fb';
   function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
