@@ -173,6 +173,7 @@
     [/дні тижня|days of (the )?week/,  'eng-days-of-week', /англ|english/],
     [/попереднє.*наступне|наступне.*попереднє/, 'mat-poperednie-nastupne'],
     [/^додавання до 10([^0-9]|$)/,     'mat-dodavannya-vidnimannya-10'],
+    [/^додавання до 20([^0-9]|$)/,     'mat-dodavannya-20'],          // 8 + 7 = 15 (перехід через десяток)
     [/^віднімання до 10([^0-9]|$)/,    'mat-dodavannya-vidnimannya-10'],
     [/дні тижня/,                      'mat-dni-tyzhnya']
   ];
