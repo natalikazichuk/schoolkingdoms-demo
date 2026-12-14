@@ -1,7 +1,7 @@
 /* ============================================================
    sk-demo-feedback.js — коротка анкета «💬 Відгук» у ДЕМО-версії (етап 1).
 
-   Плаваюча кнопка зліва знизу → вікно з 6 питаннями → POST у той самий
+   Плаваюча кнопка зліва знизу → вікно з 8 питаннями → POST у той самий
    Google Apps Script, що й анкета бети (docs/beta/apps-script.gs):
    поле «Форма»: «demo» → рядок на аркуші «Демо-відгуки».
    Адресу (SHEET_URL) збирач бере з sk-beta.js; поки її немає —
@@ -28,6 +28,7 @@
 
   var Q = [
     { id:'who',   type:'radio', q:'Хто заповнює?', opts:['Батьки','Вчитель / вихователь','QA / тестувальник','Інше'] },
+    { id:'src',   type:'radio', q:'Звідки дізналися про SchoolKingdoms?', opts:['LinkedIn','Telegram','Facebook','Від знайомих','Реклама','Інше'] },
     { id:'age',   type:'text',  q:'Вік або клас дитини', ph:'напр. 6 років, 1 клас' },
     { id:'like',  type:'area',  q:'Що сподобалось найбільше?' },
     { id:'bad',   type:'area',  q:'Що було незрозуміло або не працювало?' },
@@ -35,7 +36,7 @@
     { id:'beta',  type:'radio', q:'Хочете спробувати повну бета-версію (Герой, Арена, кабінет батьків)?', opts:['Так','Ні'] },
     { id:'tg',    type:'text',  q:'Ваш Telegram або інший контакт (якщо «так»)', ph:'@нік' }
   ];
-  var LABEL = { who:'Хто заповнює', age:'Вік або клас дитини', like:'Що сподобалось', bad:'Що незрозуміло / не працювало',
+  var LABEL = { who:'Хто заповнює', src:'Звідки дізнались', age:'Вік або клас дитини', like:'Що сподобалось', bad:'Що незрозуміло / не працювало',
                 fun:'Цікаво дитині (1–5)', beta:'Хоче в бету', tg:'Контакт' };
 
   var css = document.createElement('style');
@@ -50,7 +51,9 @@
   + '.skdf-opts button{border:2px solid #cfd9ee;background:#f5f8ff;border-radius:999px;padding:6px 12px;font:700 14px Nunito,sans-serif;cursor:pointer;color:#1f2f5c}'
   + '.skdf-opts button.on{background:#1f2f5c;color:#fff;border-color:#1f2f5c}'
   + '.skdf-win input,.skdf-win textarea{width:100%;box-sizing:border-box;border:2px solid #cfd9ee;border-radius:12px;padding:8px 10px;font:600 15px Nunito,sans-serif}'
-  + '.skdf-win textarea{min-height:64px}.skdf-row{display:flex;gap:8px;margin-top:16px;align-items:center}'
+  + '.skdf-win textarea{min-height:64px}'
+  /* кнопки завжди видно внизу вікна, навіть коли анкета не вміщується на екрані */
+  + '.skdf-row{display:flex;gap:8px;margin:16px 0 -16px;align-items:center;position:sticky;bottom:-16px;background:#fff;padding:10px 0 14px;box-shadow:0 -10px 12px -10px rgba(31,47,92,.35)}'
   + '.skdf-row .go{background:#1f2f5c;color:#fff;border:0;border-radius:999px;padding:10px 18px;font:900 15px Nunito,sans-serif;cursor:pointer}'
   + '.skdf-row .x{margin-left:auto;background:none;border:0;color:#5a6b8c;font:800 14px Nunito,sans-serif;cursor:pointer}'
   + '.skdf-st{margin-top:8px;font-size:.88rem;color:#5a6b8c}.skdf-win a{color:#1f2f5c;font-weight:900}';
