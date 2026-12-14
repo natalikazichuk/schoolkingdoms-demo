@@ -4,7 +4,7 @@
    Ідентичний футеру hero.html (ромби-роздільники ◈, ВЕЛИКІ підписи).
 
    Підключення (наприкінці <body>, там де раніше стояв <nav class="botnav">):
-     <script src="sk-footer.js?v=17" data-active="tests"></script>
+     <script src="sk-footer.js?v=19" data-active="tests"></script>
 
    Атрибути на теґу <script>:
      data-active = home | tests | navch | games | arena | tools | none
@@ -43,9 +43,9 @@
     var st = document.createElement('style');
     st.id = 'sk-footer-css';
     st.textContent = `
-body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 .botnav{position:fixed;left:0;right:0;bottom:0;z-index:40;
-  display:flex;align-items:stretch;gap:0;padding:12px 8px calc(9px + env(safe-area-inset-bottom));
+  display:flex;align-items:stretch;gap:0;padding:12px 8px calc(15px + env(safe-area-inset-bottom));
   background:linear-gradient(180deg,#16305c,#0d1f3d);border-top:4px solid #e0a42a;
   box-shadow:inset 0 3px 0 rgba(255,240,190,.35),inset 0 -1px 0 rgba(244,200,66,.30),0 -6px 18px rgba(0,0,0,.45);
   overflow-x:auto;scrollbar-width:none}
@@ -62,7 +62,10 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
   box-shadow:0 3px 10px rgba(0,0,0,.35),0 0 16px -3px rgba(244,200,66,.8),inset 0 1px 0 rgba(255,255,255,.6);
   transform:translateY(-2px)}
 .botnav a.active .ic{filter:none}
-.botnav a:hover:not(.active),.botnav button:hover{background:rgba(255,255,255,.08);color:#fff}`;
+.botnav a:hover:not(.active),.botnav button:hover{background:rgba(255,255,255,.08);color:#fff}
+.botnav .sk-copy{position:fixed;left:0;right:0;bottom:calc(2px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;
+  font:700 9px/1 Nunito,system-ui,sans-serif;letter-spacing:.04em;color:rgba(239,217,160,.6)}
+.botnav > .sk-copy::after{content:none}`;
     document.head.appendChild(st);
   }
 
@@ -80,6 +83,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
   var nav = document.createElement('nav');
   nav.className = 'botnav';
   nav.innerHTML =
+      '<span class="sk-copy">\u00A9 SchoolKingdoms 2026</span>' +
       tab('home',       'index.html',       ic('home',  '\uD83C\uDFE0'), 'Головна') +
       tab('navch',      'navchannia.html', ic('learn', '\uD83C\uDF93'), 'Навчання') +
       tab('games',      'igry.html',       ic('games', '\uD83D\uDD79'), 'Ігри') +
