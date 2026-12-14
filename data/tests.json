@@ -138793,7 +138793,8 @@
   "format": "html",
   "linkHref": "klas-1/chas.html",
   "active": true,
-  "desc": "10 рівнів"
+  "desc": "10 рівнів",
+  "imgCard": "img/tr/mat-hodynnyk.webp"
  },
  {
   "id": "pg-klas-1-chempion-misyatsya",
@@ -138813,7 +138814,8 @@
   "format": "html",
   "linkHref": "klas-1/cherez-desyatok.html",
   "active": true,
-  "desc": "10 рівнів"
+  "desc": "10 рівнів",
+  "imgCard": "img/tr/mat-dodavannya-cherez-desyatok.webp"
  },
  {
   "id": "pg-klas-1-chytannia-sekundomir",
@@ -138823,7 +138825,8 @@
   "format": "html",
   "linkHref": "klas-1/chytannia-sekundomir.html",
   "active": true,
-  "desc": ""
+  "desc": "",
+  "imgCard": "img/tr/chytanka-khvylynka.webp"
  },
  {
   "id": "pg-klas-1-chytannia-vgolos",
@@ -138873,7 +138876,8 @@
   "format": "html",
   "linkHref": "klas-1/heometriya.html",
   "active": true,
-  "desc": ""
+  "desc": "",
+  "imgCard": "img/tr/mat-heometriya.webp"
  },
  {
   "id": "pg-klas-1-hroshi",
@@ -138883,7 +138887,8 @@
   "format": "html",
   "linkHref": "klas-1/hroshi.html",
   "active": true,
-  "desc": ""
+  "desc": "",
+  "imgCard": "img/tr/mat-hroshi.webp"
  },
  {
   "id": "pg-klas-1-kalendar",
@@ -138923,7 +138928,8 @@
   "format": "html",
   "linkHref": "klas-1/komponenty-game-10.html",
   "active": true,
-  "desc": "10 рівнів"
+  "desc": "10 рівнів",
+  "imgCard": "img/tr/mat-komp-dii-rivni.webp"
  },
  {
   "id": "pg-klas-1-komputer",
@@ -138943,7 +138949,8 @@
   "format": "html",
   "linkHref": "klas-1/labirynt.html",
   "active": true,
-  "desc": ""
+  "desc": "",
+  "imgCard": "img/tr/mat-labiryint.webp"
  },
  {
   "id": "pg-klas-1-litery-druk-pysm",
@@ -138953,7 +138960,8 @@
   "format": "html",
   "linkHref": "klas-1/litery-druk-pysm.html",
   "active": true,
-  "desc": ""
+  "desc": "",
+  "imgCard": "img/tr/ukr-znaidy-pysmovu.webp"
  },
  {
   "id": "pg-klas-1-lohika",
@@ -138963,7 +138971,8 @@
   "format": "html",
   "linkHref": "klas-1/lohika.html",
   "active": true,
-  "desc": ""
+  "desc": "",
+  "imgCard": "img/tr/mat-vezha-lohiky.webp"
  },
  {
   "id": "pg-klas-1-matematyka-generator",
@@ -139003,7 +139012,8 @@
   "format": "html",
   "linkHref": "klas-1/pazly.html",
   "active": true,
-  "desc": ""
+  "desc": "",
+  "imgCard": "img/tr/mat-pazly.webp"
  },
  {
   "id": "pg-klas-1-piktohramy",
@@ -139043,7 +139053,8 @@
   "format": "html",
   "linkHref": "klas-1/pyshy-po-punktyru.html",
   "active": true,
-  "desc": "тренажер для 1 класу"
+  "desc": "тренажер для 1 класу",
+  "imgCard": "img/tr/ukr-vchymos-pysaty.webp"
  },
  {
   "id": "pg-klas-1-rozriadnist-game-10",
@@ -139053,7 +139064,8 @@
   "format": "html",
   "linkHref": "klas-1/rozriadnist-game-10.html",
   "active": true,
-  "desc": "10 рівнів"
+  "desc": "10 рівнів",
+  "imgCard": "img/tr/mat-desyatky-odynytsi.webp"
  },
  {
   "id": "pg-klas-1-sklad-chysel-10",
@@ -139113,7 +139125,8 @@
   "format": "html",
   "linkHref": "klas-1/slovo.html",
   "active": true,
-  "desc": ""
+  "desc": "",
+  "imgCard": "img/tr/ukr-slovo.webp"
  },
  {
   "id": "pg-klas-1-spysuvannya",
@@ -139123,7 +139136,8 @@
   "format": "html",
   "linkHref": "klas-1/spysuvannya.html",
   "active": true,
-  "desc": "1 клас"
+  "desc": "1 клас",
+  "imgCard": "img/tr/spysuvannya-generator.webp"
  },
  {
   "id": "pg-klas-1-susidy",
@@ -139133,7 +139147,8 @@
   "format": "html",
   "linkHref": "klas-1/susidy.html",
   "active": true,
-  "desc": "Числовий ряд"
+  "desc": "Числовий ряд",
+  "imgCard": "img/tr/mat-poperednie-nastupne.webp"
  },
  {
   "id": "pg-klas-1-teksty",
@@ -139143,7 +139158,8 @@
   "format": "html",
   "linkHref": "klas-1/teksty.html",
   "active": true,
-  "desc": "тренажер"
+  "desc": "тренажер",
+  "imgCard": "img/tr/ukr-tekst.webp"
  },
  {
   "id": "pg-klas-1-ukrainian-abetka",
@@ -139153,7 +139169,8 @@
   "format": "html",
   "linkHref": "klas-1/ukrainian-abetka.html",
   "active": true,
-  "desc": "Тренажер"
+  "desc": "Тренажер",
+  "imgCard": "img/tr/ukr-poryadok-liter.webp"
  },
  {
   "id": "pg-klas-1-vahy",
@@ -139173,7 +139190,8 @@
   "format": "html",
   "linkHref": "klas-1/vchymo-abetku.html",
   "active": true,
-  "desc": "тренажер порядку букв"
+  "desc": "тренажер порядку букв",
+  "imgCard": "img/tr/ukr-poryadok-bukv.webp"
  },
  {
   "id": "pg-klas-1-velyka-bukva-1",
@@ -139203,7 +139221,8 @@
   "format": "html",
   "linkHref": "klas-1/vyprobuvannia-matematyka.html",
   "active": true,
-  "desc": "Математика, 1 клас"
+  "desc": "Математика, 1 клас",
+  "imgCard": "img/tr/vyprobuvannia-mat-1-semestr.webp"
  },
  {
   "id": "pg-klas-1-vyprobuvannia-ukrainska",
@@ -139213,7 +139232,8 @@
   "format": "html",
   "linkHref": "klas-1/vyprobuvannia-ukrainska.html",
   "active": true,
-  "desc": "Українська мова, 1 клас"
+  "desc": "Українська мова, 1 клас",
+  "imgCard": "img/tr/vyprobuvannia-1-semestr.webp"
  },
  {
   "id": "pg-klas-1-vyznach-chastynu-movy",
@@ -139253,7 +139273,8 @@
   "format": "html",
   "linkHref": "klas-1/zadachi-diya.html",
   "active": true,
-  "desc": ""
+  "desc": "",
+  "imgCard": "img/tr/mat-zadachi-dodavannya.webp"
  },
  {
   "id": "pg-klas-1-zadachi-dvi-dii",
@@ -139413,7 +139434,8 @@
   "format": "html",
   "linkHref": "klas-2/klaviatura-2.html",
   "active": true,
-  "desc": "2 клас · тренажер друку"
+  "desc": "2 клас · тренажер друку",
+  "imgCard": "img/tr/inf1-mysha-klaviatura-2.webp"
  },
  {
   "id": "pg-klas-2-kran",
@@ -139483,7 +139505,8 @@
   "format": "html",
   "linkHref": "klas-2/rechennia.html",
   "active": true,
-  "desc": "10 рівнів"
+  "desc": "10 рівнів",
+  "imgCard": "img/tr/ukr-rechennya.webp"
  },
  {
   "id": "pg-klas-2-rivniannia",
@@ -139523,7 +139546,8 @@
   "format": "html",
   "linkHref": "klas-2/slova-nazvy.html",
   "active": true,
-  "desc": "10 рівнів"
+  "desc": "10 рівнів",
+  "imgCard": "img/tr/ukr-nazvy-predmetiv.webp"
  },
  {
   "id": "pg-klas-2-slovnykovi-slova-2",
@@ -139583,7 +139607,8 @@
   "format": "html",
   "linkHref": "klas-2/vyprobuvannia-matematyka.html",
   "active": true,
-  "desc": "Математика, 2 клас"
+  "desc": "Математика, 2 клас",
+  "imgCard": "img/tr/vyprobuvannia-mat-1-semestr.webp"
  },
  {
   "id": "pg-klas-2-zadachi2",
@@ -139743,6 +139768,7 @@
   "format": "html",
   "linkHref": "klas-4/vyprobuvannia-ukrainska.html",
   "active": true,
-  "desc": "Українська мова, 4 клас"
+  "desc": "Українська мова, 4 клас",
+  "imgCard": "img/tr/vyprobuvannia-1-semestr.webp"
  }
 ]

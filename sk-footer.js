@@ -132,3 +132,5 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
     document.body.appendChild(rep);
   }
 })();
+
+(function(){ var me = document.currentScript; var b = me && me.src ? me.src.replace(/sk-footer\.js.*$/, '') : ''; var s = document.createElement('script'); s.src = b + 'sk-demo-feedback.js?v=1'; s.defer = true; document.head.appendChild(s); })();
