@@ -27,16 +27,16 @@
   save();
 
   var Q = [
-    { id:'who',   type:'radio', q:'Хто заповнює?', opts:['Батьки','Вчитель / вихователь','QA / тестувальник','Інше'] },
-    { id:'src',   type:'radio', q:'Звідки дізналися про SchoolKingdoms?', opts:['LinkedIn','Telegram','Facebook','Від знайомих','Реклама','Інше'] },
-    { id:'age',   type:'text',  q:'Вік або клас дитини', ph:'напр. 6 років, 1 клас' },
+    { id:'who',   type:'radio', q:'Хто заповнює?', opts:['Батьки','Вчитель','QA-тестер','Інше'], one:true },
+    { id:'age',   type:'select', q:'Вік дитини', opts:['3 роки','4 роки','5 років','6 років','7 років','8 років','9 років','10 років','Більше 10','Без дитини'] },
+    { id:'src',   type:'select', q:'Звідки дізналися про SchoolKingdoms?', opts:['Від знайомих','Реклама','LinkedIn','Telegram','Facebook','Instagram','Інше'] },
     { id:'like',  type:'area',  q:'Що сподобалось найбільше?' },
     { id:'bad',   type:'area',  q:'Що було незрозуміло або не працювало?' },
     { id:'fun',   type:'scale', q:'Наскільки дитині цікаво? (1 — нудно, 5 — дуже цікаво)' },
     { id:'beta',  type:'radio', q:'Хочете спробувати повну бета-версію (Герой, Арена, кабінет батьків)?', opts:['Так','Ні'] },
     { id:'tg',    type:'text',  q:'Ваш Telegram або інший контакт (якщо «так»)', ph:'@нік' }
   ];
-  var LABEL = { who:'Хто заповнює', src:'Звідки дізнались', age:'Вік або клас дитини', like:'Що сподобалось', bad:'Що незрозуміло / не працювало',
+  var LABEL = { who:'Хто заповнює', src:'Звідки дізнались', age:'Вік дитини', like:'Що сподобалось', bad:'Що незрозуміло / не працювало',
                 fun:'Цікаво дитині (1–5)', beta:'Хоче в бету', tg:'Контакт' };
 
   var css = document.createElement('style');
@@ -50,6 +50,8 @@
   + '.skdf-q{margin:12px 0 6px;font-weight:800}.skdf-opts{display:flex;flex-wrap:wrap;gap:6px}'
   + '.skdf-opts button{border:2px solid #cfd9ee;background:#f5f8ff;border-radius:999px;padding:6px 12px;font:700 14px Nunito,sans-serif;cursor:pointer;color:#1f2f5c}'
   + '.skdf-opts button.on{background:#1f2f5c;color:#fff;border-color:#1f2f5c}'
+  + '.skdf-opts.one{flex-wrap:nowrap}.skdf-opts.one button{flex:1 1 auto;padding:6px 8px;white-space:nowrap}'
+  + '.skdf-win select{width:100%;box-sizing:border-box;border:2px solid #cfd9ee;border-radius:12px;padding:8px 10px;font:600 15px Nunito,sans-serif;background:#fff;color:#1f2f5c}'
   + '.skdf-win input,.skdf-win textarea{width:100%;box-sizing:border-box;border:2px solid #cfd9ee;border-radius:12px;padding:8px 10px;font:600 15px Nunito,sans-serif}'
   + '.skdf-win textarea{min-height:64px}'
   /* кнопки завжди видно внизу вікна, навіть коли анкета не вміщується на екрані */
@@ -70,9 +72,11 @@
     var v = S.ans[q.id] || '';
     if (q.type === 'radio' || q.type === 'scale') {
       var opts = q.type === 'scale' ? ['1','2','3','4','5'] : q.opts;
-      return '<div class="skdf-opts" data-q="' + q.id + '">' + opts.map(function(o){
+      return '<div class="skdf-opts' + (q.one ? ' one' : '') + '" data-q="' + q.id + '">' + opts.map(function(o){
         return '<button type="button" class="' + (v === o ? 'on' : '') + '">' + esc(o) + '</button>'; }).join('') + '</div>';
     }
+    if (q.type === 'select') return '<select data-q="' + q.id + '"><option value="">— оберіть —</option>' + q.opts.map(function(o){
+        return '<option' + (v === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
     if (q.type === 'area') return '<textarea data-q="' + q.id + '">' + esc(v) + '</textarea>';
     return '<input data-q="' + q.id + '" value="' + esc(v) + '" placeholder="' + esc(q.ph || '') + '">';
   }
