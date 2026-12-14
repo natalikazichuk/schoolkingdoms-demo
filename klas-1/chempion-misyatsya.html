@@ -506,7 +506,7 @@ let marathon = false, total = 0, left = 0, endAt = 0, tick = null, lastAns = nul
 function later(fn, ms){ const id = run; setTimeout(() => { if(id === run) fn(); }, ms); }
 function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); window.scrollTo(0,0); }
 function curScreen(){ const s=document.querySelector(".screen.on"); return s?s.id:"start"; }
-function exitPage(){ if(window.skGoBackSmart) skGoBackSmart("tests.html"); else location.href="../index.html#tests"; }
+function exitPage(){ if(window.skGoBackSmart) skGoBackSmart("tests.html"); else location.href="../tests.html"; }
 function stopRound(){ run++; busy = true; if(tick){ clearInterval(tick); tick = null; } }
 function goStart(){ stopRound(); refreshStart(); show("start"); }
 function goMap(){ stopRound(); drawMap(); show("screen-map"); }

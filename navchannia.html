@@ -1,1 +1,458 @@
-<!DOCTYPE html><meta charset="utf-8"><title>SchoolKingdoms demo</title><meta http-equiv="refresh" content="0;url=index.html"><script>location.replace("index.html")</script>
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Навчання — School Kingdoms</title>
+<!-- прев'ю посилання в месенджерах і соцмережах (Open Graph) -->
+<meta name="description" content="Гейміфікована освітня платформа для початкової школи: тести, тренажери, ігри й арена героїв — українською.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SchoolKingdoms">
+<meta property="og:title" content="Навчання — SchoolKingdoms">
+<meta property="og:description" content="Гейміфікована освітня платформа для початкової школи: тести, тренажери, ігри й арена героїв — українською.">
+<meta property="og:image:width" content="400">
+<meta property="og:image:height" content="400">
+<meta property="og:image:alt" content="Логотип SchoolKingdoms">
+<meta property="og:locale" content="uk_UA">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0f1d4a">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sk-styles.css">
+<style>
+  /* ── полотно сторінки (на голубому небі зі sk-styles.css) ── */
+  .nv-wrap{max-width:940px;margin:0 auto;padding:clamp(12px,2.4vh,20px) 14px 20px}
+
+  /* ця сторінка САМА є навігацією (плитки-ступені), тож дублюючу навігацію в хедері ховаємо */
+  #skHdNav{display:none!important}
+
+  /* ══════ «Останнє завдання» — компактна кнопка-банер (без картинки) ══════ */
+  /* Раніше тут була обкладинка 1200px (img/nav/prodovzhyty-1200.webp) — зайвий
+     трафік і пів-екрана висоти. Тепер весь блок — це одна кнопка. */
+  .pc{display:flex;align-items:center;gap:10px;position:relative;overflow:hidden;
+    text-decoration:none;-webkit-tap-highlight-color:transparent;
+    max-width:620px;margin:0 auto clamp(12px,2.2vh,18px);padding:10px 12px;border-radius:16px;
+    border:2px solid var(--gold);background:linear-gradient(160deg,#27518c,#16356a);
+    box-shadow:0 10px 26px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12);
+    transition:transform .15s,border-color .15s;animation:pcGlow 2.8s ease-in-out infinite}
+  /* «зайчик» світла пробігає кнопкою — щоб дитина бачила, що на неї можна тиснути */
+  .pc::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:45%;pointer-events:none;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);
+    animation:pcSheen 3.6s ease-in-out infinite}
+  a.pc:hover{transform:translateY(-2px);border-color:#FFE7A0}
+  a.pc:active{transform:scale(.98)}
+
+  @keyframes pcGlow{
+    0%,100%{box-shadow:0 10px 26px rgba(0,0,0,.42),0 0 0 0 rgba(242,199,92,.34),inset 0 1px 0 rgba(255,255,255,.12)}
+    50%    {box-shadow:0 10px 26px rgba(0,0,0,.42),0 0 0 6px rgba(242,199,92,0),inset 0 1px 0 rgba(255,255,255,.12)}
+  }
+  @keyframes pcSheen{0%,55%{left:-60%}100%{left:120%}}
+  @keyframes pcPop{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+  @keyframes pcNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+
+  /* кругла іконка замість обкладинки */
+  .pc-ico{flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    width:38px;height:38px;border-radius:50%;
+    background:linear-gradient(180deg,#FFE7A0,#E0A93A);border:2px solid var(--gold-d);
+    box-shadow:0 4px 12px rgba(216,159,34,.4);animation:pcPop 2.8s ease-in-out infinite}
+  /* трикутник «play» малюємо на CSS: символ ▶ у частині шрифтів стає синім емодзі */
+  .pc-ico::before{content:'';display:block;margin-left:3px;
+    border-style:solid;border-width:7px 0 7px 11px;
+    border-color:transparent transparent transparent #5a3d08}
+  .pc-txt{flex:1 1 auto;min-width:0}
+  .pc-meta{display:block;color:#ffe08a;font-weight:800;font-size:.78rem;line-height:1.15;
+    text-transform:uppercase;letter-spacing:.02em}
+  /* назва — рівно один рядок, довге обрізаємо трикрапкою */
+  .pc-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-family:'Nunito',sans-serif;font-weight:900;color:#eaf1ff;
+    font-size:.98rem;line-height:1.2;margin-top:1px}
+  .pc-cnt{flex:0 0 auto;color:#eaf1ff;font-weight:900;font-size:.76rem;white-space:nowrap;
+    background:rgba(0,0,0,.28);border:1px solid rgba(242,199,92,.4);border-radius:999px;padding:3px 9px}
+  .pc-arrow{flex:0 0 auto;color:var(--gold);font-size:1.25rem;line-height:1;
+    animation:pcNudge 1.5s ease-in-out infinite}
+  @media(max-width:380px){
+    .pc{gap:8px;padding:9px 10px}
+    .pc-ico{width:34px;height:34px}
+    .pc-ico::before{border-width:6px 0 6px 9px}
+    .pc-name{font-size:.92rem}
+    .pc-cnt{display:none}   /* на вузьких екранах лічильник прибираємо — не тисне назву */
+  }
+  /* дитина з чутливістю до руху / системна опція «менше анімації» */
+  @media(prefers-reduced-motion:reduce){
+    .pc,.pc::after,.pc-ico,.pc-arrow{animation:none}
+    .pc::after{display:none}
+  }
+
+  /* ══════ заголовок ══════ */
+  .nv-head{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;
+    margin:0 auto clamp(12px,2.4vh,18px);text-align:center}
+  .nv-title{font-family:'Nunito',sans-serif;font-weight:900;color:#FBEFD0;
+    font-size:clamp(1.5rem,5vw,2.3rem);line-height:1.05;
+    text-shadow:0 2px 12px rgba(0,0,0,.55),0 0 24px rgba(124,99,255,.35)}
+  .nv-pill{display:inline-flex;align-items:center;gap:7px;color:#eaf1ff;font-weight:800;font-size:.82rem;
+    background:rgba(255,255,255,.08);border:1.5px solid rgba(242,199,92,.5);border-radius:999px;padding:7px 14px}
+
+  /* ══════ плитки ступенів ══════ */
+  /* картинки ступенів намальовані «зверху» — кадруємо від верхнього краю */
+  .nv-grid{--lvpos:center top}
+  /* Плитки (.lvgrid/.nv-grid + .lv*) — спільні, у sk-styles.css.
+     Тут їх НЕ дублюємо: саме через копії розміри розʼїжджались. */
+
+</style>
+</head>
+<body>
+  <div class="bg-fallback"></div>
+  <div class="stars"></div>
+  <div class="moon"></div>
+
+  <!-- СПІЛЬНИЙ ХЕДЕР (бренд + шкала Героя) вставляється через sk-header.js -->
+
+  <main class="nv-wrap">
+
+    <!-- ══ Останнє завдання: увесь блок — одна кнопка (без картинки) ══ -->
+    <a class="pc" id="pcCard" href="tests.html">
+      <span class="pc-ico" aria-hidden="true"></span>
+      <span class="pc-txt">
+        <span class="pc-meta" id="pcMeta">Останнє завдання</span>
+        <span class="pc-name" id="pcName">Обираємо…</span>
+      </span>
+      <span class="pc-cnt" id="pcCnt">—</span>
+      <span class="pc-arrow" aria-hidden="true">▸</span>
+    </a>
+
+    <!-- ══ Заголовок ══ -->
+    <div class="nv-head">
+      <h1 class="nv-title">Навчання</h1>
+      <span class="nv-pill">🦉 Куди вирушимо сьогодні?</span>
+    </div>
+
+    <!-- ══ Ступені ══ -->
+    <div class="nv-grid">
+
+      <!-- Дошкільнятко → сторінка дисциплін -->
+      <a class="lv" id="tileDoshk" href="doshkillya.html" data-name="Дошкільнятко" aria-label="Дошкільнятко" style="--g1:#3f7d5a;--g2:#245239">
+        <img class="lv-bg" src="img/nav/doshkillyatko.webp" alt="" loading="lazy"
+             onerror="this.style.display='none'">
+        <span class="lv-scrim"></span>
+        <span class="lv-body">
+          <span class="lv-prog"><span class="lv-track" id="barDoshk"><i></i></span><span class="lv-ptx" id="ptxDoshk">0 / 0</span></span>
+        </span>
+      </a>
+
+      <!-- Молодша школа (1–4 клас) → карта тестів -->
+      <a class="lv" id="tileJunior" href="tests.html#open=junior" data-name="Молодша школа, 1–4 клас" aria-label="Молодша школа, 1–4 клас" style="--g1:#3a5aa0;--g2:#1c356b">
+        <img class="lv-bg" src="img/nav/molodsha.webp" alt="" loading="lazy"
+             onerror="this.style.display='none'">
+        <span class="lv-scrim"></span>
+        <span class="lv-body">
+          <span class="lv-prog"><span class="lv-track" id="barJunior"><i></i></span><span class="lv-ptx" id="ptxJunior">0 / 0</span></span>
+        </span>
+      </a>
+
+      <!-- Старша школа (5–9 клас) → поки закрито -->
+      <div class="lv locked" id="tileSenior" style="--g1:#5a4a86;--g2:#332a55" aria-disabled="true" role="img" aria-label="Старша школа, 5–9 клас: скоро">
+        <img class="lv-bg" src="img/nav/starsha.webp" alt="" loading="lazy"
+             onerror="this.style.display='none'">
+        <span class="lv-scrim"></span>
+        <span class="lv-body">
+          <span class="lv-soon">🔒 Скоро</span>
+        </span>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ══════════════ ДАНІ: прогрес ступенів + «Продовжити» ══════════════
+       Джерело те саме, що й на tests.html:
+         • карта королівства  — SKCUR (sk-curriculum.js)
+         • активні тести      — SK.listActiveTests()
+         • прогрес Героя      — heroes/{id}.progress ∪ localStorage
+       Зв'язку з адмінкою тут НЕМАЄ: плитки й дисципліни задані статично. -->
+  <script src="sk-covers.js?v=21"></script>
+  <script>
+  (function(){
+    'use strict';
+    var CUR = [], PROG = null;
+    var gradeMap = {};   // gradeNum → { num, tests:[testObj], seen:{} }
+    var order    = [];   // тести в порядку карти (для «Продовжити»), без дублів
+    var oseen    = {};
+
+    function q(id){ return document.getElementById(id); }
+    function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+    function pgGet(k){ return (PROG && PROG[k]!=null) ? PROG[k] : null; }
+    function truthy(v){ return v==='1'||v===1||v===true; }
+
+    function countDoneLevels(v){
+      try{ var o=(typeof v==='string')?JSON.parse(v):v;
+        if(Array.isArray(o)) return o.length;
+        return (o && typeof o==='object') ? Object.keys(o).length : 0;
+      }catch(e){ return 0; }
+    }
+    function doneLevels(id){
+      return Math.max(countDoneLevels(lsGet('sk_lvtest_'+id+'_done')),
+                      countDoneLevels(pgGet('sk_lvtest_'+id+'_done')),
+                      countDoneLevels(lsGet('sk_lvtest_'+id+'_ever')),    // за весь час (див. tests.html)
+                      countDoneLevels(pgGet('sk_lvtest_'+id+'_ever')));
+    }
+    /* пройдено — ті самі правила, що на tests.html */
+    function isPassed(t){
+      if(truthy(lsGet('sk_testpass_'+t.id)) || truthy(pgGet('sk_testpass_'+t.id))) return true;
+      if(truthy(lsGet('sk_test100_'+t.id)) || truthy(pgGet('sk_test100_'+t.id))) return true;
+      if(t.isLevels && t.levelCount>0) return (doneLevels(t.id)/t.levelCount) >= SKCUR.PASS_RATIO;
+      return false;
+    }
+    /* збережений результат тесту: {pct,correct,total,passed,at} — має час `at` */
+    function scoreOf(id){
+      var raw = pgGet('sk_testscore_'+id); if(raw==null) raw = lsGet('sk_testscore_'+id);
+      if(raw==null) return null;
+      try{ return (typeof raw==='string') ? JSON.parse(raw) : raw; }catch(e){ return null; }
+    }
+
+    function isPreTier(t){
+      var s=(String(t&&t.id||'')+' '+String(t&&t.name||'')).toLowerCase();
+      return s.indexOf('preschool')>=0 || s.indexOf('дошкіл')>=0;
+    }
+    /* плитка визначається номером класу: 0 → Дошкільнятко, 1–4 → Молодша, ≥5 → Старша */
+    function tileOfGrade(gn){ gn=Number(gn)||0; if(gn===0) return 'doshk'; if(gn>=5) return 'senior'; return 'junior'; }
+
+    /* той самий toTestObj, що на tests.html (посилання/рівні/обкладинка) */
+    function toTestObj(t, subjIcon, subjName){
+      /* 'html' (стара назва 'link') і 'video' ведуть на окрему сторінку,
+         решта — на test.html. Окремого сховища «випробувань» немає. */
+      var isLink = !!((t.format==='link'||t.format==='html'||t.format==='video') && t.linkHref);
+      var lv = !isLink && (t.format==='levels' || (Array.isArray(t.levels) && t.levels.length));
+      var href = isLink
+        ? (String(t.linkHref) + (String(t.linkHref).indexOf('?')>=0?'&':'?') + 'skdone=t:' + encodeURIComponent(t.id) + '&skback=navchannia.html')
+        : ('test.html?id='+encodeURIComponent(t.id));
+      var img = (window.SKCovers && SKCovers.forced(t.title, subjName)) || t.imgCard||t.cover||'';
+      if(isLink && !img && String(t.linkHref).indexOf('?')>=0 && window.SKCovers) img = SKCovers.byTitle(t.title, subjName);   // кілька записів на один файл (?m=N)
+      if(isLink && !img){ var slug=String(t.linkHref).replace(/[?#].*$/,'').replace(/\.html?$/i,'').replace(/^.*\//,''); if(slug) img='img/tr/'+slug+'.webp'; }
+      if(!img && window.SKCovers) img = SKCovers.byTitle(t.title, subjName);
+      return { id:t.id, title:t.title||'Тест', href:href, isLink:isLink, blank:!!t.blank,
+        isLevels:!!lv, levelCount: lv ? (Array.isArray(t.levels)?t.levels.length:0) : 0,
+        icon:(t.icon||subjIcon||'📝'), imgCard: img };
+    }
+
+    function addBucket(b){
+      if(!b.tests || !b.tests.length) return;
+      var gn = isPreTier(b.tier) ? 0 : (Number(b.grade && b.grade.gradeNum)||0);
+      var subjName = (b.subj && b.subj.name) || '';
+      var subjIcon = (b.subj && b.subj.icon) || '📘';
+      var g = gradeMap[gn] || (gradeMap[gn] = {num:gn, tests:[], seen:{}});
+      b.tests.forEach(function(raw){
+        var o = toTestObj(raw, subjIcon, subjName);
+        if(!o.imgCard && window.SKCovers) o.imgCard = SKCovers.bySubject(subjName, gn);
+        if(!g.seen[o.id]){ g.seen[o.id]=1; g.tests.push(o); }
+        if(!oseen[o.id]){ oseen[o.id]=1; order.push({t:o, gn:gn, subj:subjName}); }
+      });
+    }
+
+    function buildStructure(tests){
+      var P = SKCUR.placeTests(CUR, tests);
+      P.topics.forEach(addBucket);
+      P.subjects.forEach(addBucket);
+      (P.leftovers||[]).forEach(function(raw){
+        var gn = Number(raw.grade)||0;
+        var g = gradeMap[gn] || (gradeMap[gn] = {num:gn, tests:[], seen:{}});
+        var o = toTestObj(raw, '📦');
+        if(!g.seen[o.id]){ g.seen[o.id]=1; g.tests.push(o); }
+        if(!oseen[o.id]){ oseen[o.id]=1; order.push({t:o, gn:gn, subj:''}); }
+      });
+    }
+
+    /* ── підрахунок + малювання (викликається знову, коли прийде PROG) ── */
+    function setBar(barId, ptxId, p, tot){
+      var bar=q(barId), ptx=q(ptxId); if(!bar||!ptx) return;
+      var pct = tot ? Math.round(p/tot*100) : 0;
+      var i = bar.querySelector('i'); if(i) i.style.width = pct+'%';
+      bar.classList.toggle('full', tot>0 && p>=tot);
+      ptx.textContent = p+' / '+tot;
+      /* QA 11.12, баг 15: назва ступеня — лише на картинці, тож читач екрана чув тільки «0 / 17» */
+      var tile = bar.closest ? bar.closest('.lv') : null;
+      if(tile && tile.getAttribute('data-name')) tile.setAttribute('aria-label', tile.getAttribute('data-name')+': пройдено '+p+' з '+tot);
+    }
+
+    /* Плитка «Старша школа» лежить у розмітці закритою — поки карта не
+       приїхала, ми ще не знаємо, чи є там що відкривати, і краще не блимати.
+       Щойно в ступені з'являється клас із предметом, вона відкривається сама:
+       те саме правило, що й для чипа в шапці (SKCUR.tierIsOpen). */
+    function seniorTier(){
+      for(var i = 0; i < CUR.length; i++){
+        var t = CUR[i];
+        var v = (String(t && t.id || '') + ' ' + String(t && t.name || '')).toLowerCase();
+        if(v.indexOf('senior') >= 0 || v.indexOf('старш') >= 0) return t;
+      }
+      return null;
+    }
+    function openSeniorTile(){
+      var el = q('tileSenior');
+      if(!el || el.tagName === 'A') return;             // немає або вже відкрита
+      var t = seniorTier();
+      if(!t || !SKCUR.tierIsOpen || !SKCUR.tierIsOpen(t)) return;
+      var a = document.createElement('a');
+      a.className = 'lv';
+      a.id = 'tileSenior';
+      a.href = 'tests.html#open=' + encodeURIComponent(t.id || 'senior');
+      a.setAttribute('style', el.getAttribute('style') || '');
+      a.setAttribute('data-name', 'Старша школа, 5–9 клас'); a.setAttribute('aria-label', 'Старша школа, 5–9 клас');
+      a.innerHTML =
+          '<img class="lv-bg" src="img/nav/starsha.webp" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
+        + '<span class="lv-scrim"></span>'
+        + '<span class="lv-body">'
+        +   '<span class="lv-prog"><span class="lv-track" id="barSenior"><i></i></span>'
+        +   '<span class="lv-ptx" id="ptxSenior">0 / 0</span></span>'
+        + '</span>';
+      el.parentNode.replaceChild(a, el);
+    }
+
+    function recount(){
+      var tiles = { doshk:{p:0,t:0}, junior:{p:0,t:0}, senior:{p:0,t:0} };
+      var gp = {};   // gradeNum → {p,t}
+      Object.keys(gradeMap).forEach(function(k){
+        var g = gradeMap[k], tk = tileOfGrade(g.num);
+        g.tests.forEach(function(o){
+          var pass = isPassed(o);
+          tiles[tk].t++; if(pass) tiles[tk].p++;
+          var gg = gp[g.num] || (gp[g.num]={p:0,t:0}); gg.t++; if(pass) gg.p++;
+        });
+      });
+
+      setBar('barDoshk','ptxDoshk', tiles.doshk.p, tiles.doshk.t);
+      setBar('barJunior','ptxJunior', tiles.junior.p, tiles.junior.t);
+      openSeniorTile();      // відкриється, щойно в ступені буде що показати
+      setBar('barSenior','ptxSenior', tiles.senior.p, tiles.senior.t);
+
+      renderContinue(gp);
+    }
+
+    /* ── останній не завершений тест ── */
+    var RESUMED=false;   // true = дитина цей тест уже починала
+    /* журнал відвідин сторінок-завдань (sk-resume.js → sk_place_log): шлях → час */
+    var PLACES=null;
+    function placeLog(){
+      if(PLACES) return PLACES;
+      var raw = pgGet('sk_place_log'), loc = lsGet('sk_place_log'), a={}, b={};
+      try{ a = (typeof raw==='string' ? JSON.parse(raw) : raw) || {}; }catch(e){}
+      try{ b = JSON.parse(loc||'{}') || {}; }catch(e){}
+      PLACES = {};
+      [a,b].forEach(function(m){ Object.keys(m).forEach(function(k){ PLACES[k] = Math.max(PLACES[k]||0, +m[k]||0); }); });
+      return PLACES;
+    }
+    /* коли дитина востаннє працювала з завданням: тест — час результату, тренажер — останнє відкриття сторінки */
+    function lastAt(t){
+      var at = 0, sc = scoreOf(t.id);
+      if(sc && sc.at) at = +sc.at || 0;
+      if(t.isLink){ try{ var p = new URL(t.href, location.href).pathname; at = Math.max(at, +placeLog()[p] || 0); }catch(e){} }
+      return at;
+    }
+    /* прогрес самого завдання для лічильника: «5 / 10» або null */
+    function ownProgress(t){
+      if(t.isLevels && t.levelCount>0) return doneLevels(t.id) + ' / ' + t.levelCount;
+      var pr = pgGet('sk_testprog_'+t.id); if(pr==null) pr = lsGet('sk_testprog_'+t.id);
+      try{ pr = typeof pr==='string' ? JSON.parse(pr) : pr; }catch(e){ pr = null; }
+      if(Array.isArray(pr) && +pr[1] > 0) return (+pr[0]||0) + ' / ' + (+pr[1]);
+      var sc = scoreOf(t.id);
+      if(sc && +sc.total > 0) return (+sc.correct||0) + ' / ' + (+sc.total);
+      return null;
+    }
+    function pickContinue(){
+      // 1) непройдене завдання, з яким дитина працювала найпізніше (тест або тренажер)
+      PLACES=null;   // прогрес з бази міг щойно приїхати — читаємо журнал заново
+      var best=null;
+      order.forEach(function(e){
+        if(isPassed(e.t)) return;
+        var at = lastAt(e.t);
+        if(at && (!best || at>best.at)) best={e:e, at:at};
+      });
+      RESUMED = !!best;
+      if(best) return best.e;
+      // 2) інакше — перший не пройдений за порядком карти (наступний у пригоді)
+      for(var i=0;i<order.length;i++){ if(!isPassed(order[i].t)) return order[i]; }
+      return null;   // усе пройдено або тестів немає
+    }
+    function renderContinue(gp){
+      var card=q('pcCard'); if(!card) return;
+      var cnt=q('pcCnt');
+      var c=pickContinue();
+      if(!c){
+        // усе пройдено або тестів ще немає — банер лишається видимим і веде на карту
+        q('pcMeta').textContent = 'Обери завдання';
+        q('pcName').textContent = 'Уся карта відкрита';
+        if(cnt){ cnt.textContent=''; cnt.style.display='none'; }
+        card.setAttribute('href', 'tests.html');
+        return;
+      }
+      // короткий і зрозумілий дитині надпис
+      q('pcMeta').textContent = RESUMED ? 'Останнє завдання' : 'Наступне завдання';
+      q('pcName').textContent = c.t.title;
+      // лічильник — прогрес самого завдання (не всього класу); немає — ховаємо
+      var own = ownProgress(c.t);
+      if(cnt){ cnt.textContent = own || ''; cnt.style.display = own ? '' : 'none'; }
+      card.setAttribute('href', c.t.href);
+    }
+
+    /* ── firebase-config.js — ES-модуль, window.SK з'являється після DOM ── */
+    function whenSK(cb){
+      var n=0;(function tick(){
+        if(window.SK && SK.ready) return cb(window.SK);
+        if(n++ < 200) setTimeout(tick,50); else cb(null);
+      })();
+    }
+    function boot(){
+      var mapP = SKCUR.ready;
+      var trP  = new Promise(function(res){
+        whenSK(function(SK){
+          if(!SK || !SK.listActiveTests){ res([]); return; }
+          SK.ready.then(function(){ return SK.listActiveTests(); }).then(res).catch(function(){ res([]); });
+        });
+      });
+      Promise.all([mapP, trP]).then(function(r){
+        CUR = SKCUR.clone((r[0] && r[0].tiers) || SKCUR.map.tiers);
+        var tlist = (r[1]||[]).filter(function(t){ return !(t && t.hidden); });
+        buildStructure(tlist);
+        recount();          // з localStorage — миттєво
+        loadHeroProgress(); // з Firebase — коли прийде, перерахуємо
+      }).catch(function(){
+        CUR = SKCUR.clone(SKCUR.map.tiers);
+        buildStructure([]); recount();
+      });
+    }
+    function loadHeroProgress(){
+      whenSK(function(SK){
+        if(!SK || !SK.getHero || !SK.isHeroSession) return;
+        SK.ready.then(function(){
+          try{
+            if(SK.isHeroSession()){
+              SK.getHero().then(function(h){ if(h){ PROG=h.progress||{}; recount(); } }).catch(function(){});
+            }
+          }catch(e){}
+        });
+      });
+    }
+
+    if(document.readyState!=='loading') boot();
+    else document.addEventListener('DOMContentLoaded', boot);
+  })();
+  </script>
+
+  <!-- шкала характеристик Героя (Firebase) -->
+  <!-- Карту підключаємо ЯВНО. Раніше її дотягував sk-header.js динамічно вже
+       після завантаження сторінки; якщо дитина встигала клікнути по плитці,
+       той запит обривався, лишав у кеші биту відповідь — і на наступній
+       сторінці sk-curriculum.js «успішно» віддавався порожнім. -->
+  <script src="sk-curriculum.js?v=10"></script>
+
+  <script type="module" src="firebase-config.js"></script>
+
+  <!-- СПІЛЬНИЙ ХЕДЕР -->
+  <script>window.SK_HEADER_SUB='Навчання'; window.SK_HEADER_NONAV=true;</script>
+  <script src="sk-header.js?v=46"></script>
+
+  <!-- СПІЛЬНИЙ ФУТЕР -->
+  <script src="sk-footer.js?v=14" data-active="navch" data-back="hero.html"></script>
+</body>
+</html>

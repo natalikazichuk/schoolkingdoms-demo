@@ -138612,5 +138612,1077 @@
     ]
    }
   ]
+ },
+ {
+  "id": "pg-doshkilya-bilshe-menshe",
+  "title": "Більше чи менше?",
+  "grade": 0,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "doshkilya/bilshe-menshe.html",
+  "active": true,
+  "desc": "порівнюємо"
+ },
+ {
+  "id": "pg-doshkilya-chytaemo-po-zvukakh",
+  "title": "Читаємо по звуках",
+  "grade": 0,
+  "subject": "English",
+  "format": "html",
+  "linkHref": "doshkilya/chytaemo-po-zvukakh.html",
+  "active": true,
+  "desc": "англійська"
+ },
+ {
+  "id": "pg-doshkilya-chytaemo-sklady",
+  "title": "Читаємо склади",
+  "grade": 0,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "doshkilya/chytaemo-sklady.html",
+  "active": true,
+  "desc": "тренажер для малят"
+ },
+ {
+  "id": "pg-doshkilya-dyki-tvaryny",
+  "title": "Дикі тварини",
+  "grade": 0,
+  "subject": "ЯДС · Я досліджую світ",
+  "format": "html",
+  "linkHref": "doshkilya/dyki-tvaryny.html",
+  "active": true,
+  "desc": "тренажер для малят"
+ },
+ {
+  "id": "pg-doshkilya-first-words",
+  "title": "First Words",
+  "grade": 0,
+  "subject": "English",
+  "format": "html",
+  "linkHref": "doshkilya/first-words.html",
+  "active": true,
+  "desc": "перші англійські слова"
+ },
+ {
+  "id": "pg-doshkilya-learn-abc",
+  "title": "Learn ABC!",
+  "grade": 0,
+  "subject": "English",
+  "format": "html",
+  "linkHref": "doshkilya/learn-abc.html",
+  "active": true,
+  "desc": "English letters for kids"
+ },
+ {
+  "id": "pg-doshkilya-notky",
+  "title": "Нотна математика",
+  "grade": 0,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "doshkilya/notky.html",
+  "active": true,
+  "desc": ""
+ },
+ {
+  "id": "pg-doshkilya-ryad",
+  "title": "Числовий ряд",
+  "grade": 0,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "doshkilya/ryad.html",
+  "active": true,
+  "desc": "Знайди пропущене число"
+ },
+ {
+  "id": "pg-doshkilya-sklad",
+  "title": "Склад числа",
+  "grade": 0,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "doshkilya/sklad.html",
+  "active": true,
+  "desc": "Будиночки чисел"
+ },
+ {
+  "id": "pg-doshkilya-skladaemo-slova",
+  "title": "Склади слово",
+  "grade": 0,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "doshkilya/skladaemo-slova.html",
+  "active": true,
+  "desc": "тренажер для малят"
+ },
+ {
+  "id": "pg-doshkilya-sviyski-tvaryny",
+  "title": "Свійські тварини",
+  "grade": 0,
+  "subject": "ЯДС · Я досліджую світ",
+  "format": "html",
+  "linkHref": "doshkilya/sviyski-tvaryny.html",
+  "active": true,
+  "desc": "тренажер для малят"
+ },
+ {
+  "id": "pg-doshkilya-vchymo-litery",
+  "title": "Вчимо літери",
+  "grade": 0,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "doshkilya/vchymo-litery.html",
+  "active": true,
+  "desc": "тренажер для малят"
+ },
+ {
+  "id": "pg-doshkilya-vchymo-tsyfry",
+  "title": "Вчимо цифри",
+  "grade": 0,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "doshkilya/vchymo-tsyfry.html",
+  "active": true,
+  "desc": "тренажер для малят"
+ },
+ {
+  "id": "pg-doshkilya-vchymos-rahuvaty",
+  "title": "Вчимось рахувати",
+  "grade": 0,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "doshkilya/vchymos-rahuvaty.html",
+  "active": true,
+  "desc": "тренажер для малят"
+ },
+ {
+  "id": "pg-doshkilya-vyprobuvannya-zvuky",
+  "title": "Випробування: звуки",
+  "grade": 0,
+  "subject": "English",
+  "format": "html",
+  "linkHref": "doshkilya/vyprobuvannya-zvuky.html",
+  "active": true,
+  "desc": "англійська"
+ },
+ {
+  "id": "pg-doshkilya-zadachi-malyunok",
+  "title": "Задачі за малюнком",
+  "grade": 0,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "doshkilya/zadachi-malyunok.html",
+  "active": true,
+  "desc": ""
+ },
+ {
+  "id": "pg-klas-1-apostrof",
+  "title": "Апостроф",
+  "grade": 1,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-1/apostrof.html",
+  "active": true,
+  "desc": "Апостроф, ь чи нічого · склади · наголос",
+  "topic": "Алфавіт",
+  "icon": "ʼ"
+ },
+ {
+  "id": "pg-klas-1-chas",
+  "title": "Годинник королівства",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/chas.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-chempion-misyatsya",
+  "title": "Чемпіон місяця",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/chempion-misyatsya.html",
+  "active": true,
+  "desc": "мікс за 1 клас на час"
+ },
+ {
+  "id": "pg-klas-1-cherez-desyatok",
+  "title": "Через десяток",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/cherez-desyatok.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-de-hto",
+  "title": "Де хто?",
+  "grade": 1,
+  "subject": "ЯДС · Я досліджую світ",
+  "format": "html",
+  "linkHref": "klas-1/de-hto.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-dni-tyzhnya",
+  "title": "Дні тижня",
+  "grade": 1,
+  "subject": "ЯДС · Я досліджую світ",
+  "format": "html",
+  "linkHref": "klas-1/dni-tyzhnya.html",
+  "active": true,
+  "desc": "тренажер-гра"
+ },
+ {
+  "id": "pg-klas-1-dodavannya",
+  "title": "Швидке додавання",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/dodavannya.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-heometriya",
+  "title": "Королівська геометрія",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/heometriya.html",
+  "active": true,
+  "desc": ""
+ },
+ {
+  "id": "pg-klas-1-hroshi",
+  "title": "Королівський гаманець",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/hroshi.html",
+  "active": true,
+  "desc": ""
+ },
+ {
+  "id": "pg-klas-1-kalendar",
+  "title": "Календар",
+  "grade": 1,
+  "subject": "ЯДС · Я досліджую світ",
+  "format": "html",
+  "linkHref": "klas-1/kalendar.html",
+  "active": true,
+  "desc": "тренажер для 1 класу"
+ },
+ {
+  "id": "pg-klas-1-kalendaryk",
+  "title": "Подорож Календарика",
+  "grade": 1,
+  "subject": "ЯДС · Я досліджую світ",
+  "format": "html",
+  "linkHref": "klas-1/kalendaryk.html",
+  "active": true,
+  "desc": "острови часу"
+ },
+ {
+  "id": "pg-klas-1-klaviatura",
+  "title": "Вчимо клавіатуру",
+  "grade": 1,
+  "subject": "ЯДС · Я досліджую світ",
+  "format": "html",
+  "linkHref": "klas-1/klaviatura.html",
+  "active": true,
+  "desc": "тренажер для малят"
+ },
+ {
+  "id": "pg-klas-1-komponenty-game-10",
+  "title": "Компоненти дій",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/komponenty-game-10.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-komputer",
+  "title": "Комп'ютерний детектив",
+  "grade": 1,
+  "subject": "ЯДС · Я досліджую світ",
+  "format": "html",
+  "linkHref": "klas-1/komputer.html",
+  "active": true,
+  "desc": "тренажер"
+ },
+ {
+  "id": "pg-klas-1-labirynt",
+  "title": "Математичний лабіринт",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/labirynt.html",
+  "active": true,
+  "desc": ""
+ },
+ {
+  "id": "pg-klas-1-litery-druk-pysm",
+  "title": "Друковані і письмові літери",
+  "grade": 1,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-1/litery-druk-pysm.html",
+  "active": true,
+  "desc": ""
+ },
+ {
+  "id": "pg-klas-1-lohika",
+  "title": "Вежа Логіки",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/lohika.html",
+  "active": true,
+  "desc": ""
+ },
+ {
+  "id": "pg-klas-1-matematyka-generator",
+  "title": "Генератор завдань з математики",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/matematyka-generator.html",
+  "active": true,
+  "desc": "1–4 клас"
+ },
+ {
+  "id": "pg-klas-1-miakyi-znak-1",
+  "title": "М'який знак",
+  "grade": 1,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-1/miakyi-znak-1.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-na-skilky-bilshe",
+  "title": "На скільки більше?",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/na-skilky-bilshe.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-pazly",
+  "title": "Математичні пазли",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/pazly.html",
+  "active": true,
+  "desc": ""
+ },
+ {
+  "id": "pg-klas-1-piktohramy",
+  "title": "Таблиці й піктограми",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/piktohramy.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-princesa-kanikuly",
+  "title": "Чарівні канікули принцеси",
+  "grade": 1,
+  "subject": "Дозвілля",
+  "format": "html",
+  "linkHref": "klas-1/princesa-kanikuly.html",
+  "active": true,
+  "desc": "тест"
+ },
+ {
+  "id": "pg-klas-1-prodovzh-riad",
+  "title": "Продовж ряд",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/prodovzh-riad.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-pyshy-po-punktyru",
+  "title": "Пиши по пунктиру",
+  "grade": 1,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-1/pyshy-po-punktyru.html",
+  "active": true,
+  "desc": "тренажер для 1 класу"
+ },
+ {
+  "id": "pg-klas-1-rozriadnist-game-10",
+  "title": "Десятки і одиниці",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/rozriadnist-game-10.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-sklad-chysel-10",
+  "title": "Склад чисел до 10",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/sklad-chysel-10.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-sklad-chysel-20",
+  "title": "Склад чисел до 20",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/sklad-chysel-20.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-sklady-naholos",
+  "title": "Склади й наголос",
+  "grade": 1,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-1/sklady-naholos.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-slova-znachennia",
+  "title": "Слова-друзі й слова-навпаки",
+  "grade": 1,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-1/slova-znachennia.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-slovnykovi-slova",
+  "title": "Словникові слова",
+  "grade": 1,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-1/slovnykovi-slova.html",
+  "active": true,
+  "desc": "1 клас"
+ },
+ {
+  "id": "pg-klas-1-slovo",
+  "title": "Вгадай слово",
+  "grade": 1,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-1/slovo.html",
+  "active": true,
+  "desc": ""
+ },
+ {
+  "id": "pg-klas-1-spysuvannya",
+  "title": "Списування",
+  "grade": 1,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-1/spysuvannya.html",
+  "active": true,
+  "desc": "1 клас"
+ },
+ {
+  "id": "pg-klas-1-susidy",
+  "title": "Цифри-сусіди",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/susidy.html",
+  "active": true,
+  "desc": "Числовий ряд"
+ },
+ {
+  "id": "pg-klas-1-teksty",
+  "title": "Тексти",
+  "grade": 1,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-1/teksty.html",
+  "active": true,
+  "desc": "тренажер"
+ },
+ {
+  "id": "pg-klas-1-ukrainian-abetka",
+  "title": "Українська абетка",
+  "grade": 1,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-1/ukrainian-abetka.html",
+  "active": true,
+  "desc": "Тренажер"
+ },
+ {
+  "id": "pg-klas-1-vahy",
+  "title": "Ваги",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/vahy.html",
+  "active": true,
+  "desc": "порівняння чисел, 10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-vchymo-abetku",
+  "title": "Вчимо Абетку!",
+  "grade": 1,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-1/vchymo-abetku.html",
+  "active": true,
+  "desc": "тренажер порядку букв"
+ },
+ {
+  "id": "pg-klas-1-velyka-bukva-1",
+  "title": "Велика буква",
+  "grade": 1,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-1/velyka-bukva-1.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-vymiriuvannia",
+  "title": "Лінії й вимірювання",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/vymiriuvannia.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-vyznach-chastynu-movy",
+  "title": "Визнач частину мови",
+  "grade": 1,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-1/vyznach-chastynu-movy.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-yak-kanikuly",
+  "title": "Як ти проводиш канікули?",
+  "grade": 1,
+  "subject": "Дозвілля",
+  "format": "html",
+  "linkHref": "klas-1/yak-kanikuly.html",
+  "active": true,
+  "desc": "тест"
+ },
+ {
+  "id": "pg-klas-1-yakyy-sport",
+  "title": "Який спорт тобі підходить?",
+  "grade": 1,
+  "subject": "Дозвілля",
+  "format": "html",
+  "linkHref": "klas-1/yakyy-sport.html",
+  "active": true,
+  "desc": "тест"
+ },
+ {
+  "id": "pg-klas-1-zadachi-diya",
+  "title": "Вибери правильну дію",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/zadachi-diya.html",
+  "active": true,
+  "desc": ""
+ },
+ {
+  "id": "pg-klas-1-zadachi-dvi-dii",
+  "title": "Задачі у дві дії",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/zadachi-dvi-dii.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-1-zadachi-zapys",
+  "title": "Задачі за коротким записом",
+  "grade": 1,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-1/zadachi-zapys.html",
+  "active": true,
+  "desc": ""
+ },
+ {
+  "id": "pg-klas-1-zvukova-model",
+  "title": "Звукова модель слова",
+  "grade": 1,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-1/zvukova-model.html",
+  "active": true,
+  "desc": "тренажер для 1 класу"
+ },
+ {
+  "id": "pg-klas-1-zvuky-i-bukvy",
+  "title": "Хитрі букви",
+  "grade": 1,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-1/zvuky-i-bukvy.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-abetka2",
+  "title": "За абеткою",
+  "grade": 2,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-2/abetka2.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-chastyny",
+  "title": "Частини цілого",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/chastyny.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-chysla100",
+  "title": "Числа до 100",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/chysla100.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-diahramy",
+  "title": "Діаграми",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/diahramy.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-dilennya",
+  "title": "Таблиця ділення",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/dilennya.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-do100",
+  "title": "Додавання й віднімання до 100",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/do100.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-fakty-mnozhennya",
+  "title": "Цікаві факти про множення",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/fakty-mnozhennya.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-heometriia2",
+  "title": "Геометрія",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/heometriia2.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-hodynnyk",
+  "title": "Годинник і хвилини",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/hodynnyk.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-hotuiemo",
+  "title": "Готуємо їжу",
+  "grade": 2,
+  "subject": "ЯДС · Я досліджую світ",
+  "format": "html",
+  "linkHref": "klas-2/hotuiemo.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-kalendar2",
+  "title": "Календар",
+  "grade": 2,
+  "subject": "ЯДС · Я досліджую світ",
+  "format": "html",
+  "linkHref": "klas-2/kalendar2.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-klaviatura-2",
+  "title": "Клавіатура",
+  "grade": 2,
+  "subject": "ЯДС · Я досліджую світ",
+  "format": "html",
+  "linkHref": "klas-2/klaviatura-2.html",
+  "active": true,
+  "desc": "2 клас · тренажер друку"
+ },
+ {
+  "id": "pg-klas-2-kran",
+  "title": "Кран-будівельник",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/kran.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-miakyi-znak",
+  "title": "М'який знак і апостроф",
+  "grade": 2,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-2/miakyi-znak.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-mnozhennya",
+  "title": "Таблиця множення",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/mnozhennya.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-odnakovi-tsyfry",
+  "title": "Однакові цифри",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/odnakovi-tsyfry.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-perymetr",
+  "title": "Периметр",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/perymetr.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-poriadok-dii",
+  "title": "Дужки й порядок дій",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/poriadok-dii.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-rechennia",
+  "title": "Речення",
+  "grade": 2,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-2/rechennia.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-rivniannia",
+  "title": "Знайомимося з x",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/rivniannia.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-robot-vykonavets",
+  "title": "Робот-виконавець",
+  "grade": 2,
+  "subject": "ЯДС · Я досліджую світ",
+  "format": "html",
+  "linkHref": "klas-2/robot-vykonavets.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-sklady-perenos",
+  "title": "Склади й перенос",
+  "grade": 2,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-2/sklady-perenos.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-slova-nazvy",
+  "title": "Хто? Що? Який? Що робить?",
+  "grade": 2,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-2/slova-nazvy.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-slovnykovi-slova-2",
+  "title": "Словникові слова",
+  "grade": 2,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-2/slovnykovi-slova-2.html",
+  "active": true,
+  "desc": "2 клас"
+ },
+ {
+  "id": "pg-klas-2-stovpchyk",
+  "title": "Вчимось рахувати в стовпчик",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/stovpchyk.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-synonimy",
+  "title": "Синоніми й антоніми",
+  "grade": 2,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-2/synonimy.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-velychyny",
+  "title": "Величини",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/velychyny.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-velyka-bukva",
+  "title": "Велика буква",
+  "grade": 2,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-2/velyka-bukva.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-zadachi2",
+  "title": "Задачі",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/zadachi2.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-zakonomirnosti",
+  "title": "Закономірності й кмітливість",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/zakonomirnosti.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-zapamyatai",
+  "title": "Запам'ятай!",
+  "grade": 2,
+  "subject": "ЯДС · Я досліджую світ",
+  "format": "html",
+  "linkHref": "klas-2/zapamyatai.html",
+  "active": true,
+  "desc": "тренажер пам'яті, 10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-zmist-mnozhennia",
+  "title": "Що таке множення й ділення",
+  "grade": 2,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-2/zmist-mnozhennia.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-2-zvuky-bukvy",
+  "title": "Звуки й букви",
+  "grade": 2,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-2/zvuky-bukvy.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-3-dzvinki",
+  "title": "Дзвінкі й глухі приголосні",
+  "grade": 3,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-3/dzvinki.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-3-nenaholosheni",
+  "title": "Ненаголошені е, и",
+  "grade": 3,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-3/nenaholosheni.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-3-perymetr",
+  "title": "Периметр",
+  "grade": 3,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-3/perymetr.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-3-pifahor",
+  "title": "Таблиця Піфагора",
+  "grade": 3,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-3/pifahor.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-3-ploshcha",
+  "title": "Площа",
+  "grade": 3,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-3/ploshcha.html",
+  "active": true,
+  "desc": "3 клас, 10 рівнів"
+ },
+ {
+  "id": "pg-klas-3-podvoiennia",
+  "title": "Подвоєні приголосні",
+  "grade": 3,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-3/podvoiennia.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-3-prefiksy",
+  "title": "Префікси з-, с-, роз-, без-",
+  "grade": 3,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-3/prefiksy.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-3-slovnykovi-slova-3",
+  "title": "Словникові слова",
+  "grade": 3,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-3/slovnykovi-slova-3.html",
+  "active": true,
+  "desc": "3 клас"
+ },
+ {
+  "id": "pg-klas-4-odynytsi-ploshchi",
+  "title": "Одиниці площі",
+  "grade": 4,
+  "subject": "Математика",
+  "format": "html",
+  "linkHref": "klas-4/odynytsi-ploshchi.html",
+  "active": true,
+  "desc": "10 рівнів"
+ },
+ {
+  "id": "pg-klas-4-slovnykovi-slova-4",
+  "title": "Словникові слова",
+  "grade": 4,
+  "subject": "Українська мова",
+  "format": "html",
+  "linkHref": "klas-4/slovnykovi-slova-4.html",
+  "active": true,
+  "desc": "4 клас"
  }
 ]

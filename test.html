@@ -207,7 +207,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 <div id="sk-header"></div>
 <div id="app">
   <div class="topbar">
-    <a class="back-btn" href="index.html#tests">← Тести</a>
+    <a class="back-btn" href="tests.html">← Тести</a>
   </div>
   <div id="root">
     <div class="card center">
@@ -511,7 +511,7 @@ function errorScreen(msg){
     +'<div class="result-emoji">🤔</div>'
     +'<div class="result-title">Ой!</div>'
     +'<p class="muted" style="margin:10px 0 4px">'+esc(msg)+'</p>'
-    +'<a class="btn ghost" href="index.html#tests">← До списку тестів</a></div>';
+    +'<a class="btn ghost" href="tests.html">← До списку тестів</a></div>';
 }
 
 /* 1 рівень · 2–4 рівні · 5+ рівнів (11–14 — рівнів) */
@@ -602,7 +602,7 @@ function levelMenu(){
     +'<div class="t-title" style="font-size:1.35rem">'+esc(TEST.title||'Тест')+'</div>'
     +'<p class="muted center" style="margin:2px 0 14px">Проходь рівні по черзі — кожен відкриває наступний</p>'
     +'<div class="lv-grid">'+cards+'</div>'
-    +'<a class="btn ghost" href="index.html#tests" style="margin-top:14px">← До тестів</a>'
+    +'<a class="btn ghost" href="tests.html" style="margin-top:14px">← До тестів</a>'
     +'</div>';
   Array.prototype.forEach.call(root.querySelectorAll('.lv-card'),function(btn){
     if(btn.disabled) return;
@@ -971,7 +971,7 @@ function finish(){
     +'<div id="saveNote" class="muted" style="margin:8px 0 2px">'+(HERO_SESSION?'💾 Зберігаємо…':'💾 Демо: результат зберігається лише в цьому браузері')+'</div>'
     +'<button class="btn" onclick="location.reload()">↻ Пройти ще раз</button>'
     +'<a class="btn ghost" href="index.html">🏠 На головну</a>'
-    +'<a class="btn ghost" href="index.html#tests">← До тестів</a>'
+    +'<a class="btn ghost" href="tests.html">← До тестів</a>'
     +'</div>';
 
   try{ localStorage.setItem('sk_dbtest_'+id,'1'); }catch(e){}
@@ -1172,7 +1172,7 @@ function lockedScreen(title){
     +'<div class="result-emoji">🔒</div>'
     +'<div class="result-title">Тест ще закритий</div>'
     +'<p class="muted" style="margin:10px 0 4px">Спочатку пройди тест «'+esc(title)+'» щонайменше на <b>55%</b>.</p>'
-    +'<a class="btn ghost" href="index.html#tests">← До списку тестів</a></div>';
+    +'<a class="btn ghost" href="tests.html">← До списку тестів</a></div>';
 }
 /* onOk() — доступ дозволено; інакше екран-замок.
    Попередній тест не знайдено / помилка запиту → fail-open (не блокуємо). */
@@ -1207,7 +1207,7 @@ function showUnlockPopup(){
     var nextId = next && next.id, nextTitle = (next && next.title) || '';
     var goBtn = nextId
       ? '<a class="btn" href="test.html?id='+encodeURIComponent(nextId)+'">▶ До наступного тренування</a>'
-      : '<a class="btn" href="index.html#tests">▶ До тестів</a>';
+      : '<a class="btn" href="tests.html">▶ До тестів</a>';
     var ov=document.createElement('div');
     ov.className='unlock-ov';
     ov.innerHTML='<div class="unlock-card">'

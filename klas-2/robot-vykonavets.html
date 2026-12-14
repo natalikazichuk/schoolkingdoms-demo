@@ -1008,7 +1008,7 @@ function plural(n){ const a=n%100, b=n%10; if(a>=11&&a<=14) return "команд
 function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); window.scrollTo(0,0); }
 function curScreen(){ const s=document.querySelector(".screen.on"); return s?s.id:"start"; }
 function exitPage(){
-  if(window.skGoBackSmart) skGoBackSmart("tests.html"); else location.href="../index.html#tests";
+  if(window.skGoBackSmart) skGoBackSmart("tests.html"); else location.href="../tests.html";
 }
 function stopRun(){ if(timer){ clearTimeout(timer); timer=null; } running = false; }
 function goStart(){ refreshStart(); show("start"); }

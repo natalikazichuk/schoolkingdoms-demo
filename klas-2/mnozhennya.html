@@ -445,7 +445,7 @@ function make(lvl){
 function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); window.scrollTo(0,0); }
 function curScreen(){ const s=document.querySelector(".screen.on"); return s?s.id:"start"; }
 function exitPage(){
-  if(window.skGoBackSmart) skGoBackSmart("tests.html"); else location.href="../index.html#tests";
+  if(window.skGoBackSmart) skGoBackSmart("tests.html"); else location.href="../tests.html";
 }
 function stopRound(){ if(ticker){ clearInterval(ticker); ticker=null; } busy = true; }
 function goStart(){ refreshStart(); show("start"); }
