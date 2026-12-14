@@ -52,7 +52,18 @@ var core = {
   pushLocal: function () { return Promise.resolve(false); },
   pullLocal: function () { return Promise.resolve(false); },
 
-  getCurriculum: function () { return Promise.resolve(null); },
+  /* Карта без розділів (тем): у демо кожен предмет — одна сітка карток, ряди по 4 без пропусків. */
+  getCurriculum: function () {
+    var cur = window.SKCUR && window.SKCUR.map;
+    if (!cur || !Array.isArray(cur.tiers)) return Promise.resolve(null);
+    var doc = JSON.parse(JSON.stringify(cur));
+    doc.tiers.forEach(function (t) {
+      (t.grades || []).forEach(function (g) {
+        (g.subjects || []).forEach(function (s) { s.topics = []; });
+      });
+    });
+    return Promise.resolve(doc);
+  },
   getGames: function () { return Promise.resolve(null); },
 
   listTests: function () { return loadTests(); },
