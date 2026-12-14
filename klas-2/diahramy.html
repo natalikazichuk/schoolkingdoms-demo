@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Діаграми — 10 рівнів</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
+<style>
+/* Діаграми (2 клас) — у стилі «Площі»/«Периметра»: піктограми, стовпчасті діаграми, таблиці, «пісочна» тема. */
+:root{
+  --ink:#2c2b3a;--soft:#6b6a7d;--paper:#fff9ef;--line:#ece3d2;--card:#fff;
+  --red:#ff6b6b;--orange:#ffa94d;--yellow:#ffd43b;--green:#51cf66;--teal:#22b8cf;
+  --blue:#4dabf7;--purple:#cc5de8;
+  --good:#37b26f;--good-bg:#e4f7ec;--bad:#e06666;--bad-bg:#fbe7e7;
+  --shadow:0 6px 0 rgba(44,43,58,.13);
+  /* таймер і «?» у прикладі — помаранчеві */
+  --aim:#ff9f43;--aim-d:#e07b17;--aim-bg:#fff4e4;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Nunito',system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%,rgba(255,212,59,.28),transparent 42%),
+    radial-gradient(circle at 88% 14%,rgba(77,171,247,.26),transparent 44%),
+    radial-gradient(circle at 78% 92%,rgba(204,93,232,.22),transparent 46%),
+    radial-gradient(circle at 8% 86%,rgba(81,207,102,.24),transparent 44%),
+    var(--paper);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  padding:14px;padding-bottom:calc(84px + env(safe-area-inset-bottom));
+}
+h1,h2,.disp{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;letter-spacing:.3px;margin:0}
+.wrap{width:100%;max-width:540px;flex:1;display:flex;flex-direction:column}
+.screen{display:none;flex-direction:column;flex:1}
+.screen.on{display:flex;animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.iconbtn{width:44px;height:44px;border:2px solid var(--line);background:#fff;border-radius:14px;
+  font-size:20px;cursor:pointer;display:grid;place-items:center;flex:none;color:var(--ink);
+  box-shadow:0 1px 3px rgba(44,43,58,.14)}
+.iconbtn:active{transform:translateY(2px)}
+.big-btn{border:none;border-radius:18px;padding:15px 20px;width:100%;cursor:pointer;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:19px;color:#fff;background:var(--blue);box-shadow:0 6px 0 #2f8fd6}
+.big-btn:active{transform:translateY(3px);box-shadow:0 3px 0 #2f8fd6}
+.big-btn.green{background:var(--green);box-shadow:0 6px 0 #37a052}
+.big-btn.green:active{box-shadow:0 3px 0 #37a052}
+.big-btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:var(--shadow)}
+.hide{display:none!important}
+
+/* ══ СТАРТ (шаблон «Вчимо літери») ══ */
+#start{justify-content:flex-start;text-align:center;gap:11px;padding-top:6px;position:relative}
+#start.screen{min-height:0}
+#start.screen.on{flex:0 0 auto;height:calc(100dvh - 98px - env(safe-area-inset-bottom));overflow-y:auto}
+#start > *:not(.start-hero){flex-shrink:0}
+.start-top{position:absolute;top:22px;left:0;z-index:5}
+.abc-blocks{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
+.ab{position:relative;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:30px;color:#fff;transform:rotate(var(--r));
+  box-shadow:0 6px 0 rgba(0,0,0,.14),inset 0 -5px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.28)}
+.ab::after{content:attr(data-o);position:absolute;right:-8px;bottom:-8px;font-size:20px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.ab:nth-child(1){background:var(--red);--r:-7deg}.ab:nth-child(2){background:var(--orange);--r:5deg}
+.ab:nth-child(3){background:var(--green);--r:-4deg}.ab:nth-child(4){background:var(--blue);--r:6deg}
+.ab:nth-child(5){background:var(--purple);--r:-5deg}
+#start h1{font-family:'Comfortaa','Fredoka','Nunito',sans-serif;font-size:34px;margin:8px 0 0;line-height:1.1;color:#1e3a6b}
+.start-sub{color:var(--soft);font-weight:800;margin:0;font-size:16px}
+.rhyme{background:#fff;border:3px dashed #cdd8ea;border-radius:20px;padding:12px 18px;
+  font-style:italic;color:#3a5a8c;font-weight:800;max-width:400px;margin:0 auto;box-shadow:0 1px 3px rgba(44,43,58,.14);line-height:1.4}
+.start-hero{max-width:440px;width:100%;margin:0 auto;flex:1 1 auto;min-height:110px;
+  max-height:clamp(150px,32vh,340px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.start-hero img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+.start-btns{display:flex;flex-direction:column;gap:10px;max-width:440px;margin:2px auto 0;width:100%}
+.prog-card{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--line);
+  border-radius:20px;padding:11px 16px;max-width:440px;margin:2px auto 0;width:100%;box-shadow:0 5px 16px rgba(44,43,58,.10)}
+.prog-card .pc-ic{font-size:26px;flex:none}
+.prog-card .pc-body{flex:1;min-width:0;text-align:left}
+.prog-card .pc-txt{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:16px;margin-bottom:6px}
+.pc-bar{height:12px;background:#efe6d3;border-radius:999px;overflow:hidden}
+.pc-bar>span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--teal));transition:width .5s}
+.done-card{display:none;align-items:center;gap:12px;max-width:440px;width:100%;margin:0 auto;text-align:left;
+  background:linear-gradient(180deg,#fffdf4,#fff6df);border:3px solid #f4c842;border-radius:20px;
+  padding:10px 14px;box-shadow:0 0 0 3px #fff9e6}
+.done-card.on{display:flex}
+.done-card .dc-ic{font-size:30px;flex:none}
+.done-card .dc-got{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:15px;color:#8a5e16;line-height:1.2}
+.done-card .dc-go{font-weight:800;font-size:12px;color:var(--soft);margin-top:3px;line-height:1.25}
+@media (max-width:520px){
+  .start-top{top:12px}
+  .abc-blocks{padding:0 48px;gap:6px}
+  .ab{width:44px;height:44px;border-radius:12px;font-size:24px}
+  .ab::after{font-size:16px;right:-6px;bottom:-6px}
+}
+@media (max-width:440px){
+  #start{gap:8px}
+  #start h1{font-size:29px;padding:0 36px}
+  .start-sub{font-size:14px}
+  .rhyme{padding:8px 14px;font-size:14px;border-radius:16px}
+  .big-btn{padding:13px 18px;font-size:18px}
+}
+
+/* ══ ВЕРХНЯ ПАНЕЛЬ (карта / гра) ══ */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-right:52px}
+/* стіл — нижче «жучка» 🐞 у правому верхньому куті */
+#screen-play .topbar{margin-bottom:34px}
+.topbar .ttl{flex:1;min-width:0}
+.topbar .ttl b{display:block;font-family:'Fredoka','Nunito',sans-serif;font-size:20px;line-height:1.1}
+.topbar .ttl span{font-size:12px;font-weight:800;color:var(--soft)}
+
+/* ══ КАРТА РІВНІВ ══ */
+.map{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lvl{text-align:left;border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:18px;
+  padding:11px 12px;cursor:pointer;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:15px;line-height:1.2;box-shadow:var(--shadow)}
+.lvl:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(44,43,58,.13)}
+.lvl .n{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--blue);margin-bottom:3px}
+.lvl .tag{display:block;margin-top:5px;font-family:'Nunito';font-weight:800;font-size:11.5px;color:var(--soft)}
+.lvl .st{display:block;margin-top:5px;font-size:15px;letter-spacing:2px;line-height:1;color:#f2b705}
+.lvl .st .off{color:#e3dac8}
+.lvl.done{border-color:var(--good);background:var(--good-bg)}
+.lvl.done .n{color:var(--good)}
+.lvl.lock{opacity:.5;cursor:not-allowed;box-shadow:none}
+.map-note{text-align:center;font-weight:800;font-size:13px;color:var(--soft);margin-top:14px}
+
+
+/* ══ ГРА: прогрес ══ */
+.pbar{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding-right:56px}  /* праворуч — «жучок» 🐞 */
+.pbar .lab{font-weight:800;font-size:15px;color:var(--soft)}
+.pbar .lab b{font-family:'Fredoka','Nunito',sans-serif;font-size:20px;color:var(--ink)}
+.pbar .score{margin-left:auto;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:30px;line-height:1;color:var(--good)}
+.qbar{height:14px;border-radius:999px;background:#efe6d3;overflow:hidden;margin-bottom:12px}
+.qbar > i{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--green),var(--teal));transition:width .3s}
+
+/* підказка-завдання над дошкою */
+.task{text-align:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:21px;line-height:1.25;
+  color:#1e3a6b;min-height:54px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+
+/* ══ ДОШКА: великий приклад + розклад числа ══ */
+.board{border:3px solid var(--line);border-radius:20px;background:#fff;box-shadow:var(--shadow);
+  padding:20px 8px 18px;margin:4px 0 6px;text-align:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;color:var(--ink);
+  min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.row{white-space:nowrap;line-height:1}
+.row.main{font-size:clamp(50px,15vw,76px)}
+.row.main.split-on{margin-bottom:clamp(78px,21vw,96px)}     /* місце під «гілочки» розкладу */
+.row.main.fast{font-size:clamp(60px,18vw,92px);padding:10px 0}
+.row.step{font-size:clamp(34px,10vw,46px);color:#4a4960}
+.row .op{color:var(--blue);margin:0 .08em}
+.row.ok-row{color:var(--good)}
+.hole{display:inline-block;min-width:.75em;padding:0 .1em;border-radius:.18em;color:var(--aim-d);background:var(--aim-bg)}
+.gh{display:inline-block;width:.72em;height:.86em;vertical-align:-.08em;border:3px dashed #d9cfbb;border-radius:.16em}
+.res-ok{color:var(--good)}
+
+/* число, яке розкладаємо, з «гілочками» вниз */
+.sp{position:relative;display:inline-block;color:var(--purple)}
+.sp .legs{position:absolute;left:50%;top:100%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.sp .legs svg{display:block;width:clamp(96px,26vw,120px);height:clamp(22px,6vw,28px)}
+.sp .legs svg line{stroke:var(--purple);stroke-width:4;stroke-linecap:round}
+.parts{display:flex;gap:clamp(14px,5vw,26px)}
+.cell{min-width:clamp(52px,14vw,64px);height:clamp(54px,14.5vw,66px);border:3px solid var(--line);border-radius:14px;background:#fff;
+  display:grid;place-items:center;font-size:clamp(36px,10vw,46px);color:var(--ink);padding:0 4px}
+.cell.ask{border-color:var(--aim);background:var(--aim-bg);color:var(--aim-d)}
+.cell.ghost{border-style:dashed;border-color:#d9cfbb;background:transparent}
+.cell.ok{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+
+/* ══ ВАРІАНТИ ВІДПОВІДІ ══ */
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.opt{border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:20px;padding:16px 8px;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:48px;line-height:1;cursor:pointer;box-shadow:0 5px 0 rgba(44,43,58,.12)}
+.opt:active{transform:translateY(3px);box-shadow:none}
+.opt.ok{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.opt.no{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.opt:disabled{cursor:default}
+
+/* після помилки замість завдання — «спробуй ще раз» */
+.task.no{color:var(--bad);font-size:25px}
+/* сердечка: помилка забирає одне, усі втрачено — рівень спочатку */
+.hearts{display:flex;justify-content:center;gap:4px;margin:-4px 0 6px;font-size:24px;line-height:1}
+.hearts span{transition:opacity .3s,filter .3s}
+.hearts span.off{opacity:.35;filter:grayscale(1)}
+.hearts span.lost{animation:heartLost .6s ease}
+@keyframes heartLost{0%{transform:scale(1)}30%{transform:scale(1.45)}60%{transform:scale(.8) rotate(-12deg)}100%{transform:none}}
+.opt.no{animation:optShake .4s ease}
+@keyframes optShake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* результат рівня */
+.done-box{background:#fff;border:3px solid var(--line);border-radius:20px;padding:20px 16px;text-align:center;box-shadow:var(--shadow);margin:6px 0 14px}
+.done-box .big{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:80px;line-height:.95;color:var(--ink)}
+.done-box .big small{font-size:40px;color:var(--soft)}
+.done-box .cap{font-weight:800;font-size:13px;color:var(--soft);margin-top:4px}
+.done-box .stars{font-size:36px;letter-spacing:6px;margin:12px 0 4px;line-height:1;color:#f2b705}
+.done-box .stars .off{color:#e3dac8}
+.done-box .super{display:inline-block;margin-top:8px;padding:7px 16px;border-radius:999px;
+  border:3px solid var(--good);background:var(--good-bg);color:var(--good);font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:17px}
+.done-box p{font-weight:800;color:var(--soft);margin:10px 0 0}
+#done .big-btn+.big-btn{margin-top:10px}
+
+/* ══ СКЛАД ЧИСЛА: паличка-десяток і окремі одиниці ══ */
+.row.eq{font-size:clamp(40px,12vw,66px)}
+.pic{display:flex;flex-direction:column;align-items:center;gap:8px}
+.bar10{display:flex;gap:3px;padding:5px 7px;border-radius:999px;background:#f3ecdd;border:2px solid #e3d7bf}
+.dot{width:clamp(15px,4.4vw,22px);height:clamp(15px,4.4vw,22px);border-radius:50%;flex:none;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.35)}
+.bar10 .dot{background:var(--blue)}
+.bar10 .dot:nth-child(-n+5){background:var(--red)}
+.ones{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:280px;min-height:clamp(15px,4.4vw,22px)}
+.ones .dot{background:var(--orange)}
+.pic-cap{font-weight:800;font-size:13px;color:var(--soft);margin-top:-2px}
+.board.compact{gap:8px;padding:14px 8px 12px}
+
+/* екран гри вміщається на телефон без прокрутки: розміри стискаються з висотою (vh-кламп) */
+#screen-play .topbar{margin-bottom:clamp(14px,3.4vh,34px)}
+.qbar{margin-bottom:clamp(6px,1.2vh,12px)}
+.hearts{font-size:clamp(19px,3vh,24px);margin:-2px 0 4px}
+.task{font-size:clamp(17px,2.8vh,21px);min-height:clamp(40px,6.4vh,54px)}
+.board{min-height:0;padding:clamp(10px,2vh,20px) 8px;gap:clamp(6px,1.2vh,10px)}
+.board.compact{padding:clamp(8px,1.6vh,14px) 8px}
+.row.main{font-size:clamp(42px,7.6vh,76px)}
+.row.main.split-on{margin-bottom:clamp(62px,10.4vh,96px)}
+.row.step{font-size:clamp(28px,4.8vh,46px)}
+.row.eq{font-size:clamp(36px,6.6vh,66px)}
+.cell{height:clamp(46px,7.6vh,66px);font-size:clamp(30px,5.2vh,46px)}
+.opts{gap:clamp(8px,1.4vh,12px);margin-top:clamp(6px,1.2vh,12px)}
+.opt{padding:clamp(7px,1.5vh,16px) 8px;font-size:clamp(32px,5.4vh,48px)}
+
+/* ══ ДІЛЯНКИ ══ — дві площі на клітчастому папері, над кожною лінійка.
+   Сторона квадрата ∝ √площі: поки не відповіли — однакові, після відповіді
+   «виростають» до справжнього співвідношення (раніше тут були терези). */
+.board.vh{padding:clamp(10px,1.8vh,16px) 8px clamp(8px,1.4vh,12px);gap:0}
+.plots{display:flex;align-items:flex-end;justify-content:center;gap:clamp(6px,2vw,14px);width:100%}
+.plot{display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 0 auto}
+.plot .area{display:flex;align-items:flex-end;justify-content:center}
+.sqw{display:flex;flex-direction:column;align-items:stretch;gap:3px;transition:width .7s cubic-bezier(.3,1.4,.5,1)}
+.ruler{height:13px;border-radius:3px;background-color:#fff3c4;border:2px solid #d9a92c;
+  background-image:repeating-linear-gradient(90deg,#8a6a12 0 1.5px,transparent 1.5px 10px),repeating-linear-gradient(90deg,#8a6a12 0 1.5px,transparent 1.5px 50px);
+  background-size:100% 45%,100% 85%;background-repeat:no-repeat;background-position:2px 0,2px 0}
+.sq{position:relative;border-radius:6px;overflow:hidden;transition:height .7s cubic-bezier(.3,1.4,.5,1);
+  --c:#ff8a1f;--bg:#ffe4c7;border:3px solid var(--c);background-color:var(--bg);
+  background-image:linear-gradient(rgba(44,43,58,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(44,43,58,.13) 1px,transparent 1px);background-size:10px 10px}
+.plot.r .sq{--c:#a24be0;--bg:#efdcfb}
+.sq.empty{border-style:dashed;border-color:#cbbfa6;background-color:#fff}
+.sq .fill{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-top:3px solid var(--c);
+  background-image:inherit;background-size:10px 10px;transition:height .7s ease}
+.sq.empty .fill{background-color:var(--bg)}
+.sq .qm{position:absolute;inset:0;display:grid;place-items:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;
+  font-size:clamp(30px,5vh,44px);color:var(--aim-d);transition:opacity .3s}
+.sq.add{border-style:solid;border-color:var(--good);background-color:#d9f5e2}
+.sq.add .fill{border-top-color:var(--good)}
+.sq.add{background-color:#c9f0d6}
+.sq.add .qm{opacity:0}
+.lbl{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(19px,3.4vh,26px);line-height:1.1;color:#fff;text-align:center;
+  background:linear-gradient(#5d6b86,#3d4a63);border-radius:14px;padding:6px 12px 5px;max-width:100%;
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.2),0 3px 0 rgba(0,0,0,.12)}
+.lbl.sm{font-size:clamp(16px,2.8vh,21px);padding:6px 9px 5px}
+.lbl.add{background:linear-gradient(var(--green),#2e9a4b)}
+.lbl .q{color:#ffd76a}
+.plots .mid{align-self:center;margin-bottom:34px;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(30px,5vh,42px);line-height:1;
+  color:var(--aim-d);background:var(--aim-bg);border:4px solid var(--aim);border-radius:16px;padding:4px 12px;min-width:1.5em;text-align:center}
+.plots .mid.ok{color:var(--good);background:var(--good-bg);border-color:var(--good)}
+.opts.three{grid-template-columns:repeat(3,1fr)}
+.opt.side{font-size:clamp(18px,3vh,24px);padding:clamp(12px,2.2vh,20px) 4px}
+.opt.num{font-size:clamp(24px,4.2vh,36px);padding:clamp(10px,1.9vh,18px) 6px;white-space:nowrap}
+/* 3 клас: фігури з клітинок і «яка одиниця?» */
+.area.fa{align-items:center}
+.fig{display:block;max-width:100%;height:auto}
+.fig .fl{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:15px;fill:#3d4a63}
+.fig .fq{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:19px;fill:var(--aim-d)}
+.qbig{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(44px,8vh,64px);line-height:1;color:var(--aim-d)}
+.qbig.ok{color:var(--good)}
+.pickbox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0}
+.pickbox .sit{font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:clamp(17px,2.8vh,21px);line-height:1.3;text-align:center;color:#1e3a6b;padding:0 8px}
+.opt.word{font-size:clamp(20px,3.4vh,28px)}
+.task.long{font-size:clamp(15px,2.4vh,18px)}
+.chart{width:100%;max-width:360px;margin:0 auto;font-family:'Nunito',sans-serif}
+.ch-title{text-align:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:16px;color:#1e3a6b;margin-bottom:6px}
+.pr{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:10px;border-bottom:1px dashed #ece3d2}
+.pr.hl{background:var(--good-bg)}
+.pl{flex:0 0 100px;font-weight:800;font-size:13px;color:#3d4a63;white-space:nowrap}
+.pi{flex:1;display:grid;grid-template-columns:repeat(5,max-content);justify-content:start;gap:2px 3px;font-size:20px;line-height:1.15}   /* по 5 у ряд — легше лічити (скарга 19.11) */
+.pi i{font-style:normal}
+.pv{font-family:'Fredoka','Nunito',sans-serif;color:var(--good);font-size:18px}
+.ch-key{text-align:right;font-weight:800;font-size:12px;color:var(--soft);margin-top:5px}
+.ch-table{border-collapse:collapse;margin:0 auto;min-width:220px;font-size:16px}
+.ch-table th,.ch-table td{border:2px solid #ece3d2;padding:5px 12px}
+.ch-table th{background:#f6f0e2;font-family:'Fredoka','Nunito',sans-serif;font-size:14px;color:var(--soft)}
+.ch-table td.tv{text-align:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:20px}
+.ch-table tr.hl td{background:var(--good-bg);color:var(--good)}
+.bars{width:100%;height:auto;display:block}
+.bars .gl{stroke:rgba(44,43,58,.13);stroke-width:1}
+.bars .ax{stroke:#3d4a63;stroke-width:2}
+.bars .yl{font-size:10px;fill:#6b6a7d;font-weight:700}
+.bars .xl{font-size:17px}
+.bars .bar{stroke-width:2}
+.bars .b0{fill:#ffb3a7;stroke:#ff6b6b}.bars .b1{fill:#ffd79e;stroke:#ffa94d}.bars .b2{fill:#a9e5b4;stroke:#51cf66}.bars .b3{fill:#a6d4fb;stroke:#4dabf7}
+.bars .bar.hl{stroke:var(--good);stroke-width:4}
+.bars .bv{font-size:14px;font-weight:800;fill:var(--good)}
+.ch-leg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;font-weight:800;font-size:12px;color:#3d4a63;margin-top:2px}
+.opt.word{font-size:clamp(17px,2.9vh,22px)}
+.pickbox .emo{font-size:clamp(56px,10vh,84px);line-height:1}
+/* питання помітніше (QA 03.12, скарга 3.12): жирніше й більше; без малюнка — ще більше, порожній блок ховаємо */
+.task{font-weight:700;font-size:clamp(19px,3.2vh,25px)}
+.task.long{font-size:clamp(16px,2.6vh,20px)}
+.task.big{font-size:clamp(22px,4vh,30px)}
+.board.nopic{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ══════ СТАРТ ══════ -->
+  <section id="start" class="screen on">
+    <div class="start-top">
+      <button class="iconbtn" type="button" onclick="exitPage()" title="Назад" aria-label="Назад">←</button>
+    </div>
+    <div class="abc-blocks">
+      <div class="ab" data-o="🍎">3</div><div class="ab" data-o="📊">7</div><div class="ab" data-o="🐱">5</div><div class="ab" data-o="📋">9</div><div class="ab" data-o="⭐">2</div>
+    </div>
+    <h1>Діаграми</h1>
+    <p class="start-sub">піктограми, стовпчики й таблиці · 10 рівнів</p>
+    <p class="rhyme" id="startRhyme">Стовпчик вищий — значить більше,<br>а на ключ поглянь — порахуєш вірніше!</p>
+    <div class="done-card" id="startDone">
+      <span class="dc-ic">🏆</span>
+      <div><div class="dc-got" id="doneGot">Тренажер пройдено!</div>
+        <div class="dc-go" id="doneGo">Вирушай за новими досягненнями!</div></div>
+    </div>
+    <div class="start-hero">
+      <img src="../img/tr/diahramy.webp" alt="" onerror="this.closest('.start-hero').style.display='none'">
+    </div>
+    <div class="start-btns">
+      <button class="big-btn" type="button" onclick="goMap()">Грати ▶</button>
+    </div>
+    <div class="prog-card">
+      <span class="pc-ic">🌾</span>
+      <div class="pc-body">
+        <div class="pc-txt" id="startProgTxt">Пройдено 0 з 10 рівнів</div>
+        <div class="pc-bar"><span id="startProgFill"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════ КАРТА РІВНІВ ══════ -->
+  <section id="screen-map" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" type="button" onclick="goStart()" title="Назад" aria-label="Назад">←</button>
+      <div class="ttl"><b>Діаграми</b><span id="hud-lv">Пройдено 0 з 10</span></div>
+    </div>
+    <div class="map" id="map"></div>
+    <div class="map-note">Піктограма — значки, стовпчаста діаграма — стовпчики, таблиця — числа.<br>Дивись на ключ (скільки означає один значок) і на шкалу збоку.<br>80% правильних — рівень пройдено!</div>
+  </section>
+
+  <!-- ══════ ГРА ══════ -->
+  <section id="screen-play" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" type="button" onclick="goMap()" title="Зупинити · до карти рівнів" aria-label="До карти рівнів">←</button>
+      <div class="ttl"><b id="p-title"></b><span id="p-eyebrow"></span></div>
+    </div>
+    <div class="pbar">
+      <span class="lab">Завдання <b id="p-num">1</b> з <span id="p-total">5</span></span>
+      <span class="score" id="p-score">✓ 0</span>
+    </div>
+    <div class="qbar"><i id="p-bar"></i></div>
+    <div class="hearts" id="p-hearts" aria-label="Сердечка"></div>
+    <div class="task" id="p-task"></div>
+    <div class="board" id="p-board"></div>
+    <div class="opts" id="p-opts"></div>
+  </section>
+
+  <!-- ══════ РЕЗУЛЬТАТ ══════ -->
+  <section id="done" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" type="button" onclick="goMap()" title="До карти рівнів" aria-label="До карти рівнів">←</button>
+      <div class="ttl"><b id="d-title"></b><span id="d-sub"></span></div>
+    </div>
+    <div class="done-box">
+      <div class="big" id="d-num">0</div>
+      <div class="cap">завдань без помилки</div>
+      <div class="stars" id="d-stars"></div>
+      <div id="d-super"></div>
+      <p id="d-text"></p>
+    </div>
+    <button class="big-btn green" id="d-next" type="button">Наступний рівень ▶</button>
+    <button class="big-btn" id="d-again" type="button">↻ Спробувати ще раз</button>
+    <button class="big-btn ghost" id="d-map" type="button">До карти рівнів</button>
+  </section>
+
+</div>
+
+<script src="../sk-footer.js?v=14" data-base="../" data-back="self"></script>
+
+<script>
+/* ============================================================
+   ДІАГРАМИ (2 клас) — піктограми, стовпчасті діаграми, таблиці.
+   У стилі «Площі» / «Периметра»: 10 рівнів, ❤️, варіанти відповіді.
+   Дошка — діаграма, намальована з даних (SVG / таблиця).
+   Види діаграм: picto (значок = 1), picto2 (значок = 2), bar (шкала через 1),
+   barStep (шкала через 2 або 5), table.
+   Питання: read — скільки?; max / min — чого найбільше / найменше;
+            diff — на скільки більше?; sum — скільки разом?
+   10 рівнів; у рівні N — 5·N завдань (від 5 до 50), без таймера.
+   Рівень пройдено — 80% без помилки; кожна помилка забирає ❤️ (їх LIVES).
+   Прогрес: localStorage 'sk_game_diahramy' (простір sk_*, синхронізується
+   в heroes/{id}.progress). Нагорода — лише з адмінки.
+   Перевірка: node tools/klas2/verify-diahramy.js
+   ============================================================ */
+const LEVELS = [
+  {t:"Піктограма: порахуй",       s:"🍎 = 1",          kinds:[["picto","read"]]},
+  {t:"Чого найбільше?",           s:"найбільше, найменше", kinds:[["picto","max"],["picto","min"]]},
+  {t:"На скільки більше?",        s:"7 − 4",            kinds:[["picto","diff"],["picto","sum"]]},
+  {t:"Один значок — два",         s:"🍎 = 2",          kinds:[["picto2","read"],["picto2","diff"]]},
+  {t:"Стовпчаста діаграма",       s:"шкала 0–10",       kinds:[["bar","read"]]},
+  {t:"Найвищий стовпчик",         s:"порівнюємо",       kinds:[["bar","max"],["bar","min"],["bar","diff"]]},
+  {t:"Шкала через 2 і 5",         s:"0, 2, 4…",         kinds:[["barStep","read"],["barStep","diff"]]},
+  {t:"Таблиця",                   s:"рядки й числа",    kinds:[["table","read"],["table","max"],["table","diff"],["table","sum"]]},
+  {t:"Скільки разом?",            s:"5 + 3 + 4",        kinds:[["picto","sum"],["bar","sum"],["table","sum"],["picto2","sum"]]},
+  {t:"Майстер діаграм",           s:"усе разом",        kinds:[["picto","read"],["picto","max"],["picto2","read"],["bar","diff"],["barStep","read"],["table","sum"],["bar","min"],["table","diff"]]},
+];
+const LIVES = 5;                                       // сердечок на рівень
+const QN = i => 5*(i+1);                               // 5, 10, … 50 завдань
+/* пороги: 1★ — 80%, 2★ — 90%, 3★ — майже без помилок (1 на 20) */
+function need(i){ const n=QN(i); return [Math.ceil(n*0.8), n-Math.floor(n/10), n-Math.floor(n/20)]; }
+function starCount(i, v){ const t=need(i); return v>=t[2]?3:v>=t[1]?2:v>=t[0]?1:0; }
+function starStr(k){ let s=""; for(let i=0;i<3;i++) s += `<span class="${i<k?"":"off"}" aria-hidden="true">★</span>`; return `<span role="img" aria-label="${k} з 3 зірок">${s}</span>`; }   /* QA 11.12, баг 12: читачі екрана чули «★★★» за будь-якої кількості */
+
+/* ==GEN== — чисті функції (їх перевіряє tools/klas2/verify-diahramy.js) */
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pick = a => a[rnd(0,a.length-1)];
+const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(p=>p[1]);
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f");   // 10 000 — вузький пробіл
+/* теми: категорії [емодзі, назва (для кнопок), форма для питання «скільки…»],
+   title — назва діаграми, unit — хто/що рахуємо, q* — шаблони питань */
+const THEMES = [
+  { title:"Улюблені фрукти учнів школи", icon:"🙋", cats:[["🍎","яблуко","яблуко"],["🍐","груша","грушу"],["🍌","банан","банан"],["🍊","апельсин","апельсин"]],
+    read:c => `Скільки дітей обрали ${c[2]}?`, max:"Який фрукт обрали найбільше дітей?", min:"Який фрукт обрали найменше дітей?",
+    diff:(a,b) => `На скільки більше дітей обрали ${a[2]}, ніж ${b[2]}?`, sum:(a,b) => `Скільки дітей разом обрали ${a[2]} або ${b[2]}?`, all:"Скільки всього дітей проголосували?", u:"дітей" },
+  { title:"Домашні улюбленці учнів школи", icon:"🏠", cats:[["🐱","кіт","кота"],["🐶","собака","собаку"],["🐰","кролик","кролика"],["🐹","хом'як","хом'яка"]],
+    read:c => `Скільки дітей мають ${c[2]}?`, max:"Яку тварину мають найбільше дітей?", min:"Яку тварину мають найменше дітей?",
+    diff:(a,b) => `На скільки більше дітей мають ${a[2]}, ніж ${b[2]}?`, sum:(a,b) => `Скільки разом дітей мають ${a[2]} або ${b[2]}?`, all:"Скільки всього улюбленців на діаграмі?", u:"дітей" },
+  { title:"Погода за осінь (днів)", small:true, icon:"📅", cats:[["☀️","сонячно","сонячних"],["🌧️","дощ","дощових"],["☁️","хмарно","хмарних"],["❄️","сніг","снігових"]],
+    read:c => `Скільки було ${c[2]} днів?`, max:"Якої погоди було найбільше днів?", min:"Якої погоди було найменше днів?",
+    diff:(a,b) => `На скільки більше було ${a[2]} днів, ніж ${b[2]}?`, sum:(a,b) => `Скільки разом було ${a[2]} і ${b[2]} днів?`, all:"Скільки всього днів на діаграмі?", u:"днів" },
+  { title:"Улюблений спорт у школі", icon:"🏅", cats:[["⚽","футбол","футбол"],["🏊","плавання","плавання"],["🎾","теніс","теніс"],["🏀","баскетбол","баскетбол"]],
+    read:c => `Скільки дітей обрали ${c[2]}?`, max:"Який спорт обрали найбільше дітей?", min:"Який спорт обрали найменше дітей?",
+    diff:(a,b) => `На скільки більше дітей обрали ${a[2]}, ніж ${b[2]}?`, sum:(a,b) => `Скільки дітей разом обрали ${a[2]} або ${b[2]}?`, all:"Скільки всього дітей проголосували?", u:"дітей" },
+  { title:"Зібрали ягід (кошиків)", icon:"🧺", cats:[["🍓","полуниця","кошиків полуниці"],["🫐","чорниця","кошиків чорниці"],["🍒","вишня","кошиків вишні"],["🍇","виноград","кошиків винограду"]],
+    read:c => `Скільки зібрали ${c[2]}?`, max:"Якої ягоди зібрали найбільше?", min:"Якої ягоди зібрали найменше?",
+    diff:(a,b) => `На скільки більше зібрали ${a[2]}, ніж ${b[2]}?`, sum:(a,b) => `Скільки разом зібрали ${a[2]} і ${b[2].replace("кошиків ","")}?`, all:"Скільки всього кошиків зібрали?", u:"кошиків" },
+];
+const label = c => `${c[0]} ${c[1]}`;
+function numOpts(ans, traps){
+  const ok = x => Number.isInteger(x) && x >= 0 && x !== ans;
+  const out = [];
+  const add = x => { if(ok(x) && !out.includes(x) && out.length < 3) out.push(x); };
+  shuffle(traps).slice(0, 2).forEach(add);
+  shuffle(traps).forEach(add);
+  [ans+1, ans-1, ans+2, ans-2, ans+5, ans+10].forEach(add);
+  return shuffle([ans, ...out]);
+}
+/* дані для виду діаграми: значення кратні кроку, різні там, де треба */
+function data(type, k){
+  const cfg = { picto:[1, 1, 9], picto2:[2, 2, 16], bar:[1, 1, 10], barStep:pick([[2, 2, 20], [5, 5, 50]]), table:[1, 1, 30] }[type];
+  const [step, lo, hi] = cfg;
+  const vals = Array.from({length:k}, () => step * rnd(lo/step, hi/step));
+  return { step, max: type === "barStep" ? hi : type === "bar" ? 10 : hi, vals };
+}
+function gen(type, q){
+  // погода — лише на малих діаграмах (днів в осені — 91, а «через 5» і таблиця дають до 50 і 30 на категорію)
+  const T = pick(THEMES.filter(t => !t.small || ["picto","picto2","bar"].includes(type))), k = type === "table" ? 4 : pick([3, 4]);
+  const cats = shuffle(T.cats).slice(0, k);
+  let d, g = 0;
+  // для max/min — один найбільший/найменший; для diff — є різні значення
+  do{ d = data(type, k); }while(g++ < 200 && (
+    (q === "max" && d.vals.filter(v => v === Math.max(...d.vals)).length !== 1) ||
+    (q === "min" && d.vals.filter(v => v === Math.min(...d.vals)).length !== 1) ||
+    (q === "diff" && new Set(d.vals).size < 2) || (q === "min" && Math.min(...d.vals) === 0)));
+  const chart = { type, title:T.title, cats, vals:d.vals, step:d.step, max:d.max, key: type === "picto2" ? 2 : 1, u:T.u };
+  const V = d.vals, base = { kind:type + ":" + q, chart };
+  if(q === "read"){
+    const i = rnd(0, k-1), ans = V[i];
+    const traps = [ans + 1, ans - 1, ...V.filter((_, j) => j !== i)];
+    if(type === "picto2") traps.push(ans / 2);                         // забули, що значок — 2
+    if(type === "barStep") traps.push(ans + d.step / 2, ans - d.step / 2);
+    return { ...base, mode:"num", hl:[i], ans, opts:numOpts(ans, traps), task:T.read(cats[i]), full:`${label(cats[i])} — ${ans}` };
+  }
+  if(q === "max" || q === "min"){
+    const v = q === "max" ? Math.max(...V) : Math.min(...V), i = V.indexOf(v);
+    return { ...base, mode:"pick", hl:[i], ans:label(cats[i]), choices:cats.map(label), task:T[q], full:`${q === "max" ? "Найбільше" : "Найменше"}: ${label(cats[i])} — ${v}` };
+  }
+  if(q === "diff"){
+    let i, j, t = 0; do{ i = rnd(0, k-1); j = rnd(0, k-1); }while((i === j || V[i] <= V[j]) && t++ < 100);
+    const ans = V[i] - V[j];
+    return { ...base, mode:"num", hl:[i, j], ans, opts:numOpts(ans, [V[i] + V[j], V[i], V[j], ans + d.step, ans - d.step]),
+             task:T.diff(cats[i], cats[j]), full:`${V[i]} − ${V[j]} = ${ans}` };
+  }
+  // sum: двох категорій або всіх
+  if(Math.random() < 0.6){
+    let i, j; do{ i = rnd(0, k-1); j = rnd(0, k-1); }while(i === j);
+    const ans = V[i] + V[j];
+    return { ...base, mode:"num", hl:[i, j], ans, opts:numOpts(ans, [Math.abs(V[i] - V[j]), ans + d.step, ans - d.step, V.reduce((a,b)=>a+b,0)]),
+             task:T.sum(cats[i], cats[j]), full:`${V[i]} + ${V[j]} = ${ans}` };
+  }
+  const ans = V.reduce((a,b)=>a+b, 0);
+  return { ...base, mode:"num", hl:V.map((_, i) => i), ans, opts:numOpts(ans, [ans - V[0], ans + d.step, ans - d.step, ans + 10]),
+           task:T.all, full:`${V.join(" + ")} = ${ans}` };
+}
+/* ==/GEN== */
+
+/* стан гравця (дзеркалиться у localStorage) */
+const S = { unlocked:0, done:Array(10).fill(false), best:Array(10).fill(0) };
+const S0 = JSON.stringify(S);   // порожній стан
+let bootOwner = null;          // чий прогрес лежав на пристрої до входу
+try{ bootOwner = localStorage.getItem("sk_active_child"); }catch(e){}
+const LS_KEY = "sk_game_diahramy";
+const PRIZE_KEY = "sk_diahramy_prize_v1";
+function readInto(S){        // S — тимчасовий стан, не глобальний
+  try{
+    const o = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+    if(o && typeof o === "object"){
+      S.unlocked = Math.min(9, Math.max(0, o.unlocked|0));
+      S.done = Array.isArray(o.done) && o.done.length===10 ? o.done.map(Boolean) : Array(10).fill(false);
+      S.best = Array.isArray(o.best) && o.best.length===10 ? o.best.map(v=>v|0) : Array(10).fill(0);
+    }
+  }catch(e){}
+}
+/* Прогрес лише росте: пройдений рівень, рекорд і відчинені рівні не «відкочуються».
+   Раніше readLS() заміняв стан копією з localStorage, а save() (і на pagehide)
+   затирав localStorage станом сторінки. Застаріла копія — з хмари після
+   pullLocal (напр. Android перезавантажив вкладку) чи з іншої вкладки цієї ж
+   гри — стирала щойно пройдений рівень. Тепер обидва кроки зливають. */
+function mergeProg(a, b){
+  if(!b) return;
+  const n = a.done.length;
+  for(let i=0;i<n;i++){
+    if(b.done && b.done[i]) a.done[i] = true;
+    if(a.best && b.best){
+      const x = b.best[i], y = a.best[i];
+      if(x > y) a.best[i] = x;
+    }
+  }
+  if((b.unlocked|0) > a.unlocked) a.unlocked = b.unlocked|0;
+  for(let i=0;i<n-1;i++) if(a.done[i] && a.unlocked < i+1) a.unlocked = i+1;   // пройдений відчиняє наступний
+  if(b.month && typeof b.month === "object"){
+    a.month = a.month || {};
+    for(const k in b.month) if((b.month[k]|0) > (a.month[k]|0)) a.month[k] = b.month[k];
+  }
+}
+function parseLS(){
+  try{ if(localStorage.getItem(LS_KEY) == null) return null; }catch(e){ return null; }
+  const t = JSON.parse(S0); readInto(t); return t;
+}
+function readLS(){ mergeProg(S, parseLS()); }
+function save(){
+  mergeProg(S, parseLS());   // не затираємо новіший прогрес з іншої вкладки / з хмари
+  const cur = parseLS(); if(cur && JSON.stringify(cur) === JSON.stringify(S)) return;
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+  try{ if(window.SK && SK.pushLocal) SK.pushLocal().catch(()=>{}); }catch(e){}
+}
+function doneCount(){ return S.done.filter(Boolean).length; }
+
+const $ = id => document.getElementById(id);
+
+/* ---------- діаграма ----------
+   hl — підсвітити рядки/стовпчики після правильної відповіді */
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+function chartHTML(e, solved){
+  const c = e.chart, hl = new Set(solved ? e.hl : []);
+  const head = `<div class="ch-title">${esc(c.title)}</div>`;
+  if(c.type === "picto" || c.type === "picto2"){
+    const rows = c.cats.map((cat, i) => `<div class="pr${hl.has(i) ? " hl" : ""}"><span class="pl">${cat[0]} ${esc(cat[1])}</span>` +
+      `<span class="pi">${Array(c.vals[i] / c.key).fill(`<i>${cat[0]}</i>`).join("")}</span>${solved && hl.has(i) ? `<b class="pv">${c.vals[i]}</b>` : ""}</div>`).join("");
+    return `<div class="chart picto">${head}${rows}<div class="ch-key">Один значок — ${c.key} ${c.key === 1 ? (c.u === "днів" ? "день" : c.u === "кошиків" ? "кошик" : "дитина") : (c.u === "днів" ? "дні" : c.u === "кошиків" ? "кошики" : "дитини")}</div></div>`;
+  }
+  if(c.type === "table"){
+    const rows = c.cats.map((cat, i) => `<tr class="${hl.has(i) ? "hl" : ""}"><td>${cat[0]} ${esc(cat[1])}</td><td class="tv">${c.vals[i]}</td></tr>`).join("");
+    return `<div class="chart">${head}<table class="ch-table"><tr><th>Що</th><th>Скільки</th></tr>${rows}</table></div>`;
+  }
+  // стовпчаста: сітка через крок, підписи шкали, стовпчики
+  const W = 320, H = 190, L = 34, B = 30, T = 8, n = c.cats.length, cw = (W - L - 6) / n, steps = c.max / c.step;
+  let svg = "";
+  for(let k=0;k<=steps;k++){
+    const y = T + (H - T - B) * (1 - k/steps);
+    svg += `<line x1="${L}" y1="${y.toFixed(1)}" x2="${W-4}" y2="${y.toFixed(1)}" class="${k ? "gl" : "ax"}"/><text x="${L-6}" y="${(y+4).toFixed(1)}" text-anchor="end" class="yl">${k*c.step}</text>`;
+  }
+  c.cats.forEach((cat, i) => {
+    const h = (H - T - B) * c.vals[i] / c.max, x = L + i*cw + cw*0.18, w = cw*0.64, y = H - B - h;
+    svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" class="bar b${i}${hl.has(i) ? " hl" : ""}"/>`;
+    if(solved && hl.has(i)) svg += `<text x="${(x + w/2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" class="bv">${c.vals[i]}</text>`;
+    svg += `<text x="${(L + i*cw + cw/2).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="xl">${cat[0]}</text>`;
+  });
+  const legend = c.cats.map(cat => `<span>${cat[0]} ${esc(cat[1])}</span>`).join("");
+  return `<div class="chart">${head}<svg class="bars" viewBox="0 0 ${W} ${H}" aria-hidden="true">${svg}</svg><div class="ch-leg">${legend}</div></div>`;
+}
+function plotsHTML(e, mid, st){ return chartHTML(e, !!(st && st.solved)); }
+function grow(e, mid, solved){ $("p-board").innerHTML = chartHTML(e, true); }
+
+/* ---------- гра ---------- */
+let L = 0, qi = 0, correct = 0, ex = null, exErr = false, busy = true;
+let Q = null;        // {ans, lo, hi, task, opts?}
+let run = 0;         // «покоління» гри — скасовує відкладені кроки після виходу
+let lives = LIVES;   // сердечка, що лишилися на рівні
+let lastKey = "";
+
+function later(fn, ms){ const id = run; setTimeout(() => { if(id === run) fn(); }, ms); }
+
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); window.scrollTo(0,0); }
+function curScreen(){ const s=document.querySelector(".screen.on"); return s?s.id:"start"; }
+function exitPage(){
+  if(window.skGoBackSmart) skGoBackSmart("tests.html"); else location.href="../index.html#tests";
+}
+function stopRound(){ run++; busy = true; }
+function goStart(){ refreshStart(); show("start"); }
+function goMap(){ stopRound(); drawMap(); show("screen-map"); }
+/* «Назад» у футері — на крок: гра/результат → карта → старт → вихід */
+function stepBack(){ const c=curScreen(); if(c==="screen-play"||c==="done") goMap(); else if(c==="screen-map") goStart(); else exitPage(); }
+
+function refreshStart(){
+  const n=doneCount();
+  $("startProgTxt").textContent = n>=10 ? "🎉 Усі 10 рівнів пройдено!" : ("Пройдено "+n+" з 10 рівнів");
+  $("startProgFill").style.width = Math.round(n/10*100)+"%";
+  if(window.skReportProgress) skReportProgress(n, 10);   // прогрес для картки в «Навчанні»
+  const p = window.SKPRIZE ? SKPRIZE.summary(PRIZE_KEY) : null;
+  $("startDone").classList.toggle("on", !!p);
+  $("startRhyme").style.display = p ? "none" : "";       // замість віршика — нагорода
+  if(!p) return;
+  const t=SKPRIZE.doneText(p, "«Діаграми» пройдено — нагороду отримано!");
+  $("doneGot").textContent=t.got; $("doneGo").textContent=t.go;
+}
+
+/* ---------- карта рівнів ---------- */
+function drawMap(){
+  $("hud-lv").textContent = "Пройдено "+doneCount()+" з 10";
+  $("map").innerHTML = "";
+  LEVELS.forEach((lv,i) => {
+    const b = document.createElement("button");
+    const locked = i > S.unlocked;
+    const best = S.best[i]|0, k = starCount(i, best);
+    b.className = "lvl" + (S.done[i] ? " done" : "") + (locked ? " lock" : "");
+    const tag = locked ? "🔒 зачинено" : (best > 0 ? `рекорд ${best} з ${QN(i)}` : `${QN(i)} завдань`);
+    b.innerHTML =
+      `<span class="n">${S.done[i]?"✓ ":""}РІВЕНЬ ${i+1} · ${lv.s}</span>${lv.t}` +
+      (locked ? "" : `<span class="st">${starStr(k)}</span>`) +
+      `<span class="tag">${tag}</span>`;
+    b.disabled = locked;
+    b.onclick = () => startLevel(i);
+    $("map").appendChild(b);
+  });
+}
+
+/* ---------- запуск рівня ---------- */
+function startLevel(i){
+  if(window.SKTR) SKTR.start(LS_KEY, i, LEVELS[i] && (LEVELS[i].t || LEVELS[i].title));   // журнал спроб для звіту батькам
+  stopRound();
+  L = i; qi = 0; correct = 0; lastKey = "";
+  lives = LIVES;
+  drawHearts();
+  $("p-title").textContent = LEVELS[i].t;
+  $("p-eyebrow").textContent = `Рівень ${i+1} з 10 · ${QN(i)} завдань`;
+  $("p-total").textContent = QN(i);
+  $("p-board").className = "board vh";
+  show("screen-play");
+  busy = false;
+  nextEx();
+}
+function updateHud(){
+  $("p-num").textContent = Math.min(qi+1, QN(L));
+  $("p-score").textContent = "✓ " + correct;
+  $("p-bar").style.width = (qi / QN(L) * 100).toFixed(1) + "%";
+}
+function drawHearts(lost){
+  let s = "";
+  for(let k=0;k<LIVES;k++) s += `<span class="${k<lives?"":"off"}${k===lives&&lost?" lost":""}">❤️</span>`;
+  $("p-hearts").innerHTML = s;
+}
+
+function nextEx(){
+  for(let t=0;t<20;t++){
+    const [type, qk] = pick(LEVELS[L].kinds); ex = gen(type, qk);
+    const key = ex.kind+":"+ex.task+":"+JSON.stringify(ex.chart.vals);
+    if(key !== lastKey){ lastKey = key; break; }
+  }
+  exErr = false;
+  updateHud();
+  ask();
+}
+function ask(){
+  const e = ex;
+  if(e.mode === "sign"){
+    // поки не відповіли — ділянки однакові, посередині «?»
+    $("p-board").innerHTML = plotsHTML(e, {t:"?"}, {});
+    Q = { ans:e.ans, three:true, opts:[{v:"<",t:"<"},{v:"=",t:"="},{v:">",t:">"}], task:e.task };
+  }else if(e.mode === "pick"){
+    $("p-board").innerHTML = plotsHTML(e, null, {});
+    Q = { ans:e.ans, three:e.choices.length === 3, opts:e.choices.map(u => ({v:u, t:u})), task:e.task, two:e.choices.length === 2, words:true };
+  }else{
+    $("p-board").innerHTML = plotsHTML(e, {t:"="}, {});
+    Q = { ans:e.ans, nums:e.opts, task:e.task };
+  }
+  $("p-task").textContent = Q.task; $("p-task").className = "task" + (Q.task.length > 60 ? " long" : ""); if(ex && ex.noPic){ $("p-board").classList.add("nopic"); $("p-task").classList.add("big"); } else $("p-board").classList.remove("nopic");
+  drawOpts();
+  busy = false;
+}
+function drawOpts(){
+  const was = [...$("p-opts").children].map(b => b.textContent).join();
+  let vs;
+  if(Q.opts) vs = Q.opts;                                // знаки — завжди в одному порядку
+  else for(let t=0;t<12;t++){ vs = shuffle(Q.nums).map(v=>({v, t:fmt(v)})); if(vs.map(o=>o.t).join() !== was) break; }
+  $("p-opts").className = "opts" + (Q.two ? " two" : Q.three ? " three" : "");
+  $("p-opts").innerHTML = "";
+  vs.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "opt" + (Q.nums ? " num" : "") + (Q.words ? " word" : ""); b.type = "button"; b.textContent = o.t;
+    b.onclick = () => tapOpt(b, o.v);
+    $("p-opts").appendChild(b);
+  });
+}
+function lockOpts(){ [...$("p-opts").children].forEach(b => b.disabled = true); }
+
+function tapOpt(btn, val){
+  if(busy) return;
+  busy = true; lockOpts();
+  if(val === Q.ans){
+    btn.classList.add("ok");
+    later(advance, 300);
+  }else{
+    // відповідь не підказуємо — червона кнопка, пауза, нові варіанти
+    exErr = true; lives--;
+    if(window.SKTR) SKTR.wrong(typeof ex!=="undefined"?ex:null, typeof Q!=="undefined"?Q:null, typeof val!=="undefined"?val:(typeof v!=="undefined"?v:null));
+    btn.classList.add("no");
+    drawHearts(true);
+    $("p-task").className = "task no";
+    if(lives === 0){
+      $("p-task").textContent = "💔 Сердечка закінчилися — починаємо спочатку!";
+      later(() => startLevel(L), 2200);
+      return;
+    }
+    $("p-task").textContent = "Ні, спробуй ще раз!";
+    later(() => {
+      $("p-task").textContent = Q.task; $("p-task").className = "task" + (Q.task.length > 60 ? " long" : ""); if(ex && ex.noPic){ $("p-board").classList.add("nopic"); $("p-task").classList.add("big"); } else $("p-board").classList.remove("nopic");
+      drawOpts(); busy = false;
+    }, 1100);
+  }
+}
+
+/* розв'язано: ділянки набирають справжній розмір, «?» зеленіє */
+function advance(){
+  const e = ex;
+  if(e.mode === "sign"){
+    grow(e, {t:e.ans, ok:true});
+    $("p-task").textContent = (e.ans === "=" ? "Площі рівні! 📐" : (e.L.v > e.R.v ? "Ліва площа більша!" : "Права площа більша!")) + (e.note ? " " + e.note + "." : "");
+  }else if(e.mode === "pick"){
+    $("p-board").innerHTML = plotsHTML(e, null, {solved:true});
+    $("p-task").textContent = e.full + " ✓";
+  }else{
+    grow(e, {t:"=", ok:true}, true);
+    $("p-task").textContent = e.full + " ✓";
+  }
+  $("p-task").className = "task";
+  if(!exErr) correct++;
+  qi++;
+  if(window.SKTR) SKTR.tick(correct, qi);
+  updateHud();
+  later(() => { if(qi >= QN(L)) endLevel(); else nextEx(); }, e.mode === "sign" ? 1300 : 1700);
+}
+
+/* ---------- кінець рівня ---------- */
+function endLevel(){
+  if(window.SKTR) SKTR.end(correct, QN(L));
+  busy = true;
+  const N = QN(L);
+  const isBest = correct > (S.best[L]|0);
+  if(isBest) S.best[L] = correct;
+  const pass = correct >= need(L)[0];
+  if(pass){
+    S.done[L] = true;
+    if(L === S.unlocked && L < 9) S.unlocked = L + 1;
+  }
+  save();
+  const n = doneCount();
+  if(window.skReportProgress) skReportProgress(n, 10);
+
+  const k = starCount(L, correct);
+  $("d-title").textContent = LEVELS[L].t;
+  $("d-sub").textContent   = "Пройдено "+n+" з 10 рівнів";
+  $("d-num").innerHTML     = `${correct}<small> / ${N}</small>`;
+  $("d-stars").innerHTML   = starStr(k);
+  $("d-super").innerHTML   = correct === N ? `<span class="super">🏆 Жодної помилки!</span>` : "";
+
+  let line;
+  if(correct === N)   line = "Неймовірно! Ти справжній майстер діаграм.";
+  else if(k >= 2)     line = "Чудово! Ще трішки — і буде без жодної помилки.";
+  else if(pass)       line = isBest ? "Рівень пройдено!" : "Рівень пройдено! Спробуй побити свій рекорд.";   /* баг 12: не «побий рекорд» разом із «Новий рекорд!» */
+  else                line = `Треба ${need(L)[0]} з ${N}, щоб відчинити наступний рівень. Ще раз!`;
+  if(isBest && correct > 0 && correct < N) line += " Новий рекорд! 🎉";
+  $("d-text").textContent = line;
+
+  $("d-next").classList.toggle("hide", !(S.done[L] && L < 9));
+  show("done");
+  // усі 10 рівнів пройдено → нагорода з адмінки (поп-ап + предмет в інвентар), один раз
+  if(n >= 10){
+    if(window.SKPRIZE && !SKPRIZE.summary(PRIZE_KEY))
+      SKPRIZE.claim({key:PRIZE_KEY, href:"diahramy.html", title:"Усі рівні пройдено!", onClose:refreshStart});
+    else if(window.skFinishRecord) skFinishRecord();      // зарахувати запис у «Тестах»
+  }
+}
+
+/* ---------- кнопки ---------- */
+$("d-map").onclick   = goMap;
+$("d-again").onclick = () => startLevel(L);
+$("d-next").onclick  = () => startLevel(Math.min(L+1, 9));
+const hb=$("heroBackBtn"); if(hb) hb.addEventListener("click", stepBack);
+window.addEventListener("pagehide", save);
+
+/* прогрес Героя з хмари: якщо Герой грав на іншому пристрої — підтягуємо */
+function boot(){
+  readLS(); refreshStart();
+  let n = 0;
+  (function poll(){
+    if(window.SK && window.SK.ready){
+      SK.ready.then(async () => {
+        try{
+          if(!SK.isHeroSession || !SK.isHeroSession()) return;
+          // інший Герой на цьому пристрої (один телефон на двох) — його стан не зливаємо
+          const mine = bootOwner && bootOwner === (SK._heroUid && SK._heroUid());
+          await SK.pullLocal();
+          if(!mine) Object.assign(S, JSON.parse(S0));
+          // копія з хмари старша за ту, що була на пристрої, — зливаємо й повертаємо в базу
+          const cloud = parseLS();
+          readLS(); if(!cloud || JSON.stringify(cloud) !== JSON.stringify(S)) save(); refreshStart(); if(curScreen()==="screen-map") drawMap();
+        }catch(e){}
+      });
+      return;
+    }
+    if(++n <= 60) setTimeout(poll, 100);
+  })();
+}
+boot();
+window.addEventListener("load", refreshStart);   // sk-prize.js / sk-finish.js підключено нижче
+</script>
+<script type="module" src="../firebase-config.js"></script>
+<script src="../sk-items.js?v=36"></script>
+<script src="../sk-curriculum.js?v=10"></script>
+<script src="../sk-rewards.js?v=13"></script>
+<script src="../sk-prize.js?v=6"></script>
+<script src="../sk-finish.js?v=9"></script>
+<script src="../sk-trlog.js?v=3"></script>
+</body>
+</html>

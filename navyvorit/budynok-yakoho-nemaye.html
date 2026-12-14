@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Будинок, якого немає — School Kingdoms</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
+<style>
+/* Світла «пісочна» тема — як у «Вежі Логіки» та інших іграх «Світу навиворіт». */
+:root{
+  --ink:#2c2b3a;--soft:#6b6a7d;--paper:#fff9ef;--line:#ece3d2;--card:#fff;
+  --orange:#ffa94d;--yellow:#ffd43b;--green:#51cf66;--teal:#22b8cf;--blue:#4dabf7;--purple:#cc5de8;
+  --good:#37b26f;--good-bg:#e4f7ec;--bad:#e06666;--bad-bg:#fbe7e7;
+  --shadow:0 6px 0 rgba(44,43,58,.13);
+  --accent:#4dabf7;--accent-d:#2f8fd6;--gold:#f4c842;
+}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%; overflow:hidden;}
+body{
+  font-family:'Nunito',system-ui,sans-serif; color:var(--ink);
+  user-select:none; -webkit-user-select:none; touch-action:manipulation; overscroll-behavior:none;
+  background:linear-gradient(180deg,rgba(40,20,10,.04),rgba(40,20,10,.1)), url(img/budynok-yakoho-nemaye/page-bg.webp) center/cover no-repeat fixed, var(--paper);
+}
+h1,.title,.cta,.linkbtn,.pill .val,.big-btn,.next,.opt,.act,.plateNo{font-family:'Fredoka','Nunito',sans-serif;letter-spacing:.3px;}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#wrap{position:fixed; top:0; left:0; right:0;
+  bottom:calc(60px + env(safe-area-inset-bottom));
+  display:flex; flex-direction:column; max-width:640px; margin:0 auto;}
+
+#top{display:flex; align-items:center; gap:8px; padding:calc(env(safe-area-inset-top) + 12px) 14px 4px;}
+.iconbtn{width:44px; height:44px; border:2px solid var(--line); background:#fff; border-radius:14px;
+  font-family:inherit; font-weight:700; font-size:20px; color:var(--ink); cursor:pointer; flex:none;
+  display:grid; place-items:center; box-shadow:0 1px 3px rgba(44,43,58,.14);}
+.iconbtn:active{transform:translateY(2px);}
+.pill{background:#fff; border:2px solid var(--line); border-radius:14px;
+  padding:6px 12px; font-weight:800; white-space:nowrap; box-shadow:var(--shadow);}
+.pill .lab{color:var(--soft); font-size:11px; display:block; line-height:1;}
+.pill .val{font-size:19px; line-height:1.15; color:var(--orange);}
+.pill.clock .val{color:var(--accent-d);}
+.pill.clock.tick{animation:bump .35s;}
+.pill.clock.back{background:#f8f0ff; border-color:#cfa8f5;}
+.pill.clock.back .val{color:#8e3fb0;}
+@keyframes bump{40%{transform:scale(1.1)}}
+#spacer{flex:1;}
+#menuBtn{cursor:pointer; font-family:'Fredoka','Nunito',sans-serif; font-weight:600; font-size:15px; flex:none;
+  background:#fff; border:2px solid var(--line); color:var(--ink);
+  border-radius:14px; padding:9px 14px; box-shadow:var(--shadow); margin-right:52px;}
+#menuBtn:active{transform:translateY(2px); box-shadow:0 3px 0 rgba(44,43,58,.13);}
+/* «Назад» — стрілка першою зліва у верхньому ряду (повертає до опису гри); праворуч у ряду — місце під «жучок» 🐞 */
+#top{padding-right:64px;}
+#menuBtn{width:52px; height:52px; padding:0; margin-right:0; display:grid; place-items:center;}
+#menuBtn svg{width:26px; height:26px; display:block;}
+#barWrap{padding:10px 64px 2px 16px;}   /* праворуч — місце під «жучок» 🐞 */
+#bar{height:12px; border-radius:8px; background:#f0e7d6; overflow:hidden;}
+#barFill{height:100%; width:0%; border-radius:8px; background:linear-gradient(90deg,var(--green),var(--teal)); transition:width .45s;}
+
+#main{flex:1 1 auto; overflow-y:auto; padding:6px 12px 14px; display:flex; flex-direction:column; align-items:center; gap:10px; min-height:0;}
+#main > *{width:100%; max-width:480px; flex-shrink:0;}
+#hint{font-weight:800; font-size:15px; text-align:center; line-height:1.35; min-height:40px; padding:0 40px;}
+#hint{padding:8px 14px; border-radius:16px; background:#fffbe6; border:2px solid #ffe08a; box-shadow:0 4px 0 rgba(44,43,58,.10); font-size:17px; line-height:1.35;}   /* завдання — під сценою, на виділеній картці, щоб добре читалось */
+body.flipped #hint{background:#faf5ff; border-color:#d0b3f5;}
+#hint.good{border-color:#8ce99a; background:#ebfbee;} #hint.bad{border-color:#ffa8a8; background:#fff5f5;}
+#hint:empty{background:none; border:none; box-shadow:none; min-height:0; padding:0;}
+#hint.bad{color:var(--bad);} #hint.good{color:var(--good);}
+#hint b{color:var(--accent-d);}
+
+/* ── вулиця ── */
+#scene{position:relative; height:230px; border-radius:20px; overflow:hidden; border:3px solid var(--line); box-shadow:var(--shadow);
+  background:#9fd2ff url(img/budynok-yakoho-nemaye/scene-bg.webp) center 65%/cover no-repeat;}
+#scene:after{content:""; position:absolute; inset:0; pointer-events:none; background:rgba(150,100,255,.28); opacity:0; transition:opacity .5s; z-index:4;}
+#scene.back:after{opacity:1;}
+/* будинок і порожня ділянка — картинки однієї ширини, стоять на одній лінії */
+#plot{position:absolute; left:50%; bottom:5%; width:min(48%,230px); aspect-ratio:387/349; transform:translateX(-50%);}
+#empty{position:absolute; left:5%; right:5%; bottom:0; aspect-ratio:348/136; background:url(img/budynok-yakoho-nemaye/plot.webp) center/contain no-repeat; opacity:0; transition:opacity .35s;}
+#house{position:absolute; inset:0; background:url(img/budynok-yakoho-nemaye/house.webp) center/contain no-repeat; transition:opacity .35s, transform .35s; transform-origin:50% 100%;}
+#house.gone{opacity:0; transform:scale(.85);}
+#scene.hidden-house #empty{opacity:1;}
+/* відчинений будинок (з ключем): більша картинка з золотим світлом, заміняє звичайну */
+#houseOpen{position:absolute; left:-16%; right:-16%; bottom:0; aspect-ratio:766/588; background:url(img/budynok-yakoho-nemaye/house-open.webp) center bottom/contain no-repeat; opacity:0; transform:scale(.92); transform-origin:50% 100%; transition:opacity .5s, transform .5s; pointer-events:none;}
+#scene.unlock #houseOpen{opacity:1; transform:none;}
+#scene.unlock #house{opacity:0;}
+#houseOpen .plate{left:49.7%; top:36.2%;}
+/* номер — поверх синьої таблички на даху */
+.plate{position:absolute; left:56.8%; top:33.7%; transform:translate(-50%,-50%); color:#fff; z-index:2; white-space:nowrap; border-radius:8px; padding:0 4px; text-shadow:0 1px 0 rgba(0,0,0,.25);}
+.plateNo{font-weight:700; font-size:clamp(15px,5.2vw,24px);}
+.plate.flash{animation:flash .6s;}
+@keyframes flash{30%{background:#ffd43b; color:#2c2b3a; transform:translate(-50%,-50%) scale(1.25)}}
+#hero{position:absolute; bottom:3%; left:8px; height:58%; aspect-ratio:174/347; background:url(img/budynok-yakoho-nemaye/hero.webp) center/contain no-repeat; transition:left 1.4s ease-in-out; z-index:3;}
+#hero.walk{animation:hop .35s infinite;}
+@keyframes hop{50%{transform:translateY(-4px)}}
+#mapPin{position:absolute; top:10px; left:10px; background:#fff; border:2px solid var(--line); border-radius:12px; padding:4px 8px; font-weight:800; font-size:12px; box-shadow:0 2px 0 rgba(44,43,58,.12); z-index:5;}
+
+/* журнал */
+#log{background:#fff; border:2px solid var(--line); border-radius:16px; padding:8px 10px; box-shadow:var(--shadow); font-size:14px;}
+#log .lh{font-weight:800; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--soft); margin-bottom:4px;}
+#log .rows{display:flex; flex-wrap:wrap; gap:6px;}
+#log .r{border:2px solid var(--line); border-radius:10px; padding:3px 8px; font-weight:800; font-size:14px; background:#fffaf0; white-space:nowrap;}
+#log .r b{color:#2f5d8a;}
+#log .r.miss{color:var(--soft); font-style:italic;}
+#log .r.back{background:#f8f0ff; border-color:#e0c8fb;}
+#log .empty{color:var(--soft); font-weight:700; font-size:13px;}
+
+/* кнопки дій і питання */
+#panel{display:flex; flex-direction:column; gap:8px;}
+.acts{display:flex; gap:8px; flex-wrap:wrap; justify-content:center;}
+.act{flex:1 1 30%; min-width:96px; border:2px solid var(--line); background:#fff; border-radius:16px; padding:9px 6px; cursor:pointer;
+  font-weight:600; font-size:14px; color:var(--ink); display:flex; flex-direction:column; align-items:center; gap:2px; box-shadow:var(--shadow);}
+.act .ic{font-size:26px; line-height:1;}
+.act:active{transform:translateY(3px); box-shadow:0 3px 0 rgba(44,43,58,.13);}
+.act.flip{background:linear-gradient(180deg,#f8f0ff,#ecdcff); border-color:#cfa8f5;}
+.act.flip.on{background:#cc5de8; color:#fff; border-color:#a43fc4;}
+.act.key{background:linear-gradient(180deg,#fffaf0,#ffefc2); border-color:var(--gold);}
+.act:disabled{opacity:.45; cursor:default;}
+.q{font-weight:800; font-size:16px; text-align:center; line-height:1.35; background:linear-gradient(180deg,#fffdf5,#fff1cf); border:2px solid #e3c27a; border-radius:14px; padding:8px 12px; box-shadow:0 3px 0 #c9a05a, 0 6px 12px rgba(60,30,10,.22); color:#2c2b3a;}   /* питання — на кремовій картці */
+.opts{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+.opts.col{grid-template-columns:1fr;}
+.opt{border:2px solid #74c0fc; background:#fff; border-radius:16px; padding:11px 10px; cursor:pointer;
+  font-weight:600; font-size:16px; color:var(--ink); box-shadow:0 5px 0 #4dabf7;}
+.opts.col .opt{text-align:left; font-size:15px;}
+.opt:active{transform:translateY(3px); box-shadow:0 3px 0 rgba(44,43,58,.13);}
+.opt.bad{border-color:var(--bad); background:var(--bad-bg);}
+.opt.good{border-color:var(--good); background:var(--good-bg);}
+.opt:disabled{cursor:default;}
+
+/* модалка */
+.modal{position:fixed; inset:0; z-index:70; display:flex; align-items:center; justify-content:center; padding:18px;
+  background:rgba(44,43,58,.45); backdrop-filter:blur(3px);}
+.modal.hidden{display:none;}
+.mcard{width:min(380px,100%); background:linear-gradient(180deg,#fffdf4,#fff6df); border:3px solid var(--gold); border-radius:24px;
+  padding:20px 18px 18px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px;
+  box-shadow:0 0 0 4px #fff9e6,0 12px 28px rgba(44,43,58,.25);}
+.mcard .big{font-size:58px; line-height:1;}
+.mcard .mt{font-family:'Fredoka','Nunito',sans-serif; font-weight:700; font-size:22px;}
+.mcard .mb{font-weight:800; font-size:15px; color:var(--soft); line-height:1.4;}
+.next{border:none; border-radius:16px; padding:13px 22px; width:100%; cursor:pointer; font-weight:700; font-size:18px;
+  color:#fff; background:var(--green); box-shadow:0 6px 0 #37a052;}
+.next:active{transform:translateY(3px); box-shadow:0 3px 0 #37a052;}
+
+/* старт / фініш */
+.screen{position:absolute; inset:0; z-index:60; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:12px; padding:calc(env(safe-area-inset-top) + 16px) 22px 18px; text-align:center;
+  background:
+    radial-gradient(circle at 15% 10%,rgba(255,212,59,.32),transparent 45%),
+    radial-gradient(circle at 85% 90%,rgba(204,93,232,.25),transparent 45%), var(--paper);
+  overflow-y:auto;}
+.screen.hidden{display:none;}
+.start-top{position:absolute; top:calc(env(safe-area-inset-top) + 16px); left:16px; display:flex; gap:8px; align-items:center;}
+/* 🗺️ повернення на карту Світу навиворіт — на стартовому екрані кожної гри */
+.maplink{height:44px; display:inline-flex; align-items:center; gap:4px; padding:0 14px; border:2px solid var(--line); background:#fff; border-radius:14px;
+  font-weight:800; font-size:15px; color:var(--ink); text-decoration:none; box-shadow:0 1px 3px rgba(44,43,58,.14);}
+.maplink:active{transform:translateY(2px);}
+.winrow a.linkbtn{text-decoration:none; color:var(--ink);}
+.big-emoji{font-size:64px; line-height:1;}
+.mcard .big img{display:block; width:110px; height:auto; margin:0 auto;}
+/* віконце «Звичайно / Навиворіт» — на сувої, з лупою */
+.mcard.scrolly{background:none; border-radius:0; box-shadow:none; padding:0 6px; gap:8px;
+  border-style:solid; border-width:50px 44px 48px; border-image:url(img/budynok-yakoho-nemaye/scroll.webp) 150 120 140 fill / 50px 44px 48px stretch;
+  filter:drop-shadow(0 12px 18px rgba(0,0,0,.4));}
+.mcard.scrolly .big img{width:70px;}
+.mcard.scrolly .mt{color:#24418f;}
+.act .ic img{display:block; width:34px; height:26px; object-fit:contain;}
+h1{font-size:30px; font-weight:700;}
+.start-sub{color:var(--soft); font-weight:800; font-size:15px;}
+.riddle{background:#fff; border:2px solid var(--line); border-radius:20px; padding:14px 16px; max-width:420px;
+  font-weight:700; font-size:15px; line-height:1.5; box-shadow:var(--shadow); text-align:left;}
+.done-card{display:none; align-items:center; gap:12px; max-width:420px; width:100%; text-align:left;
+  background:linear-gradient(180deg,#fffdf4,#fff3cf); border:2px solid var(--gold); border-radius:18px; padding:10px 14px;}
+.done-card.on{display:flex;}
+.done-card .dc-ic{font-size:30px; flex:none;}
+.done-card .dc-got{font-family:'Fredoka','Nunito',sans-serif; font-weight:700; font-size:15px; color:#8a5e16; line-height:1.2;}
+.done-card .dc-go{font-weight:800; font-size:12px; color:var(--soft); margin-top:3px; line-height:1.25;}
+.big-btn{border:none; border-radius:18px; padding:16px 20px; width:100%; max-width:420px; cursor:pointer;
+  font-weight:700; font-size:20px; color:#fff; background:var(--accent); box-shadow:0 6px 0 var(--accent-d);}
+.big-btn:active{transform:translateY(3px); box-shadow:0 3px 0 var(--accent-d);}
+.crown{font-size:52px;}
+.title{font-size:26px; font-weight:700;}
+.stars{font-size:30px;}
+.sub{color:var(--soft); font-weight:800;}
+.lesson{background:#fff; border:2px solid var(--line); border-radius:18px; padding:12px 14px; max-width:420px;
+  text-align:left; font-weight:700; font-size:14px; line-height:1.45;}
+.lesson li{margin:4px 0 4px 18px;}
+.cta{display:inline-block; text-decoration:none; margin-top:4px; border:none; cursor:pointer; font-weight:700; font-size:18px; color:#fff;
+  background:var(--green); border-radius:16px; padding:12px 26px; box-shadow:0 6px 0 #37a052;}
+.cta:active{transform:translateY(3px); box-shadow:0 3px 0 #37a052;}
+.linkbtn{cursor:pointer; font-weight:600; font-size:15px; background:#fff; border:2px solid var(--line);
+  color:var(--ink); border-radius:14px; padding:9px 14px;}
+.linkbtn:active{transform:translateY(2px);}
+.winrow{display:flex; gap:10px; flex-wrap:wrap; justify-content:center;}
+
+/* ── стартовий екран із картинкою на весь екран (діти, принцеса й собака-робот) — як на макеті Площі ──
+   банер із назвою вгорі, картинка видно посередині, пергамент із загадкою й кнопка — внизу */
+.screen.picbg{justify-content:flex-start; gap:10px; background-color:#cfe3f7; background-position:center 30%; background-size:cover; background-repeat:no-repeat;
+  padding-top:calc(env(safe-area-inset-top) + 74px); padding-bottom:14px;}
+.screen.picbg:before{content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg,rgba(20,30,70,.18) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 55%,rgba(30,20,10,.35) 100%);}
+.screen.picbg > *{position:relative;}
+.screen.picbg .start-top{position:absolute;}
+.picbg .iconbtn, .picbg .maplink{background:linear-gradient(180deg,#fff6df,#f3dfb0); border:2px solid #b8893c; color:#4a3410; box-shadow:0 3px 0 #8a6326, 0 4px 10px rgba(0,0,0,.25);}
+.picbg .titlebox{background:linear-gradient(180deg,#24418f,#152a63); border:3px solid #f4c842; border-radius:22px; padding:8px 14px 10px; max-width:420px; width:100%;
+  box-shadow:0 0 0 3px #7c5a12, 0 10px 22px rgba(0,0,0,.35);}
+/* назва — об'ємні золоті літери з темною обвідкою */
+.picbg h1{color:#ffd43b; font-size:clamp(24px,7.6vw,32px); line-height:1.12; letter-spacing:.01em;
+  text-shadow:1px 0 0 #6b3d02, -1px 0 0 #6b3d02, 0 1px 0 #6b3d02, 0 -1px 0 #6b3d02, 1px 1px 0 #6b3d02, -1px 1px 0 #6b3d02, 1px -1px 0 #6b3d02, -1px -1px 0 #6b3d02,
+    0 2px 0 #b06d05, 0 3px 0 #8a5203, 0 4px 0 #6b3d02, 0 6px 8px rgba(0,0,0,.5);}
+.picbg .start-sub{display:inline-block; margin-top:8px; background:linear-gradient(180deg,#fff6df,#f3dfb0); color:#3b2a10; border:2px solid #c99f5c; border-radius:12px; padding:3px 12px; font-size:14px;}
+/* блок унизу: пергамент із загадкою, під нею — описи режимів і стрілка в гру */
+.picbg .rbox{margin-top:auto; width:100%; max-width:420px; background:linear-gradient(180deg,#fffaf0,#f8ebcc); border:3px solid #c8a24a; border-radius:20px;
+  box-shadow:0 0 0 4px #24418f, 0 12px 24px rgba(0,0,0,.35); padding:10px 12px 12px; display:flex; flex-direction:column; gap:10px; text-align:left;}
+.picbg .riddle{background:none; border:0; box-shadow:none; padding:0 2px; max-width:none; font-size:14px; line-height:1.4; max-height:36vh; overflow-y:auto; color:#2c2b3a;}
+.picbg .riddle .n{color:#1f4fd6;} .picbg .riddle .no{color:#7b2fbf;}
+/* останнє речення — посилання на віконце з підказками */
+.picbg .riddle .why{all:unset; cursor:pointer; font-weight:800; color:#24418f; border-bottom:2px dashed #7aa2ff; line-height:1.5; display:inline-block; max-width:calc(100% - 48px);}   /* праворуч — місце для стрілки */
+.picbg .riddle .why:active{opacity:.7;}
+/* віконце «Звичайно / 🔄 Навиворіт» */
+.modes{display:flex; flex-direction:column; gap:10px; margin-top:4px; text-align:left;}
+.modes div{border-radius:16px; padding:10px 12px; font-size:16px; line-height:1.35;}
+.modes .a{background:#fff; border:2px solid #ece3d2; color:var(--ink);}
+.modes .b{background:#f8f0ff; border:2px solid #d9c2fb; color:#8e3fb0;}
+.modes small{display:block; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--soft); margin-bottom:3px;}
+.go-btn{flex:none; width:64px; height:64px; border-radius:50%; border:3px solid #f4c842; cursor:pointer; color:#fff; font-size:30px; line-height:1;
+  display:grid; place-items:center; padding:0 0 0 5px; background:linear-gradient(180deg,#5b97ff,#1f4fd6);
+  box-shadow:0 0 0 3px #7c5a12, 0 6px 0 #163a9c, 0 10px 16px rgba(0,0,0,.3); position:relative;}
+.go-btn:after{content:""; position:absolute; inset:-9px; border-radius:50%; border:3px solid #f4c842; pointer-events:none; animation:goPulse 1.8s ease-out infinite;}
+.go-btn:active{transform:translateY(3px); box-shadow:0 0 0 3px #7c5a12, 0 3px 0 #163a9c;}
+@keyframes goPulse{0%{transform:scale(.85); opacity:.9}100%{transform:scale(1.25); opacity:0}}
+.picbg .rbox .done-card{max-width:none;}
+
+/* ── картинки заставки (img/budynok-yakoho-nemaye/): рамка з ліанами, сувій, лупа, кнопка в листі ── */
+.picbg .titlebox{position:relative; aspect-ratio:1080/544; width:min(100%,400px,calc(22vh * 1.985)); max-width:none; padding:0; border:0; border-radius:0; box-shadow:none;
+  background:url(img/budynok-yakoho-nemaye/title-frame.webp) center/100% 100% no-repeat; filter:drop-shadow(0 8px 10px rgba(0,0,0,.35));}
+.picbg .titlebox h1{position:absolute; left:16%; right:16%; top:35%; bottom:29%; margin:0; display:grid; place-items:center; font-size:clamp(20px,6.6vw,28px); line-height:1.05;}
+.picbg .rbox{position:relative; background:none; border-radius:0; box-shadow:none; padding:0 4px;
+  border-style:solid; border-width:46px 40px 44px; border-image:url(img/budynok-yakoho-nemaye/scroll.webp) 150 120 140 fill / 46px 40px 44px stretch;
+  filter:drop-shadow(0 10px 14px rgba(0,0,0,.35)); gap:6px;}
+.picbg .rbox .mag{position:absolute; left:-46px; top:38%; width:44px; height:46px; background:url(img/budynok-yakoho-nemaye/magnifier.webp) center/contain no-repeat; transform:rotate(-12deg); pointer-events:none;}
+.picbg .riddle{padding:0 2px 0 10px; max-height:none;}
+@media (max-height:700px){ .picbg .riddle{font-size:13px; line-height:1.35;} .picbg .rbox{border-width:40px 38px 40px;} .go-btn{width:74px; height:74px;} }
+/* стрілка — у правому нижньому куті сувою, поруч з останнім реченням (без окремого рядка) */
+.picbg .rbox .go-btn{position:absolute; right:-42px; bottom:-38px; z-index:2;}
+.go-btn{width:84px; height:84px; border:0; border-radius:50%; padding:0; font-size:0; color:transparent; background:url(img/budynok-yakoho-nemaye/go-btn.webp) center/contain no-repeat; box-shadow:none;
+  filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));}
+.go-btn:after{display:none;}
+.go-btn:active{transform:translateY(3px) scale(.97); box-shadow:none;}
+.picbg .maplink{height:54px; width:158px; justify-content:center; padding:0 0 2px; border:0; border-radius:0; box-shadow:none;
+  background:url(img/budynok-yakoho-nemaye/btn-wood-long.webp) center/100% 100% no-repeat; color:#4a2a0a; font-size:15px; text-shadow:0 1px 0 #ffd99a;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));}
+.picbg .iconbtn.backbtn{width:52px; height:52px; border:0; border-radius:12px; box-shadow:none; background:url(img/budynok-yakoho-nemaye/btn-wood-square.webp) center/100% 100% no-repeat;
+  color:#4a2a0a; font-size:24px; font-weight:900; text-shadow:0 1px 0 #ffd99a; filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));}
+.picbg .riddle .seq{color:#24418f; margin:3px 0; font-size:18px;}
+.picbg .start-sub{margin-top:6px; font-size:13px;}
+.picbg .big-btn{padding:12px 18px;}
+.picbg .big-btn{background:linear-gradient(180deg,#5b97ff,#1f4fd6); border:3px solid #f4c842; font-size:24px; text-shadow:0 2px 0 rgba(0,0,0,.25);
+  box-shadow:0 0 0 3px #7c5a12, 0 7px 0 #163a9c, 0 12px 20px rgba(0,0,0,.3);}
+.picbg .big-btn:active{transform:translateY(3px); box-shadow:0 0 0 3px #7c5a12, 0 4px 0 #163a9c;}
+.picbg .done-card{position:relative;}
+
+@media (max-height:700px){
+  #scene{height:180px;}
+  #hint{font-size:16px; min-height:36px;}
+  .act{padding:7px 4px;} .act .ic{font-size:22px;}
+  .big-emoji{font-size:48px;} h1{font-size:26px;}
+  .picbg h1{font-size:26px;} .screen.picbg{padding-top:calc(env(safe-area-inset-top) + 66px);}
+  .riddle{font-size:14px; padding:10px 12px;}
+}
+/* текст на сувої й у віконці — ≈2 мм від краю пергаменту, компактні рядки */
+.picbg .rbox{padding:8px 10px 8px 16px !important;}
+.picbg .riddle{padding:0 0 0 2px !important; line-height:1.32; overflow:visible !important;}
+.mcard.scrolly{padding:8px 12px !important;}
+.mcard.scrolly .mb, .mcard.scrolly .story{line-height:1.32;}
+/* межі сувою = палички повністю (ліва ≈195, права ≈205 px картинки), щоб текст не заходив на них */
+.picbg .rbox{border-width:38px 52px 35px 49px !important; border-image:url(img/budynok-yakoho-nemaye/scroll.webp) 150 205 140 195 fill / 38px 52px 35px 49px stretch !important;}
+.picbg .rbox .mag{left:-48px !important;}
+.picbg .rbox .go-btn{right:-52px !important; bottom:-36px !important;}
+.mcard.scrolly{border-width:44px 58px 40px 55px !important; border-image:url(img/budynok-yakoho-nemaye/scroll.webp) 150 205 140 195 fill / 44px 58px 40px 55px stretch !important;}
+/* ── кремово-золотий стиль як у Кота (nav-play.css) ── */
+#scene{border-color:#e3c27a !important; box-shadow:0 0 0 2px #c9a05a, 0 10px 18px rgba(60,30,10,.3) !important;}
+#mapPin{background:linear-gradient(180deg,#fffaf0,#fbefd6) !important; border:2px solid #e3c27a !important;}
+</style>
+<link rel="stylesheet" href="nav-play.css?v=4">
+<style>
+/* коли над відповідями є питання — сувій лише в нього (скарга 16.11: «не потрібно 2 свитка»),
+   підказка — звичайним рядком над ним */
+body.hasQ #hint:not(:empty){border-image:none !important; border-width:0 !important; filter:none !important; padding:2px 10px !important;
+  margin:0 !important; font-size:15px; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.8), 0 0 8px rgba(0,0,0,.55);}
+body.hasQ #hint.good{color:#c9ffd6;} body.hasQ #hint.bad{color:#ffd2cc;}
+body.hasQ #panel .q{font-size:21px; font-weight:700; color:#1e3a6b;}
+</style>
+<script src="nav-guard.js"></script>
+<script src="nav-flipfx.js?v=3"></script>
+</head>
+<body>
+<div id="wrap">
+  <div id="top">
+    <button id="menuBtn" type="button" title="Назад" aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="pill"><span class="lab">Крок</span><span class="val" id="qNum">1/7</span></div>
+    <div class="pill clock" id="clockPill"><span class="lab" id="clockLab">⏩ час іде вперед</span><span class="val" id="clock">🕙 10:00</span></div>
+    <div id="spacer"></div>
+  </div>
+  <div id="barWrap"><div id="bar"><div id="barFill"></div></div></div>
+
+  <div id="main">
+    <div id="scene">
+      <div id="mapPin">🗺️ На карті: будинок №17</div>
+      <div id="plot">
+        <div id="empty" aria-hidden="true"></div>
+        <div id="house">
+          <div class="plate"><span class="plateNo" id="plateNo">№17</span></div>
+        </div>
+        <div id="houseOpen" aria-hidden="true"><div class="plate"><span class="plateNo">№17</span></div></div>
+      </div>
+      <div id="hero" role="img" aria-label="Мандрівник"></div>
+    </div>
+    <div id="hint"></div>
+    <div id="panel"></div>
+    <div id="log"></div>   <!-- записник — у самому низу -->
+  </div>
+
+
+  <div class="screen picbg" id="startScreen" style="background-image:linear-gradient(180deg,rgba(74,122,44,0),#4a7a2c), url(img/budynok-yakoho-nemaye/start-hero.webp), linear-gradient(180deg,#8cc8ff 0 40%,#4a7a2c 40%,#3d6524 68%,#5a3e22 100%)">
+    <div class="start-top"><a class="maplink" href="index.html?g=budynok-yakoho-nemaye.html">🗺️ На карту</a></div>
+    <div class="titlebox"><h1>Будинок, якого немає</h1></div>
+    <div class="rbox">
+      <span class="mag" aria-hidden="true"></span>
+      <div class="riddle">
+        На карті герой бачить будинок <b class="n">№17</b>. Але коли приходить на це місце — <b class="no">будинку немає!</b>
+        Через хвилину будинок з'являється… а на ньому вже <b class="n">№16</b>.<br>
+        <button class="why" id="hintsLink" type="button">Чому номер будинку <span style="white-space:nowrap">змінюється? 🔎</span></button>
+      </div>
+      <div class="done-card" id="startDone">
+        <span class="dc-ic">🏆</span>
+        <div><div class="dc-got" id="doneGot">Загадку розгадано!</div>
+          <div class="dc-go" id="doneGo">Вирушай за новими досягненнями!</div></div>
+      </div>
+      <button class="go-btn" id="playBtn" type="button" title="Шукати будинок" aria-label="Шукати будинок">➜</button>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="winScreen">
+    <div class="crown">🏠⏰</div>
+    <div class="title" id="winTitle">Загадку будинку розгадано!</div>
+    <div class="stars" id="winStars">⭐⭐⭐</div>
+    <div class="sub" id="winSub">Чудова робота!</div>
+    <div class="lesson">Що ти з'ясував(-ла):
+      <ol>
+        <li>Будинок не зникає випадково — його <b>номер залежить від часу</b>.</li>
+        <li>Час іде вперед: щохвилини номер <b>зменшується на 1</b> — 10:00 → №17, 10:01 → №16, 10:02 → №15.</li>
+        <li>🔄 Навиворіт: час іде назад — і номер <b>збільшується</b>: №16 → №17 → №18.</li>
+      </ol>
+    </div>
+    <div class="winrow"><a class="cta" id="nextBtn" href="budynok-z-dveryma.html">Вирушай далі! ›</a></div>
+    <div class="winrow">
+      <a class="linkbtn" href="index.html?g=budynok-yakoho-nemaye.html">🗺️ На карту</a>
+      <button class="linkbtn" id="toMenuBtn" type="button">☰ У меню</button>
+      <button class="linkbtn backbtn" type="button">← Назад</button>
+    </div>
+  </div>
+</div>
+
+<!-- поза #wrap: fixed-обгортка інакше ховає модалку (і кнопку «Далі») під футер -->
+<div class="modal hidden" id="modal">
+  <div class="mcard">
+    <div class="big" id="mBig">🏠</div>
+    <div class="mt" id="mTitle"></div>
+    <div class="mb" id="mBody"></div>
+    <button class="next" id="mBtn" type="button">Далі →</button>
+  </div>
+</div>
+
+<script src="../sk-footer.js?v=14" data-base="../" data-back="self"></script>
+
+<script>
+(function(){
+  "use strict";
+
+  /* Номер будинку залежить від часу: о 10:00 — №17, щохвилини на 1 менше. Час — у хвилинах від 0:00. */
+  var T0 = 600, N0 = 17, TOTAL = 7;
+  function num(t){ return N0 - (t - T0); }
+  function fmt(t){ var h = Math.floor(t/60), m = t % 60; return h + ":" + (m<10?"0":"") + m; }
+
+  var $ = function(id){ return document.getElementById(id); };
+  var sceneEl=$("scene"), houseEl=$("house"), heroEl=$("hero"), panelEl=$("panel"), hintEl=$("hint"), logEl=$("log");
+  var t, dir, stepNo, mistakes, log, busy=true, stage;
+
+  /* ── «Назад» / меню ── */
+  function goBack(){
+    if(window.skGoBackSmart){ skGoBackSmart("tests.html"); return; }
+    location.href="../index.html#tests";
+  }
+  function openMenu(){
+    busy = true;
+    refreshStart();
+    $("modal").classList.add("hidden");
+    $("winScreen").classList.add("hidden");
+    $("startScreen").classList.remove("hidden");
+    fitStartBg();
+  }
+
+  /* Стартова картинка на весь екран: смугу з дітьми (FOCUS — частки висоти картинки, FX — центр по ширині)
+     ставимо між банером із назвою і пергаментом, на будь-якому екрані й шрифті — як на Площі. */
+  var START_BG = "img/budynok-yakoho-nemaye/start-hero.webp", FOCUS = [0.35, 0.92], FX = 0.4;   // зверху запас неба: голови дітей не ховаються під банер
+  function fitStartBg(){
+    var s = $("startScreen"), img = fitStartBg.img;
+    if(!s || !img || !img.naturalWidth || s.classList.contains("hidden")) return;
+    var tb = s.querySelector(".titlebox"), rd = s.querySelector(".riddle"), box = s.querySelector(".rbox");
+    var sr = s.getBoundingClientRect(), W = s.clientWidth, ar = img.naturalWidth / img.naturalHeight;
+    var NEED = 1;                                         // тут картинка вища за пергамент — текст важливіший
+    rd.style.maxHeight = "";
+    var gap = box.getBoundingClientRect().top - tb.getBoundingClientRect().bottom - 8;
+    if(gap < NEED) rd.style.maxHeight = Math.max(150, rd.getBoundingClientRect().height - (NEED - gap)) + "px";
+    var top = tb.getBoundingClientRect().bottom - sr.top + 4, bot = box.getBoundingClientRect().top - sr.top - 4;
+    var V = Math.max(80, bot - top), h = V / (FOCUS[1] - FOCUS[0]), w = h * ar;
+    if(w < W){ w = W; h = W / ar; }                       // ширину екрана завжди покриваємо
+    var y = Math.min(0, top - FOCUS[0]*h + (V - (FOCUS[1] - FOCUS[0])*h) / 2);   // без світлої смуги над картинкою
+    var x = Math.min(0, Math.max(W - w, W/2 - FX*w));      // діти ближче до центру, без порожніх країв
+    /* верхній шар — смуга 90px по нижньому краю картинки: картинка плавно переходить у зелений фон */
+    var F = 90;
+    s.style.backgroundSize = "100% "+F+"px, "+Math.round(w)+"px "+Math.round(h)+"px, 100% 100%";
+    s.style.backgroundPosition = "0 "+Math.round(y+h-F)+"px, "+Math.round(x)+"px "+Math.round(y)+"px, 0 0";
+    s.style.backgroundRepeat = "no-repeat";
+  }
+  (function(){
+    var im = new Image(); im.onload = function(){ fitStartBg.img = im; fitStartBg(); }; im.src = START_BG;
+    window.addEventListener("resize", fitStartBg);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitStartBg);
+  })();
+  document.querySelectorAll(".backbtn").forEach(function(b){ b.addEventListener("click", goBack); });
+  var hb = $("heroBackBtn");
+  if(hb) hb.addEventListener("click", function(){
+    if($("startScreen").classList.contains("hidden")) openMenu();
+    else goBack();
+  });
+
+  /* ── нагорода з адмінки (sk-prize.js) ── */
+  var PRIZE_KEY = "sk_nemaye_prize_v1";
+  var TR_HREF = "budynok-yakoho-nemaye.html";
+  function refreshStart(){
+    var p = window.SKPRIZE ? SKPRIZE.summary(PRIZE_KEY) : null;
+    $("startDone").classList.toggle("on", !!p);
+    if(!p) return;
+    var tx = SKPRIZE.doneText(p, "Будинок, якого немає, — розгадано, нагороду отримано!");
+    $("doneGot").textContent = tx.got;
+    $("doneGo").textContent = tx.go;
+  }
+
+  /* ═════════════ помічники ═════════════ */
+  function el(tag,cls,html){ var d=document.createElement(tag); if(cls) d.className=cls; if(html!=null) d.innerHTML=html; return d; }
+  function later(fn,ms){ setTimeout(fn,ms); }
+  function hint(tx,cls){ hintEl.className = cls||""; hintEl.innerHTML = tx; }
+  function setStep(n){ againFn = null; stepNo = n; $("qNum").textContent = Math.min(n,TOTAL)+"/"+TOTAL; $("barFill").style.width = ((n-1)/TOTAL*100)+"%"; }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var x=a[i]; a[i]=a[j]; a[j]=x; } return a; }
+  function rnd(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+  function miss(tx){ mistakes++; thud(); buzz(40); hint(tx,"bad"); NAVGuard.cool(panelEl); }
+
+  function showClock(){
+    $("clock").textContent = "🕙 " + fmt(t);
+    var p = $("clockPill"); p.classList.remove("tick"); void p.offsetWidth; p.classList.add("tick");
+    p.classList.toggle("back", dir<0);
+    $("clockLab").textContent = dir<0 ? "⏪ час іде назад" : "⏩ час іде вперед";
+    sceneEl.classList.toggle("back", dir<0);
+  }
+  function showPlate(){
+    $("plateNo").textContent = "№" + num(t);
+    var p = houseEl.querySelector(".plate"); p.classList.remove("flash"); void p.offsetWidth; p.classList.add("flash");
+  }
+  function setHouse(visible){
+    houseEl.classList.toggle("gone", !visible);
+    sceneEl.classList.toggle("hidden-house", !visible);
+  }
+  function renderLog(){
+    logEl.innerHTML = '<div class="lh">📒 Журнал спостережень</div>';
+    if(!log.length){ logEl.appendChild(el("div","empty","Поки порожньо.")); return; }
+    var rows = el("div","rows");
+    log.slice(-8).forEach(function(r){
+      rows.appendChild(el("span","r"+(r.miss?" miss":"")+(r.back?" back":""),
+        r.miss ? fmt(r.t)+" — будинку немає 😮" : fmt(r.t)+" → <b>№"+r.n+"</b>"+(r.note?" "+r.note:"")));
+    });
+    logEl.appendChild(rows);
+  }
+  function note(o){ log.push(o); renderLog(); }
+
+  /* хвилина минає: будинок на мить зникає, годинник іде, номер змінюється */
+  function minute(then){
+    busy = true; tickSound();
+    setHouse(false);
+    later(function(){
+      t += dir; showClock(); showPlate();
+      later(function(){
+        setHouse(true);
+        note({t:t, n:num(t), back:dir<0});
+        busy = false;
+        if(then) then();
+      }, 300);
+    }, 450);
+  }
+
+  function actions(list){
+    panelEl.innerHTML = "";
+    document.body.classList.remove("hasQ");
+    var box = el("div","acts");
+    list.forEach(function(a){
+      var b = el("button","act"+(a.cls?" "+a.cls:""),'<span class="ic">'+a.ic+'</span>'+a.tx); b.type="button";
+      if(a.disabled) b.disabled = true;
+      b.addEventListener("click", function(){ if(!busy){ tap(); a.fn(b); } });
+      box.appendChild(b);
+    });
+    panelEl.appendChild(box);
+  }
+  /* 2 помилки в питанні — нове завдання: крок із випадковими числами ставить себе (againFn),
+     стале питання показується знову з перемішаними варіантами (nav-guard.js) */
+  var againFn = null;
+  function question(q, opts, onOk, col){
+    busy = false;
+    var misses = 0, again = againFn;
+    panelEl.innerHTML = "";
+    document.body.classList.add("hasQ");   // один сувій: питання; підказка над ним — простим рядком
+    panelEl.appendChild(el("div","q",q));
+    var box = el("div","opts"+(col?" col":""));
+    shuffle(opts.slice()).forEach(function(o){
+      var b = el("button","opt",o.tx); b.type="button";
+      b.addEventListener("click", function(){
+        if(busy || b.disabled) return;
+        if(!o.ok){
+          b.classList.add("bad"); b.disabled = true; miss(o.why);
+          if(++misses >= 2){
+            NAVGuard.cool(panelEl, NAVGuard.COOL + 400);
+            NAVGuard.after(function(){
+              if(!box.isConnected) return;
+              if(again){ again(); NAVGuard.note(hintEl, "🔄 Нове завдання! Не вгадуй — подумай."); }
+              else { question(q, opts, onOk, col); NAVGuard.note(hintEl, "🔄 Варіанти перемішано. Подумай ще раз — не вгадуй!"); }
+            });
+          }
+          return;
+        }
+        b.classList.add("good"); chime(); busy = true; againFn = null;
+        Array.prototype.forEach.call(box.children, function(x){ x.disabled = true; });
+        onOk();
+      });
+      box.appendChild(b);
+    });
+    panelEl.appendChild(box);
+    later(function(){ panelEl.scrollIntoView({behavior:"smooth", block:"end"}); }, 60);
+  }
+
+  /* ═════════════ 1. Спостереження ═════════════ */
+  function stageObserve(){
+    stage = "observe"; setStep(1);
+    t = T0; dir = 1; log = []; showClock(); $("plateNo").textContent = "№17";
+    setHouse(true); sceneEl.classList.remove("unlock");
+    heroEl.style.transition = "none"; heroEl.style.left = "8px"; heroEl.getBoundingClientRect(); heroEl.style.transition = "";
+    $("mapPin").style.display = "";
+    note({t:t, n:17, note:"🗺️"});
+    hint("На карті — будинок <b>№17</b>. Ходімо туди!");
+    actions([{ic:"🚶", tx:"Іти до будинку", fn:walk}]);
+  }
+
+  function walk(){
+    busy = true; stepSound();
+    heroEl.classList.add("walk");
+    heroEl.style.left = "calc(26% - 52px)";
+    later(function(){ setHouse(false); }, 900);
+    later(function(){
+      heroEl.classList.remove("walk");
+      $("mapPin").style.display = "none";
+      note({t:t, miss:true});
+      thud();
+      hint("Ой! Ти прийшов(-ла) на місце — а <b>будинку немає</b>! 😮 Зачекай трохи…");
+      busy = false;
+      actions([{ic:"⏳", tx:"Зачекати хвилину", fn:waitObserve}]);
+    }, 1500);
+  }
+
+  var seen = 0;
+  function waitObserve(){
+    minute(function(){
+      seen++;
+      if(seen===1) hint("Будинок з'явився! Але на ньому написано <b>№"+num(t)+"</b>, а не №17 🤔 Зачекай ще.");
+      else if(seen===2) hint("Знову! Тепер <b>№"+num(t)+"</b>. Подивись у журнал 📒");
+      else { stageRule(); return; }
+      actions([{ic:"⏳", tx:"Зачекати хвилину", fn:waitObserve}]);
+    });
+  }
+
+  /* ═════════════ 2. Правило ═════════════ */
+  function stageRule(){
+    stage = "rule"; setStep(2);
+    hint("Будинок на місці, але номер весь час інший. Чому?");
+    question("Чому змінюється номер будинку?", [
+      {tx:"Номер залежить від часу: щохвилини він стає на 1 менший", ok:true},
+      {tx:"Будинок переїжджає на іншу вулицю", why:"Ні — будинок стоїть на тому самому місці, змінюється лише номер. Глянь на годинник 🕙 і в журнал."},
+      {tx:"Номер змінюється випадково", why:"Подивись у журнал 📒: 17, 16, 15, 14 — це зовсім не випадково!"}
+    ], function(){
+      hint("Так! Будинок не зникав — у ту мить він саме <b>змінював номер</b>. 10:00 → №17, 10:01 → №16, 10:02 → №15…","good");
+      later(stagePredict1, 2400);
+    }, true);
+  }
+
+  /* ═════════════ 3–4. Прогнози ═════════════ */
+  function numOpts(right, wrong){
+    var set = [right], o = [{tx:"№"+right, ok:true}];
+    wrong.forEach(function(w){ if(o.length<3 && set.indexOf(w)<0 && w>0){ set.push(w); o.push({tx:"№"+w, why:wrongWhy}); } });
+    return o;
+  }
+  var wrongWhy = "";
+  function stagePredict1(){
+    stage = "p1"; setStep(3); againFn = stagePredict1;
+    var k = rnd(2,3), tt = t + k, n = num(tt);
+    wrongWhy = "Щохвилини номер стає на 1 менший. Від "+fmt(t)+" до "+fmt(tt)+" — "+k+" хвилини.";
+    hint("Зараз "+fmt(t)+", на будинку №"+num(t)+".");
+    question("Який номер буде на будинку о <b>"+fmt(tt)+"</b>?", numOpts(n, [num(t)+k, n-1, num(t)]), function(){
+      hint("Правильно! О "+fmt(tt)+" — №"+n+". Перевірмо!","good");
+      var left = k;
+      (function go(){ if(left--<=0){ later(stagePredict2, 900); return; } minute(go); })();
+    });
+  }
+  function stagePredict2(){
+    stage = "p2"; setStep(4); againFn = stagePredict2;
+    var target = num(t) - rnd(2,3), tt = T0 + (N0 - target);
+    var tOpts = [{tx:fmt(tt), ok:true}];
+    [tt+1, tt-1, T0 + target].forEach(function(x){
+      if(tOpts.length<3 && x!==tt && !tOpts.some(function(o){ return o.tx===fmt(x); }))
+        tOpts.push({tx:fmt(x), why:"О 10:00 — №17, і щохвилини на 1 менше. Порахуй хвилини від "+fmt(t)+" (№"+num(t)+")."});
+    });
+    hint("Зараз "+fmt(t)+", на будинку №"+num(t)+".");
+    question("О котрій на будинку буде <b>№"+target+"</b>?", tOpts, function(){
+      hint("Так! №"+target+" буде о "+fmt(tt)+" ⏰","good");
+      later(stageKey, 1800);
+    });
+  }
+
+  /* ═════════════ 5. 🔄 Навиворіт: відчини №17 ключем ═════════════ */
+  var flipOn = false;
+  var KEY_IMG = '<img src="img/budynok-yakoho-nemaye/key.webp" alt="🗝️">';
+  function stageKey(){
+    stage = "key"; setStep(5); busy = true;
+    showModal(KEY_IMG, "Ключ від будинку №17",
+      "У тебе є ключ від будинку <b>№17</b> — його дали біля воріт. Але зараз "+fmt(t)+" і на будинку №"+num(t)+". Час іде вперед — і номер лише зменшується… Як потрапити в №17?",
+      function(){
+        busy = false;
+        hint("Ключ підходить лише до <b>№17</b>. Спробуй кнопку 🔄 «Навиворіт»!");
+        keyActions();
+      });
+  }
+  function keyActions(){
+    actions([
+      {ic:"⏳", tx:"Зачекати хвилину", fn:function(){
+        if(dir>0 && num(t)<=1){ hint("Номер уже №1 — менше не буває! Спробуй 🔄 «Навиворіт»."); return; }
+        minute(afterKeyWait);
+      }},
+      {ic:"🔄", tx:flipOn?"Навиворіт ✓":"Навиворіт", cls:"flip"+(flipOn?" on":""), fn:toggleFlip},
+      {ic:KEY_IMG, tx:"Відчинити", cls:"key", fn:tryKey}
+    ]);
+  }
+  function toggleFlip(){
+    flipOn = !flipOn; dir = flipOn ? -1 : 1; whoosh(); showClock(); if(flipOn && window.navFlipLogo) navFlipLogo();
+    hint(flipOn
+      ? "🔄 Навиворіт! Тепер час іде <b>назад</b>. Що станеться з номером, якщо зачекати?"
+      : "Час знову йде <b>вперед</b> ⏩.");
+    keyActions();
+  }
+  function afterKeyWait(){
+    var n = num(t);
+    if(dir<0 && n===N0) hint("Час іде назад — і номер росте: <b>№"+n+"</b>! Спробуй ключ 🗝️","good");
+    else if(dir<0 && n<N0) hint("Час іде назад — номер <b>збільшується</b>: №"+n+". Ще трохи!");
+    else if(dir<0) hint("№"+n+" — забагато! Ти проґавив(-ла) №17. Перемкни час 🔄 і повернись.");
+    else hint("Час іде вперед — номер лише зменшується: №"+n+" 😕");
+    keyActions();
+  }
+  function tryKey(){
+    var n = num(t);
+    if(n !== N0){ miss("Ключ не підходить до будинку №"+n+" 🔒 — він від №17."); keyActions(); return; }
+    busy = true; fanfare();
+    sceneEl.classList.add("unlock");
+    hint("Клац! 🔓 Двері будинку №17 відчинились — о "+fmt(t)+"!","good");
+    later(function(){
+      showModal("🔓", "Будинок №17!",
+        "Щоб номер став більшим, час мав іти <b>назад</b>: щохвилини номер більшав на 1 — аж до №17 о "+fmt(t)+". Ти розвернув(-ла) час і встиг(-ла)!",
+        stageRev1);
+    }, 1200);
+  }
+
+  /* ═════════════ 6–7. Навиворіт: номери в зворотному напрямку ═════════════ */
+  function stageRev1(){
+    stage = "r1"; setStep(6); busy = false;
+    sceneEl.classList.remove("unlock");
+    if(dir>0){ dir = -1; flipOn = true; showClock(); }
+    var a = num(t), seq = [a-1, a, a+1];
+    hint("Час іде назад ⏪. Номери будинку: №"+seq[0]+" → №"+seq[1]+" → №"+seq[2]+" → …");
+    question("Який номер буде далі?", numOpts(a+2, [a, a-2, a+3]).map(function(o){
+      if(!o.ok) o.why = "Час іде назад — номер щохвилини <b>збільшується на 1</b>: №"+seq[2]+" → …";
+      return o;
+    }), function(){
+      hint("Так! №"+seq[0]+" → №"+seq[1]+" → №"+seq[2]+" → <b>№"+(a+2)+"</b>","good");
+      later(stageRev2, 1800);
+    });
+  }
+  function stageRev2(){
+    stage = "r2"; setStep(7); againFn = stageRev2;
+    var k = rnd(2,4), tt = t - k, n = num(tt);
+    hint("Час досі йде назад ⏪. Зараз "+fmt(t)+", на будинку №"+num(t)+".");
+    question("Годинник покаже <b>"+fmt(tt)+"</b>. Який буде номер?", numOpts(n, [num(t)-k, n+1, num(t)]).map(function(o){
+      if(!o.ok) o.why = "Від "+fmt(t)+" до "+fmt(tt)+" — "+k+" хвилини назад. Час іде назад — номер <b>більшає</b>.";
+      return o;
+    }), function(){
+      hint("Правильно! Перевірмо…","good");
+      var left = k;
+      (function go(){
+        if(left--<=0){ later(finish, 1000); return; }
+        minute(go);
+      })();
+    });
+  }
+
+  /* ═════════════ модалка ═════════════ */
+  var modalNext=null;
+  function showModal(big,title,body,next){
+    $("mBig").innerHTML=big; $("mTitle").textContent=title; $("mBody").innerHTML=body;
+    modalNext=next; $("modal").classList.remove("hidden");
+  }
+  /* «Чому номер будинку змінюється? 🔎» — віконце з описом пункту карти «Звичайно / 🔄 Навиворіт»
+     (карта кладе його в localStorage sk_nav_intro; якщо гру відкрили не з карти — той самий текст звідси) */
+  function showModes(){
+    var m = {a:"Щохвилини номер меншає.", b:"Час назад — номер росте."};
+    try { var all = JSON.parse(localStorage.getItem("sk_nav_intro") || "null"), p = all && all[TR_HREF]; if(p && p.a) m = p; } catch(e){}
+    var box = el("div","modes",'<div class="a"><small>Звичайно</small></div><div class="b"><small>🔄 Навиворіт</small></div>');
+    box.children[0].appendChild(document.createTextNode(m.a));
+    box.children[1].appendChild(document.createTextNode(m.b));
+    $("mBtn").textContent = "Зрозуміло 👍";
+    var card = $("modal").querySelector(".mcard"); card.classList.add("scrolly");
+    showModal('<img src="img/budynok-yakoho-nemaye/magnifier.webp" alt="🔎">', "Чому номер змінюється?", box.outerHTML, function(){
+      $("mBtn").textContent = "Далі →"; card.classList.remove("scrolly");
+    });
+  }
+  $("hintsLink").addEventListener("click", function(){ tap(); showModes(); });
+  $("mBtn").addEventListener("click", function(){
+    $("modal").classList.add("hidden"); tap();
+    if(modalNext){ var n=modalNext; modalNext=null; n(); }
+  });
+
+  /* ═════════════ звук ═════════════ */
+  var actx=null;
+  function tone(f,d,type){ try{
+    if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+    var o=actx.createOscillator(), g=actx.createGain();
+    o.type=type||"triangle"; o.frequency.value=f; g.gain.value=0.06;
+    o.connect(g); g.connect(actx.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+d); o.stop(actx.currentTime+d+0.02);
+  }catch(e){} }
+  function tap(){ tone(520,0.05); }
+  function tickSound(){ tone(1400,0.03,"square"); setTimeout(function(){ tone(1000,0.03,"square"); },160); }
+  function stepSound(){ [0,300,600,900].forEach(function(d){ setTimeout(function(){ tone(300,0.05,"sine"); }, d); }); }
+  function chime(){ tone(660,0.09); setTimeout(function(){ tone(880,0.11); },90); }
+  function thud(){ tone(180,0.16,"sine"); }
+  function whoosh(){ tone(650,0.2,"sine"); setTimeout(function(){ tone(450,0.2,"sine"); },180); setTimeout(function(){ tone(300,0.25,"sine"); },360); }
+  function fanfare(){ tone(523,0.12); setTimeout(function(){ tone(659,0.12); },120);
+    setTimeout(function(){ tone(784,0.14); },240); setTimeout(function(){ tone(1046,0.18); },380); }
+  function buzz(v){ try{ if(navigator.vibrate) navigator.vibrate(v); }catch(e){} }
+
+  /* ═════════════ фініш ═════════════ */
+  function finish(){
+    busy = true; fanfare();
+    $("barFill").style.width = "100%";
+    $("winStars").textContent = mistakes===0 ? "⭐⭐⭐" : (mistakes<=2 ? "⭐⭐" : "⭐");
+    $("winTitle").textContent = mistakes===0 ? "Розгадано без жодної помилки!" : "Загадку будинку розгадано!";
+    $("winSub").textContent = mistakes===0
+      ? "Ти справжній детектив часу!"
+      : "Помилок: "+mistakes+". Але таємницю будинку розкрито!";
+    $("winScreen").classList.remove("hidden");
+    try{ localStorage.setItem("sk_navyvorit_done_"+TR_HREF, "1"); }catch(e){}   // позначка для карти: наступний пункт відкривається
+    if(window.SKPRIZE && !SKPRIZE.summary(PRIZE_KEY))
+      SKPRIZE.claim({ doneText: "Ура, пригоду пройдено! 🎉 На карті вже чекає нова загадка Світу навиворіт 🗺️", alreadyText: "Нагорода за цю пригоду вже в тебе 🏅 Грай ще — для слави!", key: PRIZE_KEY, href: TR_HREF, title: "Загадку розгадано!", onClose: refreshStart });
+  }
+
+  function startGame(){
+    mistakes = 0; seen = 0; flipOn = false; busy = false;
+    $("modal").classList.add("hidden");
+    $("startScreen").classList.add("hidden");
+    $("winScreen").classList.add("hidden");
+    stageObserve();
+  }
+
+  $("playBtn").addEventListener("click", startGame);
+  $("menuBtn").addEventListener("click", openMenu);
+  $("toMenuBtn").addEventListener("click", openMenu);
+
+  refreshStart();
+  window.addEventListener("load", refreshStart);   // sk-prize.js підключено нижче
+})();
+</script>
+<script type="module" src="../firebase-config.js"></script>
+<script src="../sk-items.js?v=36"></script>
+<script src="../sk-curriculum.js?v=10"></script>
+<script src="../sk-rewards.js?v=13"></script>
+<script src="../sk-prize.js?v=6"></script>
+<script src="../sk-finish.js?v=9"></script>
+</body>
+</html>

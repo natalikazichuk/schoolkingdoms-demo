@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Робот-виконавець — 10 рівнів</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
+<style>
+/* Світла «пісочна» тема — як у тренажерах (шаблон «Вчимо літери»). */
+:root{
+  --ink:#2c2b3a;--soft:#6b6a7d;--paper:#fff9ef;--line:#ece3d2;--card:#fff;
+  --red:#ff6b6b;--orange:#ffa94d;--yellow:#ffd43b;--green:#51cf66;--teal:#22b8cf;
+  --blue:#4dabf7;--purple:#cc5de8;
+  --good:#37b26f;--good-bg:#e4f7ec;--bad:#e06666;--bad-bg:#fbe7e7;
+  --shadow:0 6px 0 rgba(44,43,58,.13);
+  /* таймер і «?» у прикладі — помаранчеві */
+  --aim:#ff9f43;--aim-d:#e07b17;--aim-bg:#fff4e4;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Nunito',system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%,rgba(255,212,59,.28),transparent 42%),
+    radial-gradient(circle at 88% 14%,rgba(77,171,247,.26),transparent 44%),
+    radial-gradient(circle at 78% 92%,rgba(204,93,232,.22),transparent 46%),
+    radial-gradient(circle at 8% 86%,rgba(81,207,102,.24),transparent 44%),
+    var(--paper);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  padding:14px;padding-bottom:calc(84px + env(safe-area-inset-bottom));
+}
+h1,h2,.disp{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;letter-spacing:.3px;margin:0}
+.wrap{width:100%;max-width:540px;flex:1;display:flex;flex-direction:column}
+.screen{display:none;flex-direction:column;flex:1}
+.screen.on{display:flex;animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.iconbtn{width:44px;height:44px;border:2px solid var(--line);background:#fff;border-radius:14px;
+  font-size:20px;cursor:pointer;display:grid;place-items:center;flex:none;color:var(--ink);
+  box-shadow:0 1px 3px rgba(44,43,58,.14)}
+.iconbtn:active{transform:translateY(2px)}
+.big-btn{border:none;border-radius:18px;padding:15px 20px;width:100%;cursor:pointer;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:19px;color:#fff;background:var(--blue);box-shadow:0 6px 0 #2f8fd6}
+.big-btn:active{transform:translateY(3px);box-shadow:0 3px 0 #2f8fd6}
+.big-btn.green{background:var(--green);box-shadow:0 6px 0 #37a052}
+.big-btn.green:active{box-shadow:0 3px 0 #37a052}
+.big-btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:var(--shadow)}
+.hide{display:none!important}
+
+/* ══ СТАРТ (шаблон «Вчимо літери») ══ */
+#start{justify-content:flex-start;text-align:center;gap:11px;padding-top:6px;position:relative}
+#start.screen{min-height:0}
+#start.screen.on{flex:0 0 auto;height:calc(100dvh - 98px - env(safe-area-inset-bottom));overflow-y:auto}
+#start > *:not(.start-hero){flex-shrink:0}
+.start-top{position:absolute;top:22px;left:0;z-index:5}
+.abc-blocks{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
+.ab{position:relative;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:30px;color:#fff;transform:rotate(var(--r));
+  box-shadow:0 6px 0 rgba(0,0,0,.14),inset 0 -5px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.28)}
+.ab::after{content:attr(data-o);position:absolute;right:-8px;bottom:-8px;font-size:20px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.ab:nth-child(1){background:var(--red);--r:-7deg}.ab:nth-child(2){background:var(--orange);--r:5deg}
+.ab:nth-child(3){background:var(--green);--r:-4deg}.ab:nth-child(4){background:var(--blue);--r:6deg}
+.ab:nth-child(5){background:var(--purple);--r:-5deg}
+#start h1{font-family:'Comfortaa','Fredoka','Nunito',sans-serif;font-size:34px;margin:8px 0 0;line-height:1.1;color:#1e3a6b}
+.start-sub{color:var(--soft);font-weight:800;margin:0;font-size:16px}
+.rhyme{background:#fff;border:3px dashed #cdd8ea;border-radius:20px;padding:12px 18px;
+  font-style:italic;color:#3a5a8c;font-weight:800;max-width:400px;margin:0 auto;box-shadow:0 1px 3px rgba(44,43,58,.14);line-height:1.4}
+.start-hero{max-width:440px;width:100%;margin:0 auto;flex:1 1 auto;min-height:110px;
+  max-height:clamp(150px,32vh,340px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.start-hero img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+.start-btns{display:flex;flex-direction:column;gap:10px;max-width:440px;margin:2px auto 0;width:100%}
+.prog-card{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--line);
+  border-radius:20px;padding:11px 16px;max-width:440px;margin:2px auto 0;width:100%;box-shadow:0 5px 16px rgba(44,43,58,.10)}
+.prog-card .pc-ic{font-size:26px;flex:none}
+.prog-card .pc-body{flex:1;min-width:0;text-align:left}
+.prog-card .pc-txt{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:16px;margin-bottom:6px}
+.pc-bar{height:12px;background:#efe6d3;border-radius:999px;overflow:hidden}
+.pc-bar>span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--teal));transition:width .5s}
+.done-card{display:none;align-items:center;gap:12px;max-width:440px;width:100%;margin:0 auto;text-align:left;
+  background:linear-gradient(180deg,#fffdf4,#fff6df);border:3px solid #f4c842;border-radius:20px;
+  padding:10px 14px;box-shadow:0 0 0 3px #fff9e6}
+.done-card.on{display:flex}
+.done-card .dc-ic{font-size:30px;flex:none}
+.done-card .dc-got{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:15px;color:#8a5e16;line-height:1.2}
+.done-card .dc-go{font-weight:800;font-size:12px;color:var(--soft);margin-top:3px;line-height:1.25}
+@media (max-width:520px){
+  .start-top{top:12px}
+  .abc-blocks{padding:0 48px;gap:6px}
+  .ab{width:44px;height:44px;border-radius:12px;font-size:24px}
+  .ab::after{font-size:16px;right:-6px;bottom:-6px}
+}
+@media (max-width:440px){
+  #start{gap:8px}
+  #start h1{font-size:29px;padding:0 36px}
+  .start-sub{font-size:14px}
+  .rhyme{padding:8px 14px;font-size:14px;border-radius:16px}
+  .big-btn{padding:13px 18px;font-size:18px}
+}
+
+/* ══ ВЕРХНЯ ПАНЕЛЬ (карта / гра) ══ */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-right:52px}
+/* стіл — нижче «жучка» 🐞 у правому верхньому куті */
+#screen-play .topbar{margin-bottom:34px}
+.topbar .ttl{flex:1;min-width:0}
+.topbar .ttl b{display:block;font-family:'Fredoka','Nunito',sans-serif;font-size:20px;line-height:1.1}
+.topbar .ttl span{font-size:12px;font-weight:800;color:var(--soft)}
+
+/* ══ КАРТА РІВНІВ ══ */
+.map{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lvl{text-align:left;border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:18px;
+  padding:11px 12px;cursor:pointer;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:15px;line-height:1.2;box-shadow:var(--shadow)}
+.lvl:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(44,43,58,.13)}
+.lvl .n{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--blue);margin-bottom:3px}
+.lvl .tag{display:block;margin-top:5px;font-family:'Nunito';font-weight:800;font-size:11.5px;color:var(--soft)}
+.lvl .st{display:block;margin-top:5px;font-size:15px;letter-spacing:2px;line-height:1;color:#f2b705}
+.lvl .st .off{color:#e3dac8}
+.lvl.done{border-color:var(--good);background:var(--good-bg)}
+.lvl.done .n{color:var(--good)}
+.lvl.lock{opacity:.5;cursor:not-allowed;box-shadow:none}
+.map-note{text-align:center;font-weight:800;font-size:13px;color:var(--soft);margin-top:14px}
+
+/* ══ ГРА: робот-виконавець ══ */
+.task{text-align:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:17px;color:#1e3a6b;margin:0 0 4px;line-height:1.25}
+.hint{text-align:center;font-weight:800;font-size:13px;color:var(--soft);margin:0 0 8px;line-height:1.3}
+.hint:empty{display:none}
+.field{position:relative;margin:0 auto 10px;width:100%;
+  background:#fff;border:3px solid var(--line);border-radius:18px;padding:6px;box-shadow:var(--shadow)}
+.grid{position:relative;display:grid;gap:4px}
+.cell{aspect-ratio:1;border-radius:10px;background:#f6f0e2;display:grid;place-items:center;
+  font-size:clamp(20px,6.5vw,30px);line-height:1}
+.cell.wall{background:#8d7b68;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.18)}
+.cell.goal{background:#fff4c7}
+.cell.start{background:#e3f0ff}
+.cell.got{opacity:.25}
+.cell.path{background:#e4f7ec}
+.robot{position:absolute;top:0;left:0;display:grid;place-items:center;pointer-events:none;
+  font-size:clamp(24px,8vw,36px);line-height:1;transition:transform .32s ease;z-index:2}
+.robot.bump{animation:bump .4s ease}
+.robot.win{animation:hop .5s ease 2}
+@keyframes bump{0%,100%{translate:0 0}25%{translate:-6px 0}75%{translate:6px 0}}
+@keyframes hop{0%,100%{translate:0 0}50%{translate:0 -10px}}
+
+.prog-head{display:flex;align-items:center;gap:8px;margin:2px 2px 6px}
+.prog-head b{font-family:'Fredoka','Nunito',sans-serif;font-size:16px}
+.prog-head .cnt{margin-left:auto;font-weight:800;font-size:13px;color:var(--soft)}
+.prog-head .cnt.over{color:var(--bad)}
+.prog{min-height:62px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;
+  background:#fff;border:3px dashed #cdd8ea;border-radius:16px}
+.prog .empty{color:var(--soft);font-weight:800;font-size:13px;padding:0 4px}
+.cmd{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:24px;color:#fff;background:var(--blue);
+  box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.cmd.U{background:#4dabf7}.cmd.D{background:#22b8cf}.cmd.L{background:#ffa94d}.cmd.R{background:#51cf66}
+.cmd.now{outline:4px solid var(--yellow);outline-offset:1px}
+.cmd.slot{background:transparent;border:3px dashed #cc5de8;box-shadow:none;color:#cc5de8;font-size:18px}
+.rep{display:flex;align-items:center;gap:5px;padding:4px 6px 4px 4px;border:3px solid #cc5de8;border-radius:14px;background:#fff}
+.rep.open{background:#f8ecfc;box-shadow:0 0 0 3px #efd3f7}
+.rep .rn{border:none;border-radius:10px;background:#cc5de8;color:#fff;cursor:pointer;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:16px;padding:9px 8px;line-height:1;white-space:nowrap}
+.rep .rn.nudge{animation:nudge .5s ease 4;box-shadow:0 0 0 4px #f3c4ff}
+@keyframes nudge{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.rep .rn small{font-size:11px;opacity:.85}
+.rep .rok{border:none;background:none;cursor:pointer;font-size:18px;padding:4px}
+
+.pal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.pal button{border:3px solid var(--line);background:#fff;border-radius:16px;padding:10px 4px;cursor:pointer;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:28px;line-height:1;color:var(--ink);box-shadow:0 4px 0 rgba(44,43,58,.12)}
+.pal button:active{transform:translateY(3px);box-shadow:none}
+.pal button:disabled{opacity:.45;cursor:default}
+.pal .arr.U{color:#2f8fd6}.pal .arr.D{color:#1698ad}.pal .arr.L{color:#e58a25}.pal .arr.R{color:#37a052}
+.pal .wide{grid-column:span 2;font-size:17px}
+.pal .rp{color:#a43fc2;border-color:#efd3f7}
+.run-row{display:flex;gap:8px;margin-top:10px}
+.run-row .big-btn{flex:1}
+.pmsg{text-align:center;font-size:15px;font-weight:800;margin-top:10px;min-height:22px;line-height:1.3}
+.pmsg.no{color:var(--bad)}.pmsg.ok{color:var(--good)}.pmsg.info{color:#a43fc2}
+
+/* результат */
+.done-box{background:#fff;border:3px solid var(--line);border-radius:20px;padding:20px 16px;text-align:center;box-shadow:var(--shadow);margin:6px 0 14px}
+.done-box .head{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:24px;line-height:1.15;margin:0 0 10px;color:#1e3a6b}
+.done-box .head .cel{display:block;font-size:52px;line-height:1;margin-bottom:6px;animation:cheer 1.2s ease-in-out 2}
+@keyframes cheer{0%,100%{transform:none}30%{transform:scale(1.18) rotate(-8deg)}60%{transform:scale(1.05) rotate(6deg)}}
+.done-box .stars{font-size:40px;letter-spacing:6px;margin:6px 0 4px;line-height:1;color:#f2b705}
+.done-box .stars .off{color:#e3dac8}
+.done-box p{font-weight:800;color:var(--soft);margin:10px 0 0;line-height:1.35}
+.done-prog{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:12px}
+.done-prog .cmd{width:34px;height:34px;font-size:19px;border-radius:10px}
+.done-prog .rep .rn{padding:7px 6px;font-size:14px;cursor:default}
+#done .big-btn+.big-btn{margin-top:10px}
+
+/* перемикач полів, двері, вкладені повтори, Помічник */
+.vtabs{display:flex;justify-content:center;gap:6px;margin:0 0 8px}
+.vtab{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:14px;color:var(--soft)}
+.vtab.on{border-color:var(--blue);background:#e7f3ff;color:#1e5f9e}
+.cell.door{background:#c9a27a;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+.cell.door.opened{background:#f1e2cf}
+.cmd.P{background:#f2b705;color:#fff;font-size:20px}
+.rep.inner{border-color:#e599f7;background:#fdf6ff}
+.rep .rn.wl{background:#7048e8;font-size:13px}
+.prog.proc{border-color:#f4d27a;background:#fffdf5}
+.prog.active{border-style:solid;border-color:var(--blue);box-shadow:0 0 0 3px #d6eaff}
+.prog.proc.active{border-color:#f2b705;box-shadow:0 0 0 3px #fff0bf}
+.prog-head .tgt{font-weight:800;font-size:12px;color:#1e5f9e;background:#e7f3ff;border-radius:999px;padding:3px 9px}
+#p-proc-wrap{margin-top:8px}
+.pal .pp{color:#b07d00;border-color:#f6e3a5}
+.done-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;margin-top:6px}
+.done-line b{font-family:'Fredoka','Nunito',sans-serif;font-size:14px;color:var(--soft);margin-right:4px}
+.done-prog{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ══════ СТАРТ ══════ -->
+  <section id="start" class="screen on">
+    <div class="start-top">
+      <button class="iconbtn" type="button" onclick="exitPage()" title="Назад" aria-label="Назад">←</button>
+    </div>
+    <div class="abc-blocks">
+      <div class="ab" data-o="🤖">↑</div><div class="ab" data-o="⚙️">→</div><div class="ab" data-o="🔁">↓</div><div class="ab" data-o="💎">←</div><div class="ab" data-o="⭐">▶</div>
+    </div>
+    <h1 id="startTitle">Робот-виконавець</h1>
+    <p class="start-sub" id="startSub">10 рівнів · склади програму сам</p>
+    <p class="rhyme" id="startRhyme">Стрілочки в рядок склади —<br>й робота до зірки доведи!</p>
+    <div class="done-card" id="startDone">
+      <span class="dc-ic">🏆</span>
+      <div><div class="dc-got" id="doneGot">Гру пройдено!</div>
+        <div class="dc-go" id="doneGo">Вирушай за новими досягненнями!</div></div>
+    </div>
+    <div class="start-hero">
+      <img src="../img/tr/robot-vykonavets.webp?v=1" alt="" onerror="this.closest('.start-hero').style.display='none'">
+    </div>
+    <div class="start-btns">
+      <button class="big-btn" type="button" onclick="goMap()">Грати ▶</button>
+    </div>
+    <div class="prog-card">
+      <span class="pc-ic">🤖</span>
+      <div class="pc-body">
+        <div class="pc-txt" id="startProgTxt">Пройдено 0 з 10 рівнів</div>
+        <div class="pc-bar"><span id="startProgFill"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════ КАРТА РІВНІВ ══════ -->
+  <section id="screen-map" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" type="button" onclick="goStart()" title="Назад" aria-label="Назад">←</button>
+      <div class="ttl"><b>Робот-виконавець</b><span id="hud-lv">Пройдено 0 з 10</span></div>
+    </div>
+    <div class="map" id="map"></div>
+    <div class="map-note">Робот дійшов до ⭐ — рівень пройдено · найкоротша програма — ★★★</div>
+  </section>
+
+  <!-- ══════ ГРА ══════ -->
+  <section id="screen-play" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" type="button" onclick="goMap()" title="До карти рівнів" aria-label="До карти рівнів">←</button>
+      <div class="ttl"><b id="p-title"></b><span id="p-eyebrow"></span></div>
+    </div>
+    <div class="task" id="p-task"></div>
+    <div class="hint" id="p-hint"></div>
+    <div class="vtabs hide" id="p-vtabs"></div>
+    <div class="field" id="p-field"><div class="grid" id="p-grid"></div><div class="robot" id="p-robot">🤖</div></div>
+    <div class="pmsg" id="p-msg"></div>
+
+    <div class="prog-head"><b>Програма</b><span class="tgt hide" id="p-target"></span><span class="cnt" id="p-cnt"></span></div>
+    <div class="prog" id="p-prog"></div>
+    <div class="hide" id="p-proc-wrap">
+      <div class="prog-head"><b>⭐ Помічник</b></div>
+      <div class="prog proc" id="p-proc"></div>
+    </div>
+
+    <div class="pal" id="p-pal">
+      <button class="arr U" type="button" data-d="U" aria-label="Вгору">↑</button>
+      <button class="arr D" type="button" data-d="D" aria-label="Вниз">↓</button>
+      <button class="arr L" type="button" data-d="L" aria-label="Ліворуч">←</button>
+      <button class="arr R" type="button" data-d="R" aria-label="Праворуч">→</button>
+      <button class="wide rp" type="button" id="b-rep">🔁 Повтори</button>
+      <button class="wide rp" type="button" id="b-while">🔁 Поки можна</button>
+      <button class="wide pp" type="button" id="b-call">⭐ Помічник</button>
+      <button type="button" id="b-back" aria-label="Стерти останню команду">⌫</button>
+      <button type="button" id="b-clear" aria-label="Очистити">🗑</button>
+    </div>
+    <div class="run-row">
+      <button class="big-btn green" type="button" id="b-run">▶ Запустити</button>
+    </div>
+  </section>
+
+  <!-- ══════ РЕЗУЛЬТАТ ══════ -->
+  <section id="done" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" type="button" onclick="goMap()" title="До карти рівнів" aria-label="До карти рівнів">←</button>
+      <div class="ttl"><b id="d-title"></b><span id="d-sub"></span></div>
+    </div>
+    <div class="done-box">
+      <div class="head" id="d-head"></div>
+      <div class="stars" id="d-stars"></div>
+      <p id="d-text"></p>
+      <div class="done-prog" id="d-prog"></div>
+    </div>
+    <button class="big-btn green" id="d-next" type="button">Наступний рівень ▶</button>
+    <button class="big-btn" id="d-again" type="button">↻ Скласти коротшу програму</button>
+    <button class="big-btn ghost" id="d-map" type="button">До карти рівнів</button>
+  </section>
+
+</div>
+
+<script src="../sk-footer.js?v=14" data-base="../" data-back="self"></script>
+
+<script>
+/* ============================================================
+   РОБОТ-ВИКОНАВЕЦЬ (Інформатика → «Алгоритми») — по 10 рівнів для 2, 3 і 4 класу.
+   Клас — параметр ?klas=3 / ?klas=4 (без нього — 2 клас).
+   Дитина сама складає програму з команд ↑ ↓ ← →, «🔁 Повтори N разів [ … ]»,
+   (3 кл.) повтору в повторі, (4 кл.) «🔁 Поки можна [ … ]» і «⭐ Помічника»,
+   запускає — робот виконує команди по одній. Рівень пройдено, коли робот
+   стоїть на ⭐ (і зібрав усі 💎). Зірки: ★★★ — програма не довша за найкоротшу.
+   Прогрес: localStorage 'sk_game_robot_vykonavets' (2 кл.), '…_3', '…_4'
+   (простір sk_*, синхронізується в heroes/{id}.progress); best[i] — зірки 0…3.
+   Перевірка рівнів: node tools/klas2/verify-robot.js
+   ============================================================ */
+
+/* Поле: '.' — вільно, '#' — стіна, 'R' — робот, 'S' — ціль ⭐, 'g' — кристал 💎,
+   'k' — ключ 🔑, 'D' — двері 🚪 (відчиняються, коли ключ узято).
+   map — одне поле; maps — кілька полів: та сама програма має спрацювати на кожному.
+   par — найкоротша програма (команд; повтор — 1 + команди всередині; Помічник рахується теж),
+   limit — найбільше команд (змушує скористатися новою командою).
+   rep — є 🔁 Повтори, nest — повтор у повторі, wloop — 🔁 Поки можна, proc — ⭐ Помічник. */
+const PACKS = {
+  2: { title:"Робот-виконавець", sub:"10 рівнів · склади програму сам", ls:"sk_game_robot_vykonavets",
+       prize:"sk_robot_vykonavets_prize_v1", href:"robot-vykonavets.html",
+       rhyme:"Стрілочки в рядок склади —<br>й робота до зірки доведи!",
+       levels:[
+  { t:"Перші кроки", s:"→", par:4,
+    map:[".....",
+         "R...S",
+         "....."],
+    hint:"Натискай стрілки — вони стають у програму. Потім «▶ Запустити»." },
+  { t:"Вгору й праворуч", s:"↑ →", par:6,
+    map:["...S",
+         "....",
+         "....",
+         "R..."],
+    hint:"Робот іде лише туди, куди показує стрілка, — по одній клітинці." },
+  { t:"Обійди камінь", s:"🧱", par:6,
+    map:[".....",
+         "..#..",
+         "R.#.S",
+         "....."],
+    hint:"Крізь стіну робот не пройде — обійди її." },
+  { t:"Лабіринт", s:"🌀", par:6,
+    map:["S.#..",
+         ".##.#",
+         "...#.",
+         "#.#..",
+         "R...."],
+    hint:"Спершу знайди доріжку очима, а тоді складай програму." },
+  { t:"Нова команда: повтор", s:"🔁", par:2, rep:true, limit:2,
+    map:["........",
+         "R......S",
+         "........"],
+    hint:"Натисни «🔁 Повтори», потім →. Торкнись фіолетової кнопки ×2, щоб змінити число разів." },
+  { t:"Сходинки", s:"🔁 →↑", par:3, rep:true, limit:3,
+    map:["....S",
+         ".....",
+         "....#",
+         "...##",
+         "R.###"],
+    hint:"У повтор можна покласти кілька команд: крок праворуч і крок угору." },
+  { t:"Збери кристали", s:"💎", par:6, rep:true, limit:6,
+    map:["g...g",
+         ".....",
+         ".###.",
+         ".....",
+         "R...S"],
+    hint:"Спершу збери обидва 💎, а тоді йди до ⭐." },
+  { t:"Дві доріжки", s:"🔁 🔁", par:4, rep:true, limit:4,
+    map:["R.....",
+         "#####.",
+         "....#.",
+         "....#.",
+         "....#S"],
+    hint:"Можна скласти два повтори один за одним." },
+  { t:"Спуск зі сходів", s:"🔁 →↓", par:3, rep:true, limit:3,
+    map:["R.####",
+         "...###",
+         "#...##",
+         "##...#",
+         "###...",
+         "####.S"],
+    hint:"Знайди, що повторюється в доріжці." },
+  { t:"Майстер-програміст", s:"🏆", par:4, rep:true, limit:4,
+    map:["R..#...",
+         "#...g..",
+         "##.#...",
+         "###...S"],
+    hint:"Що повторюється? Два кроки праворуч і один униз… А скільки разів?" },
+  ] },
+
+  3: { title:"Робот-виконавець", sub:"3 клас · повтор у повторі, ключі й двері", ls:"sk_game_robot_vykonavets_3",
+       prize:"sk_robot_vykonavets_3_prize_v1", href:"robot-vykonavets.html?klas=3",
+       rhyme:"Повтор у повторі сховай —<br>і двері ключем відмикай!",
+       levels:[
+  { t:"Згадай повтор", s:"🔁", par:4, rep:true, limit:4,
+    map:["R......",
+         ".......",
+         "......S"],
+    hint:"Два повтори поспіль: спершу праворуч, потім униз." },
+  { t:"Ключ і двері", s:"🔑🚪", par:5, rep:true,
+    map:["..k.##",
+         "R...DS",
+         "....##"],
+    hint:"Двері 🚪 відчиняються, лише коли робот уже взяв ключ 🔑." },
+  { t:"Повтор у повторі", s:"🔁🔁", par:4, rep:true, nest:true, limit:4,
+    map:["R...###",
+         "###....",
+         "######S"],
+    hint:"Натисни «🔁 Повтори», коли інший повтор відкритий, — новий стане всередину. Сходинка: 3 кроки → і 1 крок ↓." },
+  { t:"Ключ у лабіринті", s:"🌀🔑", par:12, rep:true, nest:true,
+    map:["k..#..",
+         "##.#.#",
+         "R..D.S"],
+    hint:"Спершу по ключ, потім назад — і крізь двері." },
+  { t:"Великі сходинки", s:"🔁🔁 ↓↓", par:5, rep:true, nest:true, limit:5,
+    map:["R...###",
+         "###.###",
+         "###....",
+         "######.",
+         "######S"],
+    hint:"Одна сходинка — це 3 кроки → і 2 кроки ↓. Скільки сходинок?" },
+  { t:"Спуск у шахту", s:"⛏️", par:4, rep:true, nest:true, limit:4,
+    map:["R##",
+         ".##",
+         ".##",
+         "..#",
+         "#.#",
+         "#.#",
+         "#.S"],
+    hint:"Тепер сходинка вниз: 3 кроки ↓ і 1 крок →." },
+  { t:"Кристал і двері", s:"💎🚪", par:6, rep:true, nest:true,
+    map:["R.g...k",
+         "######.",
+         "S.D...."],
+    hint:"Збери 💎, візьми 🔑 і повертайся крізь двері." },
+  { t:"Гора", s:"⛰️", par:5, rep:true, nest:true, limit:5,
+    map:["###...S",
+         "###.###",
+         "###.###",
+         "....###",
+         ".######",
+         ".######",
+         "R######"],
+    hint:"Вгору 3, праворуч 3 — і ще раз." },
+  { t:"Сходи до дверей", s:"🔁🔁🚪", par:6, rep:true, nest:true, limit:6,
+    map:["R..k###",
+         "###....",
+         "######.",
+         "######D",
+         "######S"],
+    hint:"Сходинками вниз, а потім крізь двері до ⭐." },
+  { t:"Майстер повторів", s:"🏆", par:5, rep:true, nest:true, limit:5,
+    map:["######S",
+         "######D",
+         "###.g..",
+         "###.###",
+         "R.k.###"],
+    hint:"Знайди сходинку, яка повторюється, — і повтори її." },
+  ] },
+
+  4: { title:"Робот-виконавець", sub:"4 клас · «поки можна» і Помічник", ls:"sk_game_robot_vykonavets_4",
+       prize:"sk_robot_vykonavets_4_prize_v1", href:"robot-vykonavets.html?klas=4",
+       rhyme:"Не рахуй — іди, поки можна,<br>а Помічник підкаже, як треба!",
+       levels:[
+  { t:"Поки можна →", s:"🔁 поки", par:2, rep:true, wloop:true,
+    map:["########",
+         "R......S",
+         "########"],
+    hint:"«🔁 Поки можна»: робот повторює, доки попереду вільно. Рахувати кроки не треба!" },
+  { t:"Одна програма — два поля", s:"🗺️🗺️", par:2, rep:true, wloop:true, limit:2,
+    maps:[["######",
+           "R....S",
+           "######"],
+          ["########",
+           "R......S",
+           "########"]],
+    hint:"Та сама програма має спрацювати на обох полях. Перемикай «Поле 1 / Поле 2», щоб подивитися." },
+  { t:"Праворуч, а потім униз", s:"→ ↓", par:4, rep:true, wloop:true, limit:4,
+    maps:[["R...#",
+           "###.#",
+           "###.#",
+           "###S#"],
+          ["R.....#",
+           "#####.#",
+           "#####S#"]],
+    hint:"Два «поки можна» поспіль." },
+  { t:"Сходи будь-якої довжини", s:"🔁 поки →↓", par:3, rep:true, wloop:true, limit:3,
+    maps:[["R.##",
+           "#..#",
+           "##..",
+           "###S"],
+          ["R.####",
+           "#..###",
+           "##..##",
+           "###..#",
+           "####..",
+           "#####S"]],
+    hint:"«Поки можна» дивиться на перший крок усередині: поки праворуч вільно — сходинка." },
+  { t:"Помічник ⭐: стрибок", s:"⭐", par:9, rep:true, proc:true, limit:9,
+    map:["...#.....",
+         "R#...#.#S",
+         "#########"],
+    hint:"Склади в «⭐ Помічнику» стрибок через камінь (↑ → → ↓), а в програмі викликай ⭐ скільки треба." },
+  { t:"Помічник збирає кристали", s:"⭐💎", par:12, rep:true, proc:true, limit:12,
+    map:["R......S",
+         "#.##.#.#",
+         "#g##g#g#"],
+    hint:"Помічник може пірнути в ямку по 💎 і повернутися." },
+  { t:"Поки можна — по ключ", s:"🔑", par:6, rep:true, wloop:true, limit:6,
+    maps:[["R...k",
+           "D####",
+           "S####"],
+          ["R.....k",
+           "D######",
+           "S######"]],
+    hint:"До ключа, назад — і вниз крізь двері. Скільки кроків — не важливо!" },
+  { t:"Різні сходинки", s:"🔁🔁 поки", par:4, rep:true, nest:true, wloop:true, limit:4,
+    maps:[["R..#####",
+           "##....##",
+           "#####...",
+           "#######S"],
+          ["R....###",
+           "####..##",
+           "#####..#",
+           "######S#"]],
+    hint:"Сходинки різної довжини: «поки можна» всередині звичайного повтору." },
+  { t:"Обійди стіну", s:"🧱", par:6, rep:true, wloop:true, limit:6,
+    maps:[["R....",
+           "####.",
+           "S...."],
+          ["R......",
+           "######.",
+           "S......"]],
+    hint:"Праворуч до кінця, вниз до кінця, ліворуч до кінця." },
+  { t:"Майстер алгоритмів", s:"🏆", par:4, rep:true, nest:true, wloop:true, limit:4,
+    maps:[["Rk.#####",
+           "##..D.##",
+           "#####...",
+           "#######S"],
+          ["R.k..###",
+           "####D.##",
+           "#####..#",
+           "######S#"],
+          ["Rk###",
+           "#.D##",
+           "##..#",
+           "###S#"]],
+    hint:"Три поля — одна програма. Ключ, двері й сходинки різної довжини." },
+  ] },
+};
+const KLAS = (() => { const m = /[?&]klas=(\d)/.exec(location.search); const k = m ? +m[1] : 2; return PACKS[k] ? k : 2; })();
+const PACK = PACKS[KLAS], LEVELS = PACK.levels;
+
+const MAX_BLOCKS = 16;   // більше не вміщається
+const MAX_INNER  = 4;    // команд усередині одного повтору
+const REP_MAX    = 9;    // повтор: 2…9 разів
+const STEP_MS    = 340;  // швидкість робота
+const DIRS = { U:[0,-1,"↑"], D:[0,1,"↓"], L:[-1,0,"←"], R:[1,0,"→"] };
+
+/* стан гравця (дзеркалиться у localStorage) */
+const S = { unlocked:0, done:Array(10).fill(false), best:Array(10).fill(0) };
+const S0 = JSON.stringify(S);   // порожній стан
+let bootOwner = null;          // чий прогрес лежав на пристрої до входу
+try{ bootOwner = localStorage.getItem("sk_active_child"); }catch(e){}
+const LS_KEY = PACK.ls;
+const PRIZE_KEY = PACK.prize;
+function readInto(S){        // S — тимчасовий стан, не глобальний
+  try{
+    const o = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+    if(o && typeof o === "object"){
+      S.unlocked = Math.min(9, Math.max(0, o.unlocked|0));
+      S.done = Array.isArray(o.done) && o.done.length===10 ? o.done.map(Boolean) : Array(10).fill(false);
+      S.best = Array.isArray(o.best) && o.best.length===10 ? o.best.map(v=>v|0) : Array(10).fill(0);
+    }
+  }catch(e){}
+}
+/* Прогрес лише росте: пройдений рівень, рекорд і відчинені рівні не «відкочуються».
+   Раніше readLS() заміняв стан копією з localStorage, а save() (і на pagehide)
+   затирав localStorage станом сторінки. Застаріла копія — з хмари після
+   pullLocal (напр. Android перезавантажив вкладку) чи з іншої вкладки цієї ж
+   гри — стирала щойно пройдений рівень. Тепер обидва кроки зливають. */
+function mergeProg(a, b){
+  if(!b) return;
+  const n = a.done.length;
+  for(let i=0;i<n;i++){
+    if(b.done && b.done[i]) a.done[i] = true;
+    if(a.best && b.best){
+      const x = b.best[i], y = a.best[i];
+      if(x > y) a.best[i] = x;
+    }
+  }
+  if((b.unlocked|0) > a.unlocked) a.unlocked = b.unlocked|0;
+  for(let i=0;i<n-1;i++) if(a.done[i] && a.unlocked < i+1) a.unlocked = i+1;   // пройдений відчиняє наступний
+  if(b.month && typeof b.month === "object"){
+    a.month = a.month || {};
+    for(const k in b.month) if((b.month[k]|0) > (a.month[k]|0)) a.month[k] = b.month[k];
+  }
+}
+function parseLS(){
+  try{ if(localStorage.getItem(LS_KEY) == null) return null; }catch(e){ return null; }
+  const t = JSON.parse(S0); readInto(t); return t;
+}
+function readLS(){ mergeProg(S, parseLS()); }
+function save(){
+  mergeProg(S, parseLS());   // не затираємо новіший прогрес з іншої вкладки / з хмари
+  const cur = parseLS(); if(cur && JSON.stringify(cur) === JSON.stringify(S)) return;
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+  try{ if(window.SK && SK.pushLocal) SK.pushLocal().catch(()=>{}); }catch(e){}
+}
+function doneCount(){ return S.done.filter(Boolean).length; }
+
+/* ==ENGINE== — чисті функції без DOM: їх же перевіряє tools/klas2/verify-robot.js */
+const MAX_STEPS = 400;   // захист від нескінченної програми
+const MAX_ITER  = 60;    // «поки можна» — не більше стількох повторень
+function parseMap(m){
+  const H = m.length, W = m[0].length;
+  const pm = { W, H, walls:new Set(), doors:new Set(), gems:[], keys:[], start:null, goal:null };
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    const c = m[y][x], k = x+","+y;
+    if(c==="#") pm.walls.add(k);
+    else if(c==="D") pm.doors.add(k);
+    else if(c==="R") pm.start = [x,y];
+    else if(c==="S") pm.goal = [x,y];
+    else if(c==="g") pm.gems.push(k);
+    else if(c==="k") pm.keys.push(k);
+  }
+  return pm;
+}
+function levelMaps(lv){ return (lv.maps || [lv.map]).map(parseMap); }
+/* Програма: [{k:"m", d:"U"} | {k:"r", n:3, body:[…]} (n=0 — «поки можна») | {k:"p"} (виклик Помічника)].
+   «Команд» — кожна стрілка й виклик 1, повтор 1 + усе всередині. */
+function blocks(list){ return (list||[]).reduce((s,b) => s + 1 + (b.k==="r" ? blocks(b.body) : 0), 0); }
+function newState(pm){ return { x:pm.start[0], y:pm.start[1], gems:new Set(), key:false, steps:0 }; }
+function cloneState(st){ return { x:st.x, y:st.y, gems:new Set(st.gems), key:st.key, steps:st.steps }; }
+function blockedBy(pm, st, d){            // "" — вільно, інакше чому не можна
+  const nx = st.x+DIRS[d][0], ny = st.y+DIRS[d][1];
+  if(nx<0 || ny<0 || nx>=pm.W || ny>=pm.H) return "edge";
+  const k = nx+","+ny;
+  if(pm.walls.has(k)) return "wall";
+  if(pm.doors.has(k) && !st.key) return "door";
+  return "";
+}
+function firstMove(list, proc, depth){
+  for(const b of list||[]){
+    if(b.k==="m") return b.d;
+    if(b.k==="r"){ const f = firstMove(b.body, proc, depth); if(f) return f; }
+    if(b.k==="p" && (depth|0) < 2){ const f = firstMove(proc, proc, (depth|0)+1); if(f) return f; }
+  }
+  return null;
+}
+/* Виконати список команд зі стану st (змінює st). onStep(st, at) — після кожного кроку.
+   at = {where:"main"|"proc", path:[…], call:[…]|null}. Помилка — throw {why, at}. */
+function execList(pm, st, list, proc, where, pre, call, onStep, depth){
+  for(let i=0;i<list.length;i++){
+    const b = list[i], path = pre.concat(i), at = { where, path, call };
+    if(b.k==="m"){
+      const why = blockedBy(pm, st, b.d);
+      if(why) throw { why, at };
+      st.x += DIRS[b.d][0]; st.y += DIRS[b.d][1];
+      const k = st.x+","+st.y;
+      if(pm.gems.includes(k)) st.gems.add(k);
+      if(pm.keys.includes(k)) st.key = true;
+      if(++st.steps > MAX_STEPS) throw { why:"loop", at };
+      if(onStep) onStep(st, at);
+    }else if(b.k==="r"){
+      if(b.n > 0){ for(let r=0;r<b.n;r++) execList(pm, st, b.body, proc, where, path, call, onStep, depth); }
+      else{
+        let it = 0;
+        for(;;){
+          const d = firstMove(b.body, proc);
+          if(!d || blockedBy(pm, st, d)) break;
+          if(++it > MAX_ITER) throw { why:"loop", at };
+          execList(pm, st, b.body, proc, where, path, call, onStep, depth);
+        }
+      }
+    }else if(b.k==="p"){
+      if((depth|0) >= 1) throw { why:"recur", at };
+      execList(pm, st, proc||[], proc, "proc", [], path, onStep, (depth|0)+1);
+    }
+  }
+}
+function isWin(pm, st){ return st.x===pm.goal[0] && st.y===pm.goal[1] && st.gems.size===pm.gems.length; }
+/* Повний прогін на одному полі: {ok, why, trail:[{x,y,at,gem,key}], stop} */
+function runOn(pm, main, proc){
+  const st = newState(pm), trail = [];
+  try{
+    execList(pm, st, main, proc, "main", [], null, (s, at) => {
+      const k = s.x+","+s.y;
+      trail.push({ x:s.x, y:s.y, at, gem:pm.gems.includes(k), key:pm.keys.includes(k) });
+    }, 0);
+  }catch(e){
+    if(e && e.why) return { ok:false, why:e.why, trail, stop:e.at };
+    throw e;
+  }
+  if(isWin(pm, st)) return { ok:true, trail };
+  const atGoal = st.x===pm.goal[0] && st.y===pm.goal[1];
+  return { ok:false, why: atGoal ? "gems" : "far", trail, stop:null };
+}
+function simulateLevel(lv, main, proc){ return levelMaps(lv).map(pm => runOn(pm, main, proc)); }
+/* ==/ENGINE== */
+
+let rpos = [0,0];
+let L = 0, LVD = null, MAPS = [], VI = 0, running = false, timer = null;
+let prog = { main:[], proc:[] }, target = "main", open = [];   // open — шлях до відкритого повтору ([] — верхній рівень)
+const $ = id => document.getElementById(id);
+const same = (a,b) => a.length===b.length && a.every((v,i)=>v===b[i]);
+
+/* ---------- зірки ---------- */
+function starsFor(i, n){ const p = LEVELS[i].par; return n<=p ? 3 : n<=p+2 ? 2 : 1; }
+function starStr(k){ let s=""; for(let i=0;i<3;i++) s += `<span class="${i<k?"":"off"}" aria-hidden="true">★</span>`; return `<span role="img" aria-label="${k} з 3 зірок">${s}</span>`; }   /* QA 11.12, баг 12: читачі екрана чули «★★★» за будь-якої кількості */
+function total(){ return blocks(prog.main) + (LVD && LVD.proc ? blocks(prog.proc) : 0); }
+
+/* ---------- поле ---------- */
+function drawField(){
+  const pm = MAPS[VI], g = $("p-grid");
+  $("p-field").style.maxWidth = (pm.W*Math.min(54, Math.floor(300/pm.H)) + 12) + "px";   // поле не вище ~300px
+  g.style.gridTemplateColumns = `repeat(${pm.W},1fr)`;
+  g.innerHTML = "";
+  for(let y=0;y<pm.H;y++) for(let x=0;x<pm.W;x++){
+    const k = x+","+y, c = document.createElement("div");
+    c.className = "cell"; c.id = "c"+x+"_"+y;
+    if(pm.walls.has(k)) c.classList.add("wall");
+    else if(pm.doors.has(k)){ c.classList.add("door"); c.textContent = "🚪"; }
+    else if(pm.goal[0]===x && pm.goal[1]===y){ c.classList.add("goal"); c.textContent = "⭐"; }
+    else if(pm.gems.includes(k)) c.textContent = "💎";
+    else if(pm.keys.includes(k)) c.textContent = "🔑";
+    else if(pm.start[0]===x && pm.start[1]===y) c.classList.add("start");
+    g.appendChild(c);
+  }
+  // перемикач полів
+  const vt = $("p-vtabs");
+  vt.classList.toggle("hide", MAPS.length < 2);
+  vt.innerHTML = "";
+  if(MAPS.length > 1) MAPS.forEach((_,i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "vtab" + (i===VI ? " on" : ""); b.textContent = "Поле " + (i+1);
+    b.onclick = () => { if(running) return; VI = i; drawField(); };
+    vt.appendChild(b);
+  });
+  placeRobot(pm.start[0], pm.start[1], true);
+}
+function placeRobot(x, y, instant){
+  const r = $("p-robot"), cell = $("c"+x+"_"+y), field = $("p-field");
+  if(!cell) return;
+  rpos = [x,y];
+  const fr = field.getBoundingClientRect(), cr = cell.getBoundingClientRect();
+  r.style.width = cr.width+"px"; r.style.height = cr.height+"px";
+  if(instant){ r.style.transition = "none"; }
+  r.style.transform = `translate(${cr.left-fr.left-field.clientLeft}px,${cr.top-fr.top-field.clientTop}px)`;
+  if(instant){ void r.offsetWidth; r.style.transition = ""; }
+}
+function resetRobot(){
+  if(timer){ clearTimeout(timer); timer = null; }
+  running = false;
+  if(curScreen()==="screen-play" && $("p-grid").children.length) drawField();
+  $("p-robot").classList.remove("bump","win");
+  setBusy(false);
+}
+
+/* ---------- програма ---------- */
+function listAt(where, path){ let l = prog[where]; for(const i of path) l = l[i].body; return l; }
+function cmdEl(d, cls){ const e = document.createElement("span"); e.className = "cmd "+d+(cls?" "+cls:""); e.textContent = DIRS[d][2]; return e; }
+function hlMatch(hl, where, path){
+  if(!hl) return false;
+  if(hl.where===where && same(hl.path, path)) return true;
+  return where==="main" && hl.call && same(hl.call, path);           // виклик ⭐, поки працює Помічник
+}
+function renderList(box, list, where, pre, hl, stat){
+  list.forEach((b,i) => {
+    const path = pre.concat(i);
+    if(b.k==="m"){ box.appendChild(cmdEl(b.d, hlMatch(hl, where, path) ? "now" : "")); return; }
+    if(b.k==="p"){ const e = document.createElement("span"); e.className = "cmd P" + (hlMatch(hl, where, path) ? " now" : ""); e.textContent = "⭐"; box.appendChild(e); return; }
+    const isOpen = !stat && target===where && same(open, path);
+    const r = document.createElement("span");
+    r.className = "rep" + (isOpen ? " open" : "") + (pre.length ? " inner" : "");
+    const n = document.createElement(stat ? "span" : "button");
+    if(!stat) n.type = "button";
+    n.className = "rn" + (b.n===0 ? " wl" : "");
+    n.textContent = b.n===0 ? "🔁 поки можна" : `🔁 ×${b.n}`;
+    if(!stat && b.n>0){
+      n.title = "Скільки разів повторити — торкнись, щоб змінити";
+      n.onclick = e => { e.stopPropagation(); if(running) return; b.n = b.n>=REP_MAX ? 2 : b.n+1; target = where; open = path; resetRobot(); drawProg(); msg(""); };
+    }else if(!stat){
+      n.onclick = e => { e.stopPropagation(); if(running) return; target = where; open = path; drawProg(); };
+    }
+    r.appendChild(n);
+    renderList(r, b.body, where, path, hl, stat);
+    if(isOpen){
+      if(b.body.length < MAX_INNER){ const sl = cmdEl("U","slot"); sl.textContent = "+"; r.appendChild(sl); }
+      const ok = document.createElement("button");
+      ok.type = "button"; ok.className = "rok"; ok.textContent = "✔️"; ok.title = "Закрити повтор";
+      ok.onclick = e => { e.stopPropagation(); if(running) return; open = path.slice(0,-1); drawProg(); };
+      r.appendChild(ok);
+    }else if(!stat){
+      r.style.cursor = "pointer"; r.title = "Торкнись, щоб додати команди в повтор";
+      r.onclick = e => { e.stopPropagation(); if(running) return; target = where; open = path; drawProg(); };
+    }
+    box.appendChild(r);
+  });
+}
+function drawProg(hl){
+  [["main","p-prog"],["proc","p-proc"]].forEach(([w,id]) => {
+    const box = $(id); box.innerHTML = "";
+    box.classList.toggle("active", !!LVD.proc && target===w);
+    if(!prog[w].length){
+      const e = document.createElement("span"); e.className = "empty";
+      e.textContent = w==="main" ? "Тут з’являться команди. Натисни стрілку ⬇" : "Тут — команди Помічника. Торкнись цього поля, щоб складати його.";
+      box.appendChild(e);
+    }
+    renderList(box, prog[w], w, [], hl, false);
+  });
+  const n = total(), lim = LVD.limit;
+  $("p-cnt").textContent = lim ? `Команд: ${n} з ${lim}` : `Команд: ${n}`;
+  $("p-cnt").classList.toggle("over", !!lim && n>lim);
+  const tgt = $("p-target"); tgt.classList.toggle("hide", !LVD.proc);
+  tgt.textContent = target==="main" ? "Складаємо: програму" : "Складаємо: ⭐ Помічника";
+  $("b-call").disabled = running || target!=="main";
+}
+function msg(t, cls){ $("p-msg").textContent = t; $("p-msg").className = "pmsg" + (cls ? " "+cls : ""); }
+function setBusy(b){
+  running = b;
+  document.querySelectorAll("#p-pal button").forEach(x => x.disabled = b);
+  $("b-run").disabled = b;
+  if(!b && LVD) $("b-call").disabled = target!=="main";
+}
+
+/* ---------- кнопки палітри ---------- */
+function canAdd(){
+  const lim = LVD.limit || MAX_BLOCKS;
+  if(total() >= lim){
+    // повтор уже є — підказуємо змінити число разів, а не «спробуй повтор» (скарга 17.11: «незрозуміло повтори»)
+    const repBtns = [...document.querySelectorAll("#p-prog .rep button.rn:not(.wl)")];
+    if(LVD.limit && repBtns.length){
+      msg(`Більше ${lim} команд не можна. Торкнись фіолетової кнопки «🔁 ×…», щоб робот повторив більше разів!`, "info");
+      repBtns.forEach(b => { b.classList.remove("nudge"); void b.offsetWidth; b.classList.add("nudge"); });
+      return false;
+    }
+    msg(LVD.limit ? `Більше ${lim} команд не можна. ${LVD.proc ? "Скористайся Помічником ⭐!" : LVD.wloop ? "Спробуй «🔁 Поки можна»!" : LVD.nest ? "Спробуй повтор у повторі 🔁🔁!" : LVD.rep ? "Спробуй повтор 🔁!" : ""}` : "Програма вже довга — спробуй коротше.", "info");
+    return false;
+  }
+  return true;
+}
+function closeFull(){ while(open.length && listAt(target, open).length >= MAX_INNER) open = open.slice(0,-1); }   // повтор повний — пишемо після нього
+function addItem(item){
+  if(running) return false;
+  resetRobot();
+  closeFull();
+  if(!canAdd()) return false;
+  listAt(target, open).push(item);
+  return true;
+}
+function addMove(d){ if(addItem({ k:"m", d })){ msg(""); drawProg(); } }
+function addCall(){
+  if(target!=="main"){ msg("Помічника викликають із програми, а не з самого Помічника.", "info"); return; }
+  if(addItem({ k:"p" })){ msg(prog.proc.length ? "" : "Тепер склади самого Помічника ⭐ — торкнись його поля нижче.", prog.proc.length ? "" : "info"); drawProg(); }
+}
+function addRepeat(n){
+  if(running) return;
+  const maxDepth = LVD.nest ? 2 : 1;
+  if(open.length >= maxDepth && !listAt(target, open).length){ msg("Спершу поклади в повтор хоч одну команду.", "info"); return; }
+  if(open.length >= maxDepth) open = open.slice(0, maxDepth-1);
+  if(!addItem({ k:"r", n, body:[] })) return;
+  const l = listAt(target, open);
+  open = open.concat(l.length-1);
+  msg(n===0 ? "Тепер поклади в «поки можна» стрілку: робот іде, поки в той бік вільно." : "Тепер натисни стрілку — вона стане всередину повтору.", "info");
+  drawProg();
+}
+function popDeep(path){
+  const l = listAt(target, path);
+  if(!l.length) return;
+  const i = l.length-1, b = l[i];
+  if(b.k==="r" && b.body.length){ open = path.concat(i); popDeep(open); return; }
+  l.pop();
+}
+function backspace(){
+  if(running) return;
+  resetRobot();
+  if(open.length && !listAt(target, open).length){            // порожній відкритий повтор — прибрати його
+    const parent = open.slice(0,-1);
+    listAt(target, parent).splice(open[open.length-1], 1);
+    open = parent;
+  }else popDeep(open);
+  msg(""); drawProg();
+}
+function clearProg(){ if(running) return; resetRobot(); prog[target] = []; open = []; msg(""); drawProg(); }
+function setTarget(w){ if(running || !LVD.proc || target===w) return; target = w; open = []; drawProg(); }
+
+/* ---------- запуск ---------- */
+function hasEmptyRep(list){ return (list||[]).some(b => b.k==="r" && (!b.body.length || hasEmptyRep(b.body))); }
+function hasCall(list){ return (list||[]).some(b => b.k==="p" || (b.k==="r" && hasCall(b.body))); }
+const WHY = {
+  wall:"Ой! Попереду стіна 🧱 — робот зупинився. Виправ підсвічену команду.",
+  edge:"Ой! Далі поле закінчується — робот зупинився.",
+  door:"Двері зачинені 🚪 — спершу візьми ключ 🔑.",
+  loop:"Робот ходить по колу — програма ніколи не скінчиться. Зміни повтор «поки можна».",
+  recur:"Помічник не може кликати сам себе.",
+  gems:"Робот на ⭐, але зібрав не всі 💎. Зміни програму.",
+  far:"Команди скінчились, а робот ще не на ⭐. Додай або зміни команди.",
+};
+function run(){
+  if(running) return;
+  resetRobot();
+  if(!prog.main.length){ msg("Програма порожня — додай команди-стрілки.", "info"); return; }
+  if(hasEmptyRep(prog.main) || (LVD.proc && hasEmptyRep(prog.proc))){ msg("Повтор порожній — поклади в нього стрілку.", "info"); return; }
+  if(LVD.proc && hasCall(prog.main) && !prog.proc.length){ msg("Помічник ⭐ порожній — склади його команди.", "info"); return; }
+  const lim = LVD.limit;
+  if(lim && total() > lim){ msg(`Забагато команд: можна не більше ${lim}.`, "no"); return; }
+  open = []; drawProg();
+  const res = simulateLevel(LVD, prog.main, LVD.proc ? prog.proc : []);
+  setBusy(true);
+  let m = 0;
+  const playMap = () => {
+    VI = m; drawField(); drawProg();
+    const r = res[m];
+    msg(MAPS.length > 1 ? `Поле ${m+1}: робот виконує програму…` : "Робот виконує програму…", "info");
+    let s = 0;
+    const step = () => {
+      if(curScreen() !== "screen-play"){ running = false; return; }
+      if(s < r.trail.length){
+        const p = r.trail[s];
+        drawProg(p.at);
+        placeRobot(p.x, p.y);
+        const c = $("c"+p.x+"_"+p.y);
+        if(c){
+          if(p.gem || p.key) c.classList.add("got");
+          else if(!c.classList.contains("goal") && !c.classList.contains("door")) c.classList.add("path");
+          if(p.key) document.querySelectorAll("#p-grid .door").forEach(d => { d.classList.add("opened"); d.textContent = "🔓"; });
+        }
+        s++; timer = setTimeout(step, STEP_MS); return;
+      }
+      timer = null;
+      const pre = MAPS.length > 1 ? `Поле ${m+1}: ` : "";
+      if(r.ok){
+        if(m < res.length-1){ msg(pre + "✓ вийшло! Тепер наступне поле…", "ok"); m++; timer = setTimeout(playMap, 900); return; }
+        $("p-robot").classList.add("win"); msg(MAPS.length > 1 ? "Ура! Програма спрацювала на всіх полях! ⭐" : "Ура! Робот на місці! ⭐", "ok");
+        timer = setTimeout(win, 900); return;
+      }
+      if(r.stop){ drawProg(r.stop); }
+      else drawProg();
+      if(["wall","edge","door"].includes(r.why)) $("p-robot").classList.add("bump");
+      msg(pre + WHY[r.why], "no");
+      setBusy(false);
+    };
+    timer = setTimeout(step, 250);
+  };
+  playMap();
+}
+
+/* ---------- перемога ---------- */
+function progHTML(){
+  const wrap = document.createElement("div");
+  const line = (w, title) => {
+    const box = document.createElement("div"); box.className = "done-line";
+    if(title){ const t = document.createElement("b"); t.textContent = title; box.appendChild(t); }
+    renderList(box, prog[w], w, [], null, true); wrap.appendChild(box);
+  };
+  line("main", LVD.proc && prog.proc.length ? "Програма:" : "");
+  if(LVD.proc && prog.proc.length) line("proc", "⭐ Помічник:");
+  return wrap;
+}
+function win(){
+  running = false; timer = null;
+  const n = total(), k = starsFor(L, n), par = LVD.par;
+  if(k > (S.best[L]|0)) S.best[L] = k;
+  S.done[L] = true;
+  if(L === S.unlocked && L < 9) S.unlocked = L + 1;
+  save();
+  const dn = doneCount();
+  if(window.skReportProgress) skReportProgress(dn, 10);
+  $("d-title").textContent = LVD.t;
+  $("d-sub").textContent = "Пройдено "+dn+" з 10 рівнів";
+  $("d-head").innerHTML = k===3 ? `<span class="cel">🏆</span>Ідеальна програма!` : `<span class="cel">🎉</span>Рівень ${L+1} пройдено!`;
+  $("d-stars").innerHTML = starStr(k);
+  const tip = LVD.proc ? "Підказка: Помічник ⭐ скорочує програму." : LVD.wloop ? "Підказка: «поки можна» не треба рахувати." : LVD.nest ? "Підказка: повтор у повторі 🔁🔁 скорочує програму." : LVD.rep ? "Підказка: повтор 🔁 скорочує програму." : "Пошукай коротшу доріжку.";
+  $("d-text").textContent = n < par ? `Ого! Твоя програма — ${n} ${plural(n)}, а ми знали лише з ${par}!`
+    : k===3 ? `Твоя програма — ${n} ${plural(n)}. Коротше не буває!`
+    : `Твоя програма — ${n} ${plural(n)}. А можна скласти з ${par}! ${tip}`;
+  $("d-prog").innerHTML = ""; $("d-prog").appendChild(progHTML());
+  $("d-next").classList.toggle("hide", L >= 9);
+  $("d-again").classList.toggle("hide", k===3);
+  show("done");
+  if(dn >= 10){
+    if(window.SKPRIZE && !SKPRIZE.summary(PRIZE_KEY))
+      SKPRIZE.claim({key:PRIZE_KEY, href:PACK.href, title:"Усі рівні пройдено!", onClose:refreshStart});
+    else if(window.skFinishRecord) skFinishRecord();      // зарахувати запис у «Тестах»
+  }
+}
+function plural(n){ const a=n%100, b=n%10; if(a>=11&&a<=14) return "команд"; if(b===1) return "команда"; if(b>=2&&b<=4) return "команди"; return "команд"; }
+
+/* ---------- екрани ---------- */
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); window.scrollTo(0,0); }
+function curScreen(){ const s=document.querySelector(".screen.on"); return s?s.id:"start"; }
+function exitPage(){
+  if(window.skGoBackSmart) skGoBackSmart("tests.html"); else location.href="../index.html#tests";
+}
+function stopRun(){ if(timer){ clearTimeout(timer); timer=null; } running = false; }
+function goStart(){ refreshStart(); show("start"); }
+function goMap(){ stopRun(); drawMap(); show("screen-map"); }
+/* «Назад» у футері — на крок: гра/результат → карта → старт → вихід */
+function stepBack(){ const c=curScreen(); if(c==="screen-play"||c==="done") goMap(); else if(c==="screen-map") goStart(); else exitPage(); }
+
+function refreshStart(){
+  const n=doneCount();
+  $("startProgTxt").textContent = n>=10 ? "🎉 Усі 10 рівнів пройдено!" : ("Пройдено "+n+" з 10 рівнів");
+  $("startProgFill").style.width = (n*10)+"%";
+  if(window.skReportProgress) skReportProgress(n, 10);   // прогрес для картки в «Навчанні»
+  const p = window.SKPRIZE ? SKPRIZE.summary(PRIZE_KEY) : null;
+  $("startDone").classList.toggle("on", !!p);
+  $("startRhyme").style.display = p ? "none" : "";       // замість віршика — нагорода
+  if(!p) return;
+  const t=SKPRIZE.doneText(p, "Робота-виконавця пройдено — нагороду отримано!");
+  $("doneGot").textContent=t.got; $("doneGo").textContent=t.go;
+}
+
+/* ---------- карта рівнів ---------- */
+function drawMap(){
+  $("hud-lv").textContent = (KLAS>2 ? KLAS+" клас · " : "") + "Пройдено "+doneCount()+" з 10";
+  $("map").innerHTML = "";
+  LEVELS.forEach((lv,i) => {
+    const b = document.createElement("button");
+    const locked = i > S.unlocked;
+    const k = S.best[i]|0;
+    b.className = "lvl" + (S.done[i] ? " done" : "") + (locked ? " lock" : "");
+    const tag = locked ? "🔒 зачинено" : (lv.limit ? `не більше ${lv.limit} команд` : (k ? "пройдено" : "склади програму"));
+    b.innerHTML =
+      `<span class="n">${S.done[i]?"✓ ":""}РІВЕНЬ ${i+1} · ${lv.s}</span>${lv.t}` +
+      (locked ? "" : `<span class="st">${starStr(k)}</span>`) +
+      `<span class="tag">${tag}</span>`;
+    b.disabled = locked;
+    b.onclick = () => startLevel(i);
+    $("map").appendChild(b);
+  });
+}
+
+/* ---------- запуск рівня ---------- */
+function startLevel(i){
+  stopRun();
+  L = i; LVD = LEVELS[i]; MAPS = levelMaps(LVD); VI = 0;
+  prog = { main:[], proc:[] }; target = "main"; open = [];
+  show("screen-play");
+  $("p-title").textContent = LVD.t;
+  $("p-eyebrow").textContent = `Рівень ${i+1} з 10` + (LVD.limit ? ` · не більше ${LVD.limit} команд` : "");
+  const pm = MAPS[0], parts = [];
+  if(pm.gems.length) parts.push("збери всі 💎");
+  if(pm.keys.length) parts.push("візьми 🔑");
+  const task = (parts.length ? parts.join(", ") + " і приведи" : "Приведи") + " робота 🤖 до ⭐";
+  $("p-task").textContent = (task[0].toUpperCase() + task.slice(1)) + (MAPS.length > 1 ? ` — на всіх ${MAPS.length} полях однією програмою` : "");
+  $("p-hint").textContent = LVD.hint || "";
+  $("b-rep").classList.toggle("hide", !LVD.rep);
+  $("b-while").classList.toggle("hide", !LVD.wloop);
+  $("b-call").classList.toggle("hide", !LVD.proc);
+  $("p-proc-wrap").classList.toggle("hide", !LVD.proc);
+  drawField(); setBusy(false); msg(""); drawProg();
+  requestAnimationFrame(() => placeRobot(MAPS[VI].start[0], MAPS[VI].start[1], true));
+}
+
+/* ---------- кнопки ---------- */
+document.querySelectorAll("#p-pal .arr").forEach(b => b.onclick = () => addMove(b.dataset.d));
+$("b-rep").onclick   = () => addRepeat(2);
+$("b-while").onclick = () => addRepeat(0);
+$("b-call").onclick  = addCall;
+$("b-back").onclick  = backspace;
+$("b-clear").onclick = clearProg;
+$("b-run").onclick   = run;
+$("p-prog").onclick  = e => { if(e.target === $("p-prog") || e.target.classList.contains("empty")){ if(LVD.proc) setTarget("main"); else if(!running){ open = []; drawProg(); } } };
+$("p-proc").onclick  = e => { if(e.target === $("p-proc") || e.target.classList.contains("empty")) setTarget("proc"); else if(target!=="proc") setTarget("proc"); };
+$("d-map").onclick   = goMap;
+$("d-again").onclick = () => startLevel(L);
+$("d-next").onclick  = () => startLevel(Math.min(L+1, 9));
+window.addEventListener("resize", () => { if(curScreen()==="screen-play" && !running) placeRobot(rpos[0], rpos[1], true); });
+const hb=$("heroBackBtn"); if(hb) hb.addEventListener("click", stepBack);
+window.addEventListener("pagehide", save);
+
+/* підписи стартового екрана — за класом */
+document.title = PACK.title + (KLAS>2 ? " · "+KLAS+" клас" : "") + " — 10 рівнів";
+$("startSub").textContent = PACK.sub;
+$("startRhyme").innerHTML = PACK.rhyme;
+
+/* прогрес Героя з хмари: якщо Герой грав на іншому пристрої — підтягуємо */
+function boot(){
+  readLS(); refreshStart();
+  let n = 0;
+  (function poll(){
+    if(window.SK && window.SK.ready){
+      SK.ready.then(async () => {
+        try{
+          if(!SK.isHeroSession || !SK.isHeroSession()) return;
+          // інший Герой на цьому пристрої (один телефон на двох) — його стан не зливаємо
+          const mine = bootOwner && bootOwner === (SK._heroUid && SK._heroUid());
+          await SK.pullLocal();
+          if(!mine) Object.assign(S, JSON.parse(S0));
+          // копія з хмари старша за ту, що була на пристрої, — зливаємо й повертаємо в базу
+          const cloud = parseLS();
+          readLS(); if(!cloud || JSON.stringify(cloud) !== JSON.stringify(S)) save(); refreshStart(); if(curScreen()==="screen-map") drawMap();
+        }catch(e){}
+      });
+      return;
+    }
+    if(++n <= 60) setTimeout(poll, 100);
+  })();
+}
+boot();
+window.addEventListener("load", refreshStart);   // sk-prize.js / sk-finish.js підключено нижче
+</script>
+<script type="module" src="../firebase-config.js"></script>
+<script src="../sk-items.js?v=36"></script>
+<script src="../sk-curriculum.js?v=10"></script>
+<script src="../sk-rewards.js?v=13"></script>
+<script src="../sk-prize.js?v=6"></script>
+<script src="../sk-finish.js?v=9"></script>
+</body>
+</html>

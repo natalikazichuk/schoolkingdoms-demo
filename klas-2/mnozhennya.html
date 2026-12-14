@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Таблиця множення — 10 рівнів</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
+<style>
+/* Світла «пісочна» тема — як у тренажерах (шаблон «Вчимо літери»). */
+:root{
+  --ink:#2c2b3a;--soft:#6b6a7d;--paper:#fff9ef;--line:#ece3d2;--card:#fff;
+  --red:#ff6b6b;--orange:#ffa94d;--yellow:#ffd43b;--green:#51cf66;--teal:#22b8cf;
+  --blue:#4dabf7;--purple:#cc5de8;
+  --good:#37b26f;--good-bg:#e4f7ec;--bad:#e06666;--bad-bg:#fbe7e7;
+  --shadow:0 6px 0 rgba(44,43,58,.13);
+  /* таймер і «?» у прикладі — помаранчеві */
+  --aim:#ff9f43;--aim-d:#e07b17;--aim-bg:#fff4e4;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Nunito',system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%,rgba(255,212,59,.28),transparent 42%),
+    radial-gradient(circle at 88% 14%,rgba(77,171,247,.26),transparent 44%),
+    radial-gradient(circle at 78% 92%,rgba(204,93,232,.22),transparent 46%),
+    radial-gradient(circle at 8% 86%,rgba(81,207,102,.24),transparent 44%),
+    var(--paper);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  padding:14px;padding-bottom:calc(84px + env(safe-area-inset-bottom));
+}
+h1,h2,.disp{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;letter-spacing:.3px;margin:0}
+.wrap{width:100%;max-width:540px;flex:1;display:flex;flex-direction:column}
+.screen{display:none;flex-direction:column;flex:1}
+.screen.on{display:flex;animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.iconbtn{width:44px;height:44px;border:2px solid var(--line);background:#fff;border-radius:14px;
+  font-size:20px;cursor:pointer;display:grid;place-items:center;flex:none;color:var(--ink);
+  box-shadow:0 1px 3px rgba(44,43,58,.14)}
+.iconbtn:active{transform:translateY(2px)}
+.big-btn{border:none;border-radius:18px;padding:15px 20px;width:100%;cursor:pointer;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:19px;color:#fff;background:var(--blue);box-shadow:0 6px 0 #2f8fd6}
+.big-btn:active{transform:translateY(3px);box-shadow:0 3px 0 #2f8fd6}
+.big-btn.green{background:var(--green);box-shadow:0 6px 0 #37a052}
+.big-btn.green:active{box-shadow:0 3px 0 #37a052}
+.big-btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:var(--shadow)}
+.hide{display:none!important}
+
+/* ══ СТАРТ (шаблон «Вчимо літери») ══ */
+#start{justify-content:flex-start;text-align:center;gap:11px;padding-top:6px;position:relative}
+#start.screen{min-height:0}
+#start.screen.on{flex:0 0 auto;height:calc(100dvh - 98px - env(safe-area-inset-bottom));overflow-y:auto}
+#start > *:not(.start-hero){flex-shrink:0}
+.start-top{position:absolute;top:22px;left:0;z-index:5}
+.abc-blocks{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
+.ab{position:relative;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:30px;color:#fff;transform:rotate(var(--r));
+  box-shadow:0 6px 0 rgba(0,0,0,.14),inset 0 -5px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.28)}
+.ab::after{content:attr(data-o);position:absolute;right:-8px;bottom:-8px;font-size:20px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.ab:nth-child(1){background:var(--red);--r:-7deg}.ab:nth-child(2){background:var(--orange);--r:5deg}
+.ab:nth-child(3){background:var(--green);--r:-4deg}.ab:nth-child(4){background:var(--blue);--r:6deg}
+.ab:nth-child(5){background:var(--purple);--r:-5deg}
+#start h1{font-family:'Comfortaa','Fredoka','Nunito',sans-serif;font-size:34px;margin:8px 0 0;line-height:1.1;color:#1e3a6b}
+.start-sub{color:var(--soft);font-weight:800;margin:0;font-size:16px}
+.rhyme{background:#fff;border:3px dashed #cdd8ea;border-radius:20px;padding:12px 18px;
+  font-style:italic;color:#3a5a8c;font-weight:800;max-width:400px;margin:0 auto;box-shadow:0 1px 3px rgba(44,43,58,.14);line-height:1.4}
+.start-hero{max-width:440px;width:100%;margin:0 auto;flex:1 1 auto;min-height:110px;
+  max-height:clamp(150px,32vh,340px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.start-hero img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+.start-btns{display:flex;flex-direction:column;gap:10px;max-width:440px;margin:2px auto 0;width:100%}
+.prog-card{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--line);
+  border-radius:20px;padding:11px 16px;max-width:440px;margin:2px auto 0;width:100%;box-shadow:0 5px 16px rgba(44,43,58,.10)}
+.prog-card .pc-ic{font-size:26px;flex:none}
+.prog-card .pc-body{flex:1;min-width:0;text-align:left}
+.prog-card .pc-txt{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:16px;margin-bottom:6px}
+.pc-bar{height:12px;background:#efe6d3;border-radius:999px;overflow:hidden}
+.pc-bar>span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--teal));transition:width .5s}
+.done-card{display:none;align-items:center;gap:12px;max-width:440px;width:100%;margin:0 auto;text-align:left;
+  background:linear-gradient(180deg,#fffdf4,#fff6df);border:3px solid #f4c842;border-radius:20px;
+  padding:10px 14px;box-shadow:0 0 0 3px #fff9e6}
+.done-card.on{display:flex}
+.done-card .dc-ic{font-size:30px;flex:none}
+.done-card .dc-got{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:15px;color:#8a5e16;line-height:1.2}
+.done-card .dc-go{font-weight:800;font-size:12px;color:var(--soft);margin-top:3px;line-height:1.25}
+@media (max-width:520px){
+  .start-top{top:12px}
+  .abc-blocks{padding:0 48px;gap:6px}
+  .ab{width:44px;height:44px;border-radius:12px;font-size:24px}
+  .ab::after{font-size:16px;right:-6px;bottom:-6px}
+}
+@media (max-width:440px){
+  #start{gap:8px}
+  #start h1{font-size:29px;padding:0 36px}
+  .start-sub{font-size:14px}
+  .rhyme{padding:8px 14px;font-size:14px;border-radius:16px}
+  .big-btn{padding:13px 18px;font-size:18px}
+}
+
+/* ══ ВЕРХНЯ ПАНЕЛЬ (карта / гра) ══ */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-right:52px}
+/* стіл — нижче «жучка» 🐞 у правому верхньому куті */
+#screen-play .topbar{margin-bottom:34px}
+.topbar .ttl{flex:1;min-width:0}
+.topbar .ttl b{display:block;font-family:'Fredoka','Nunito',sans-serif;font-size:20px;line-height:1.1}
+.topbar .ttl span{font-size:12px;font-weight:800;color:var(--soft)}
+
+/* ══ КАРТА РІВНІВ ══ */
+.map{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lvl{text-align:left;border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:18px;
+  padding:11px 12px;cursor:pointer;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:15px;line-height:1.2;box-shadow:var(--shadow)}
+.lvl:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(44,43,58,.13)}
+.lvl .n{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--blue);margin-bottom:3px}
+.lvl .tag{display:block;margin-top:5px;font-family:'Nunito';font-weight:800;font-size:11.5px;color:var(--soft)}
+.lvl .st{display:block;margin-top:5px;font-size:15px;letter-spacing:2px;line-height:1;color:#f2b705}
+.lvl .st .off{color:#e3dac8}
+.lvl.done{border-color:var(--good);background:var(--good-bg)}
+.lvl.done .n{color:var(--good)}
+.lvl.lock{opacity:.5;cursor:not-allowed;box-shadow:none}
+.map-note{text-align:center;font-weight:800;font-size:13px;color:var(--soft);margin-top:14px}
+
+/* ══ СПРИНТ ══ */
+.pbar{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding-right:56px}  /* праворуч — «жучок» 🐞 */
+.pbar .lab{font-weight:800;font-size:13px;color:var(--soft)}
+.pbar .score{margin-left:auto;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:30px;line-height:1;color:var(--ink)}
+.pbar .score small{font-family:'Nunito';font-weight:800;font-size:13px;color:var(--soft)}
+.timer{height:14px;border-radius:999px;background:#efe6d3;overflow:hidden;margin-bottom:12px}
+.timer > i{display:block;height:100%;width:100%;border-radius:999px;
+  background:linear-gradient(90deg,var(--green),var(--teal));transition:width .15s linear}
+.timer.low > i{background:linear-gradient(90deg,var(--red),var(--orange))}
+
+.board{border:3px solid var(--line);border-radius:20px;background:#fff;box-shadow:var(--shadow);
+  padding:26px 12px;margin:4px 0 6px;text-align:center;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(44px,13vw,60px);line-height:1;color:var(--ink);
+  min-height:118px;display:flex;align-items:center;justify-content:center}
+.board .eqq{white-space:nowrap}
+.board .hole{color:var(--aim-d)}
+
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.opt{border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:18px;padding:16px 8px;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:34px;line-height:1;cursor:pointer;box-shadow:0 4px 0 rgba(44,43,58,.12)}
+.opt:active{transform:translateY(3px);box-shadow:none}
+.opt.ok{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.opt.no{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.opt:disabled{cursor:default}
+
+.msg{text-align:center;font-size:15px;font-weight:800;margin-top:12px;min-height:22px}
+.msg.no{color:var(--bad)}.msg.ok{color:var(--good)}
+/* 5 спроб на раунд; помилка — пауза 2 с (скарга 19.11: «дитина проклікала») */
+.hearts{font-size:16px;letter-spacing:-1px;white-space:nowrap}
+.hearts span.off{opacity:.25;filter:grayscale(1)}
+.hearts span.lost{display:inline-block;animation:hLost .5s ease}
+@keyframes hLost{40%{transform:scale(1.6)}}
+.msg.no{font-size:18px}
+
+/* зворотний відлік перед стартом */
+.count{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(255,249,239,.92)}
+.count.on{display:flex}
+.count b{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:120px;color:var(--orange);animation:cpop .55s ease}
+.count b.go{font-size:56px;color:var(--good)}
+@keyframes cpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* результат спринту */
+.done-box{background:#fff;border:3px solid var(--line);border-radius:20px;padding:20px 16px;text-align:center;box-shadow:var(--shadow);margin:6px 0 14px}
+.done-box .big{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:80px;line-height:.95;color:var(--ink)}
+.done-box .cap{font-weight:800;font-size:13px;color:var(--soft);margin-top:4px}
+.done-box .stars{font-size:36px;letter-spacing:6px;margin:12px 0 4px;line-height:1;color:#f2b705}
+.done-box .stars .off{color:#e3dac8}
+.done-box .super{display:inline-block;margin-top:8px;padding:7px 16px;border-radius:999px;
+  border:3px solid var(--good);background:var(--good-bg);color:var(--good);font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:17px}
+.done-box p{font-weight:800;color:var(--soft);margin:10px 0 0}
+.done-box .head{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:24px;line-height:1.15;margin:0 0 10px;color:#1e3a6b}
+.done-box .head .cel{display:block;font-size:52px;line-height:1;margin-bottom:6px;animation:cheer 1.2s ease-in-out 2}
+@keyframes cheer{0%,100%{transform:none}30%{transform:scale(1.18) rotate(-8deg)}60%{transform:scale(1.05) rotate(6deg)}}
+#done .big-btn+.big-btn{margin-top:10px}
+#done .big-btn:disabled{opacity:.55;cursor:default}
+/* «Час вийшов!» — пауза між кінцем спринту й результатом */
+.count b.up{font-size:44px;color:var(--aim-d);text-align:center;line-height:1.2}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ══════ СТАРТ ══════ -->
+  <section id="start" class="screen on">
+    <div class="start-top">
+      <button class="iconbtn" type="button" onclick="exitPage()" title="Назад" aria-label="Назад">←</button>
+    </div>
+    <div class="abc-blocks">
+      <div class="ab" data-o="⚡">3</div><div class="ab" data-o="✖️">×</div><div class="ab" data-o="✨">4</div><div class="ab" data-o="⏱️">=</div><div class="ab" data-o="⭐">12</div>
+    </div>
+    <h1>Таблиця множення</h1>
+    <p class="start-sub">10 рівнів · спринт на 60 секунд</p>
+    <p class="rhyme" id="startRhyme">Хвилинка на годиннику біжить —<br>множ швиденько, не барись!</p>
+    <div class="done-card" id="startDone">
+      <span class="dc-ic">🏆</span>
+      <div><div class="dc-got" id="doneGot">Тренажер пройдено!</div>
+        <div class="dc-go" id="doneGo">Вирушай за новими досягненнями!</div></div>
+    </div>
+    <div class="start-hero">
+      <img src="../img/tr/mnozhennya.webp?v=4" alt="" onerror="this.closest('.start-hero').style.display='none'">
+    </div>
+    <div class="start-btns">
+      <button class="big-btn" type="button" onclick="goMap()">Грати ▶</button>
+    </div>
+    <div class="prog-card">
+      <span class="pc-ic">⚡</span>
+      <div class="pc-body">
+        <div class="pc-txt" id="startProgTxt">Пройдено 0 з 10 рівнів</div>
+        <div class="pc-bar"><span id="startProgFill"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════ КАРТА РІВНІВ ══════ -->
+  <section id="screen-map" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" type="button" onclick="goStart()" title="Назад" aria-label="Назад">←</button>
+      <div class="ttl"><b>Таблиця множення</b><span id="hud-lv">Пройдено 0 з 10</span></div>
+    </div>
+    <div class="map" id="map"></div>
+    <div class="map-note">12 правильних за хвилину — рівень пройдено · 30 — супер-результат!</div>
+  </section>
+
+  <!-- ══════ ГРА ══════ -->
+  <section id="screen-play" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" type="button" onclick="goMap()" title="Зупинити · до карти рівнів" aria-label="До карти рівнів">←</button>
+      <div class="ttl"><b id="p-title"></b><span id="p-eyebrow"></span></div>
+    </div>
+    <div class="pbar">
+      <span class="lab">Правильно</span>
+      <span class="score" id="p-score">0<small> / 30</small></span>
+      <span class="hearts" id="p-hearts" aria-label="Спроби"></span>
+    </div>
+    <div class="timer" id="p-timer"><i id="p-bar"></i></div>
+    <div class="board"><div class="eqq" id="p-eq"></div></div>
+    <div class="opts" id="p-opts"></div>
+    <div class="msg" id="p-msg"></div>
+  </section>
+
+  <!-- ══════ РЕЗУЛЬТАТ ══════ -->
+  <section id="done" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" type="button" onclick="goMap()" title="До карти рівнів" aria-label="До карти рівнів">←</button>
+      <div class="ttl"><b id="d-title"></b><span id="d-sub"></span></div>
+    </div>
+    <div class="done-box">
+      <div class="head" id="d-head"></div>
+      <div class="big" id="d-num">0</div>
+      <div class="cap">правильних за 60 секунд</div>
+      <div class="stars" id="d-stars"></div>
+      <div id="d-super"></div>
+      <p id="d-text"></p>
+    </div>
+    <button class="big-btn green" id="d-next" type="button">Наступний рівень ▶</button>
+    <button class="big-btn" id="d-again" type="button">↻ Спробувати ще раз</button>
+    <button class="big-btn ghost" id="d-map" type="button">До карти рівнів</button>
+  </section>
+
+</div>
+
+<div class="count" id="count"><b id="count-n">3</b></div>
+
+<script src="../sk-footer.js?v=14" data-base="../" data-back="self"></script>
+
+<script>
+/* ============================================================
+   ТАБЛИЦЯ МНОЖЕННЯ — 10 рівнів, спринт на 60 секунд.
+   Рівень пройдено — 12 правильних; супер-результат — 30 за хвилину.
+   Прогрес: localStorage 'sk_game_mnozhennya' (простір sk_*, синхронізується
+   в heroes/{id}.progress). Очок / XP немає: нагорода — лише з адмінки.
+   ============================================================ */
+
+const LEVELS = [
+  {t:"Таблиця числа 2",  s:"×2",  n:2},
+  {t:"Таблиця числа 3",  s:"×3",  n:3},
+  {t:"Таблиця числа 4",  s:"×4",  n:4},
+  {t:"Таблиця числа 5",  s:"×5",  n:5},
+  {t:"Таблиця числа 6",  s:"×6",  n:6},
+  {t:"Таблиця числа 7",  s:"×7",  n:7},
+  {t:"Таблиця числа 8",  s:"×8",  n:8},
+  {t:"Таблиця числа 9",  s:"×9",  n:9},
+  {t:"Змішана таблиця",  s:"2–9", n:0},
+  {t:"Чемпіон множення", s:"чемпіон", n:-1},
+];
+
+const ROUND_SEC = 60;   // тривалість спринту
+const LIVES = 5, WRONG_PAUSE = 2000;   // спроб на раунд; пауза після помилки, мс
+let lives = LIVES;
+function drawHearts(lost){
+  let h = ""; for(let k=0;k<LIVES;k++) h += `<span class="${k<lives?"":"off"}${k===lives&&lost?" lost":""}">❤️</span>`;
+  const e = document.getElementById("p-hearts"); if(e) e.innerHTML = h;
+}
+const SUPER     = 30;   // супер-результат за хвилину
+const PASS      = 12;   // мінімум, щоб відчинити наступний рівень (= 1 зірка)
+
+/* стан гравця (дзеркалиться у localStorage) */
+const S = { unlocked:0, done:Array(10).fill(false), best:Array(10).fill(0) };
+const S0 = JSON.stringify(S);   // порожній стан
+let bootOwner = null;          // чий прогрес лежав на пристрої до входу
+try{ bootOwner = localStorage.getItem("sk_active_child"); }catch(e){}
+const LS_KEY = "sk_game_mnozhennya";
+const PRIZE_KEY = "sk_mnozhennya_prize_v1";
+function readInto(S){        // S — тимчасовий стан, не глобальний
+  try{
+    const o = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+    if(o && typeof o === "object"){
+      S.unlocked = Math.min(9, Math.max(0, o.unlocked|0));
+      S.done = Array.isArray(o.done) && o.done.length===10 ? o.done.map(Boolean) : Array(10).fill(false);
+      S.best = Array.isArray(o.best) && o.best.length===10 ? o.best.map(v=>v|0) : Array(10).fill(0);
+    }
+  }catch(e){}
+}
+/* Прогрес лише росте: пройдений рівень, рекорд і відчинені рівні не «відкочуються».
+   Раніше readLS() заміняв стан копією з localStorage, а save() (і на pagehide)
+   затирав localStorage станом сторінки. Застаріла копія — з хмари після
+   pullLocal (напр. Android перезавантажив вкладку) чи з іншої вкладки цієї ж
+   гри — стирала щойно пройдений рівень. Тепер обидва кроки зливають. */
+function mergeProg(a, b){
+  if(!b) return;
+  const n = a.done.length;
+  for(let i=0;i<n;i++){
+    if(b.done && b.done[i]) a.done[i] = true;
+    if(a.best && b.best){
+      const x = b.best[i], y = a.best[i];
+      if(x > y) a.best[i] = x;
+    }
+  }
+  if((b.unlocked|0) > a.unlocked) a.unlocked = b.unlocked|0;
+  for(let i=0;i<n-1;i++) if(a.done[i] && a.unlocked < i+1) a.unlocked = i+1;   // пройдений відчиняє наступний
+  if(b.month && typeof b.month === "object"){
+    a.month = a.month || {};
+    for(const k in b.month) if((b.month[k]|0) > (a.month[k]|0)) a.month[k] = b.month[k];
+  }
+}
+function parseLS(){
+  try{ if(localStorage.getItem(LS_KEY) == null) return null; }catch(e){ return null; }
+  const t = JSON.parse(S0); readInto(t); return t;
+}
+function readLS(){ mergeProg(S, parseLS()); }
+function save(){
+  mergeProg(S, parseLS());   // не затираємо новіший прогрес з іншої вкладки / з хмари
+  const cur = parseLS(); if(cur && JSON.stringify(cur) === JSON.stringify(S)) return;
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+  try{ if(window.SK && SK.pushLocal) SK.pushLocal().catch(()=>{}); }catch(e){}
+}
+function doneCount(){ return S.done.filter(Boolean).length; }
+
+let L = 0, correct = 0, curr = null, busy = false;
+let roundEndAt = 0, ticker = null;
+
+const $ = id => document.getElementById(id);
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(p=>p[1]);
+
+/* ---------- зірки ---------- */
+function starCount(best){ if(best>=SUPER) return 3; if(best>=20) return 2; if(best>=PASS) return 1; return 0; }
+function starStr(k){ let s=""; for(let i=0;i<3;i++) s += `<span class="${i<k?"":"off"}" aria-hidden="true">★</span>`; return `<span role="img" aria-label="${k} з 3 зірок">${s}</span>`; }   /* QA 11.12, баг 12: читачі екрана чули «★★★» за будь-якої кількості */
+
+/* ---------- генерація питань ----------
+   Колода фактів на рівень: усі приклади перемішуються й роздаються без
+   повторів. Коли колода вичерпалась — тасуємо знову, стежачи, щоб на «шві»
+   не повторився той самий приклад чи та сама відповідь (добуток). */
+let deck = [], dpos = 0, lastPair = null, lastAns = null, lastShown = null;
+
+function basePairs(lvl){
+  const n = LEVELS[lvl].n, out = [];
+  if(n>=2 && n<=9){                        // одна таблиця: n×2 … n×9 (8 різних фактів)
+    for(let b=2;b<=9;b++) out.push([n,b]);
+  }else{                                   // змішана / чемпіон: усі 2×2 … 9×9 (36 фактів)
+    for(let a=2;a<=9;a++) for(let b=a;b<=9;b++) out.push([a,b]);
+  }
+  return out;
+}
+
+function resetDeck(){ deck = []; dpos = 0; lastPair = null; lastAns = null; lastShown = null; }   // викликається у beginRound
+function reshuffle(){
+  deck = shuffle(basePairs(L)); dpos = 0;
+  if(lastPair && deck.length>1 &&                       // не починати з того самого прикладу
+     deck[0][0]===lastPair[0] && deck[0][1]===lastPair[1]){
+    const j = 1 + Math.floor(Math.random()*(deck.length-1));
+    [deck[0],deck[j]] = [deck[j],deck[0]];
+  }
+}
+function swapAwayFrom(from){                             // прибрати з позиції from приклад із добутком lastAns
+  for(let k=from+1;k<deck.length;k++){
+    if(deck[k][0]*deck[k][1] !== lastAns){ [deck[from],deck[k]]=[deck[k],deck[from]]; return true; }
+  }
+  return false;
+}
+function drawPair(){
+  if(dpos >= deck.length) reshuffle();
+  if(lastAns !== null && deck[dpos][0]*deck[dpos][1] === lastAns){   // не давати ту саму відповідь підряд
+    if(!swapAwayFrom(dpos)){
+      reshuffle();
+      if(deck[0][0]*deck[0][1] === lastAns) swapAwayFrom(0);
+    }
+  }
+  const p = deck[dpos]; dpos++; lastPair = p;
+  return p;
+}
+
+function optsProduct(c,a,b){                             // схожі добутки: сусідні рядки таблиці, ±1, ±2
+  const set = new Set([c]);
+  [a*(b+1), a*(b-1), (a+1)*b, (a-1)*b, c+a, c-a, c+b, c-b, c+1, c-1, c+2, c-2].forEach(v=>{ if(v>0 && v!==c) set.add(v); });
+  let arr = [...set].filter(v=>v!==c), g=0;
+  while(arr.length<3 && g++<60){ const v=c+rnd(-9,9); if(v>0 && v!==c && !arr.includes(v)) arr.push(v); }
+  return shuffle([c, ...shuffle(arr).slice(0,3)]);
+}
+function optsFactor(ans){                                // пропущений множник — числа 2…9
+  const set = new Set([ans]);
+  let g = 0;
+  while(set.size<4 && g++<60) set.add(rnd(2,9));
+  return shuffle([...set]);
+}
+
+function make(lvl){
+  const champ = LEVELS[lvl].n === -1;
+  const reverse = champ && Math.random() < 0.35;
+  let [a,b] = drawPair();
+  if(Math.random()<0.5){ const t=a; a=b; b=t; }         // випадковий порядок множників
+  const c = a*b;
+  if(reverse){                                          // знайди множник: □ × b = c
+    let hideA = Math.random() < 0.5;
+    let miss = hideA ? a : b;
+    if(miss === lastShown && (hideA ? b : a) !== lastShown){ hideA = !hideA; miss = hideA ? a : b; }
+    const eq = hideA
+      ? `<span class="hole">?</span> × ${b} = ${c}`
+      : `${a} × <span class="hole">?</span> = ${c}`;
+    lastAns = c; lastShown = miss;                       // «шов» стежить за добутком; окремо — за показаною відповіддю
+    return { eq, ans: miss, opts: optsFactor(miss) };
+  }
+  lastAns = c; lastShown = c;
+  return { eq: `${a} × ${b} = <span class="hole">?</span>`, ans: c, opts: optsProduct(c,a,b) };
+}
+
+/* ---------- екрани ---------- */
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); window.scrollTo(0,0); }
+function curScreen(){ const s=document.querySelector(".screen.on"); return s?s.id:"start"; }
+function exitPage(){
+  if(window.skGoBackSmart) skGoBackSmart("tests.html"); else location.href="../index.html#tests";
+}
+function stopRound(){ if(ticker){ clearInterval(ticker); ticker=null; } busy = true; }
+function goStart(){ refreshStart(); show("start"); }
+function goMap(){ stopRound(); drawMap(); show("screen-map"); }
+/* «Назад» у футері — на крок: гра/результат → карта → старт → вихід */
+function stepBack(){ const c=curScreen(); if(c==="screen-play"||c==="done") goMap(); else if(c==="screen-map") goStart(); else exitPage(); }
+
+function refreshStart(){
+  const n=doneCount();
+  $("startProgTxt").textContent = n>=10 ? "🎉 Усі 10 рівнів пройдено!" : ("Пройдено "+n+" з 10 рівнів");
+  $("startProgFill").style.width = (n*10)+"%";
+  if(window.skReportProgress) skReportProgress(n, 10);   // прогрес для картки в «Навчанні»
+  const p = window.SKPRIZE ? SKPRIZE.summary(PRIZE_KEY) : null;
+  $("startDone").classList.toggle("on", !!p);
+  $("startRhyme").style.display = p ? "none" : "";       // замість віршика — нагорода
+  if(!p) return;
+  const t=SKPRIZE.doneText(p, "Таблицю множення пройдено — нагороду отримано!");
+  $("doneGot").textContent=t.got; $("doneGo").textContent=t.go;
+}
+
+/* ---------- карта рівнів ---------- */
+function drawMap(){
+  $("hud-lv").textContent = "Пройдено "+doneCount()+" з 10";
+  $("map").innerHTML = "";
+  LEVELS.forEach((lv,i) => {
+    const b = document.createElement("button");
+    const locked = i > S.unlocked;
+    const best = S.best[i]|0, k = starCount(best);
+    b.className = "lvl" + (S.done[i] ? " done" : "") + (locked ? " lock" : "");
+    const tag = locked ? "🔒 зачинено" : (best > 0 ? `рекорд ${best} за хвилину` : "спринт 60 с");
+    b.innerHTML =
+      `<span class="n">${S.done[i]?"✓ ":""}РІВЕНЬ ${i+1} · ${lv.s}</span>${lv.t}` +
+      (locked ? "" : `<span class="st">${starStr(k)}</span>`) +
+      `<span class="tag">${tag}</span>`;
+    b.disabled = locked;
+    b.onclick = () => startLevel(i);
+    $("map").appendChild(b);
+  });
+}
+
+/* ---------- запуск рівня ---------- */
+function startLevel(i){
+  window.__skn = 0; if(window.SKTR) SKTR.start((typeof LS_KEY!=="undefined"?LS_KEY:location.pathname), i, LEVELS[i].t);   // журнал спроб для звіту батькам
+  L = i; show("screen-play");
+  $("p-title").textContent = LEVELS[i].t;
+  $("p-eyebrow").textContent = `Рівень ${i+1} з 10 · 60 секунд`;
+  $("p-msg").textContent = ""; $("p-msg").className = "msg";
+  $("p-opts").innerHTML = ""; $("p-eq").innerHTML = "";
+  $("p-bar").style.width = "100%"; $("p-timer").classList.remove("low");
+  correct = 0; updateScore();
+  preCount(() => { if(curScreen()==="screen-play") beginRound(); });
+}
+function preCount(done){
+  const box = $("count"), n = $("count-n");
+  const seq = ["3","2","1","Вперед!"];
+  let i = 0;
+  box.classList.add("on");
+  const step = () => {
+    n.textContent = seq[i];
+    n.className = (seq[i] === "Вперед!") ? "go" : "";
+    i++;
+    if(i < seq.length){ setTimeout(step, 620); }
+    else { setTimeout(() => { box.classList.remove("on"); done(); }, 520); }
+  };
+  step();
+}
+function beginRound(){
+  correct = 0; busy = false; lives = LIVES; drawHearts();
+  resetDeck();
+  updateScore();
+  roundEndAt = Date.now() + ROUND_SEC*1000;
+  $("p-timer").classList.remove("low");
+  $("p-bar").style.width = "100%";
+  if(ticker) clearInterval(ticker);
+  ticker = setInterval(tick, 120);
+  nextQ();
+}
+function tick(){
+  const left = roundEndAt - Date.now();
+  const frac = Math.max(0, left) / (ROUND_SEC*1000);
+  $("p-bar").style.width = (frac*100).toFixed(1) + "%";
+  $("p-timer").classList.toggle("low", left <= 10000);
+  if(left <= 0) endRound();
+}
+function updateScore(){ $("p-score").innerHTML = `${correct}<small> / ${SUPER}</small>`; }
+
+function nextQ(){
+  curr = make(L);
+  $("p-eq").innerHTML = curr.eq;
+  $("p-opts").innerHTML = "";
+  curr.opts.forEach(v => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = v;
+    b.onclick = () => tapOpt(b, v);
+    $("p-opts").appendChild(b);
+  });
+  busy = false;
+}
+function lockOpts(){ [...$("p-opts").children].forEach(b => b.disabled = true); }
+
+function tapOpt(btn, val){
+  if(busy || Date.now() >= roundEndAt) return;
+  busy = true;
+  const ok = (val === curr.ans);
+  window.__skn = (window.__skn||0) + 1;
+  if(window.SKTR){ if(!ok) SKTR.wrong(curr, null, val); SKTR.tick(correct + (ok?1:0), window.__skn); }
+  if(ok){
+    btn.classList.add("ok");
+    correct++; updateScore();
+    setTimeout(() => { if(Date.now() < roundEndAt) nextQ(); }, 170);
+  }else{
+    btn.classList.add("no");
+    lockOpts();
+    [...$("p-opts").children].forEach(b => { if(Number(b.textContent) === curr.ans) b.classList.add("ok"); });
+    $("p-msg").className = "msg no";
+    $("p-msg").textContent = curr.eq.replace(/<span class="hole">\?<\/span>/, curr.ans);   // правильний приклад, напр. 7 × 8 = 56
+    lives--; drawHearts(true);
+    if(lives <= 0){                         // спроби скінчились — раунд завершується
+      $("p-msg").textContent += " · 💔 Спроби закінчилися!";
+      setTimeout(() => { if(curScreen()==="screen-play" && ticker) endRound(); }, 1600);
+      return;
+    }
+    // пауза: «проклікати» навмання більше не вигідно
+    setTimeout(() => { $("p-msg").textContent = ""; $("p-msg").className = "msg"; if(Date.now() < roundEndAt) nextQ(); }, WRONG_PAUSE);
+  }
+}
+
+/* ---------- кінець раунду ---------- */
+function endRound(){
+  if(window.SKTR && window.__skn) SKTR.end(correct, window.__skn);
+  if(ticker){ clearInterval(ticker); ticker = null; }
+  busy = true; lockOpts();
+  $("p-bar").style.width = "0%";
+
+  const isBest = correct > (S.best[L]|0);
+  if(isBest) S.best[L] = correct;
+  if(correct >= PASS){
+    S.done[L] = true;
+    if(L === S.unlocked && L < 9) S.unlocked = L + 1;
+  }
+  save();
+  const n = doneCount();
+  if(window.skReportProgress) skReportProgress(n, 10);
+
+  const k = starCount(correct);
+  $("d-title").textContent = LEVELS[L].t;
+  $("d-sub").textContent   = "Пройдено "+n+" з 10 рівнів";
+  $("d-num").textContent   = correct;
+  $("d-stars").innerHTML   = starStr(k);
+  $("d-super").innerHTML   = correct >= SUPER ? `<span class="super">🏆 Супер · 30+ за хвилину</span>` : "";
+
+  let line;
+  if(correct >= SUPER)      line = "Неймовірно! Ти справжній чемпіон таблиці множення.";
+  else if(correct >= 20)    line = "Чудово! До супер-результату лишилось зовсім трохи.";
+  else if(correct >= PASS)  line = isBest ? "Рівень пройдено!" : "Рівень пройдено! Спробуй побити свій рекорд.";   /* баг 12: не «побий рекорд» разом із «Новий рекорд!» */
+  else                      line = `Треба ${PASS}, щоб відчинити наступний рівень. Ще один спринт!`;
+  if(isBest && correct > 0 && correct < SUPER) line += " Новий рекорд! 🎉";
+  $("d-text").textContent = line;
+
+  let head;
+  if(correct >= SUPER)      head = `<span class="cel">🏆</span>Супер! Рівень ${L+1} пройдено!`;
+  else if(correct >= PASS)  head = `<span class="cel">🎉</span>Вітаємо! Рівень ${L+1} пройдено!`;
+  else                      head = `<span class="cel">⏰</span>Час вийшов!`;
+  $("d-head").innerHTML = head;
+
+  $("d-next").classList.toggle("hide", !(S.done[L] && L < 9));
+  // пауза: «Час вийшов!» → результат; кнопки ненадовго неактивні,
+  // щоб швидкий тап по відповіді не запустив одразу наступний рівень
+  const btns = ["d-next","d-again","d-map"].map($);
+  btns.forEach(b => b.disabled = true);
+  const box = $("count"), cn = $("count-n");
+  cn.innerHTML = "⏰<br>Час вийшов!"; cn.className = "up"; box.classList.add("on");
+  setTimeout(() => {
+    if(cn.className === "up") box.classList.remove("on"); // не зачепити відлік нового рівня
+    if(curScreen() === "screen-play"){                  // не пішли на карту під час паузи
+      show("done");
+      setTimeout(() => btns.forEach(b => b.disabled = false), 900);
+    }
+    afterDone(n);
+  }, 1300);
+}
+function afterDone(n){
+  // усі 10 рівнів пройдено → нагорода з адмінки (поп-ап + предмет в інвентар), один раз
+  if(n >= 10){
+    if(window.SKPRIZE && !SKPRIZE.summary(PRIZE_KEY))
+      SKPRIZE.claim({key:PRIZE_KEY, href:"mnozhennya.html", title:"Усі рівні пройдено!", onClose:refreshStart});
+    else if(window.skFinishRecord) skFinishRecord();      // зарахувати запис у «Тестах»
+  }
+}
+
+/* ---------- кнопки ---------- */
+$("d-map").onclick   = goMap;
+$("d-again").onclick = () => startLevel(L);
+$("d-next").onclick  = () => startLevel(Math.min(L+1, 9));
+const hb=$("heroBackBtn"); if(hb) hb.addEventListener("click", stepBack);
+window.addEventListener("pagehide", save);
+
+/* прогрес Героя з хмари: якщо Герой грав на іншому пристрої — підтягуємо */
+function boot(){
+  readLS(); refreshStart();
+  let n = 0;
+  (function poll(){
+    if(window.SK && window.SK.ready){
+      SK.ready.then(async () => {
+        try{
+          if(!SK.isHeroSession || !SK.isHeroSession()) return;
+          // інший Герой на цьому пристрої (один телефон на двох) — його стан не зливаємо
+          const mine = bootOwner && bootOwner === (SK._heroUid && SK._heroUid());
+          await SK.pullLocal();
+          if(!mine) Object.assign(S, JSON.parse(S0));
+          // копія з хмари старша за ту, що була на пристрої, — зливаємо й повертаємо в базу
+          const cloud = parseLS();
+          readLS(); if(!cloud || JSON.stringify(cloud) !== JSON.stringify(S)) save(); refreshStart(); if(curScreen()==="screen-map") drawMap();
+        }catch(e){}
+      });
+      return;
+    }
+    if(++n <= 60) setTimeout(poll, 100);
+  })();
+}
+boot();
+window.addEventListener("load", refreshStart);   // sk-prize.js / sk-finish.js підключено нижче
+</script>
+<script type="module" src="../firebase-config.js"></script>
+<script src="../sk-items.js?v=36"></script>
+<script src="../sk-curriculum.js?v=10"></script>
+<script src="../sk-rewards.js?v=13"></script>
+<script src="../sk-prize.js?v=6"></script>
+<script src="../sk-finish.js?v=9"></script>
+<script src="../sk-trlog.js?v=3"></script>
+</body>
+</html>

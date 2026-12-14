@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Годинник і хвилини — 10 рівнів</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
+<style>
+/* Годинник і хвилини (2 клас) — у стилі «Дужок й порядку дій»: циферблат зі стрілками, «пісочна» тема. */
+:root{
+  --ink:#2c2b3a;--soft:#6b6a7d;--paper:#fff9ef;--line:#ece3d2;--card:#fff;
+  --red:#ff6b6b;--orange:#ffa94d;--yellow:#ffd43b;--green:#51cf66;--teal:#22b8cf;
+  --blue:#4dabf7;--purple:#cc5de8;
+  --good:#37b26f;--good-bg:#e4f7ec;--bad:#e06666;--bad-bg:#fbe7e7;
+  --shadow:0 6px 0 rgba(44,43,58,.13);
+  /* таймер і «?» у прикладі — помаранчеві */
+  --aim:#ff9f43;--aim-d:#e07b17;--aim-bg:#fff4e4;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Nunito',system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%,rgba(255,212,59,.28),transparent 42%),
+    radial-gradient(circle at 88% 14%,rgba(77,171,247,.26),transparent 44%),
+    radial-gradient(circle at 78% 92%,rgba(204,93,232,.22),transparent 46%),
+    radial-gradient(circle at 8% 86%,rgba(81,207,102,.24),transparent 44%),
+    var(--paper);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  padding:14px;padding-bottom:calc(84px + env(safe-area-inset-bottom));
+}
+h1,h2,.disp{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;letter-spacing:.3px;margin:0}
+.wrap{width:100%;max-width:540px;flex:1;display:flex;flex-direction:column}
+.screen{display:none;flex-direction:column;flex:1}
+.screen.on{display:flex;animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.iconbtn{width:44px;height:44px;border:2px solid var(--line);background:#fff;border-radius:14px;
+  font-size:20px;cursor:pointer;display:grid;place-items:center;flex:none;color:var(--ink);
+  box-shadow:0 1px 3px rgba(44,43,58,.14)}
+.iconbtn:active{transform:translateY(2px)}
+.big-btn{border:none;border-radius:18px;padding:15px 20px;width:100%;cursor:pointer;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:19px;color:#fff;background:var(--blue);box-shadow:0 6px 0 #2f8fd6}
+.big-btn:active{transform:translateY(3px);box-shadow:0 3px 0 #2f8fd6}
+.big-btn.green{background:var(--green);box-shadow:0 6px 0 #37a052}
+.big-btn.green:active{box-shadow:0 3px 0 #37a052}
+.big-btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:var(--shadow)}
+.hide{display:none!important}
+
+/* ══ СТАРТ (шаблон «Вчимо літери») ══ */
+#start{justify-content:flex-start;text-align:center;gap:11px;padding-top:6px;position:relative}
+#start.screen{min-height:0}
+#start.screen.on{flex:0 0 auto;height:calc(100dvh - 98px - env(safe-area-inset-bottom));overflow-y:auto}
+#start > *:not(.start-hero){flex-shrink:0}
+.start-top{position:absolute;top:22px;left:0;z-index:5}
+.abc-blocks{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
+.ab{position:relative;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:30px;color:#fff;transform:rotate(var(--r));
+  box-shadow:0 6px 0 rgba(0,0,0,.14),inset 0 -5px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.28)}
+.ab::after{content:attr(data-o);position:absolute;right:-8px;bottom:-8px;font-size:20px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.ab:nth-child(1){background:var(--red);--r:-7deg}.ab:nth-child(2){background:var(--orange);--r:5deg}
+.ab:nth-child(3){background:var(--green);--r:-4deg}.ab:nth-child(4){background:var(--blue);--r:6deg}
+.ab:nth-child(5){background:var(--purple);--r:-5deg}
+#start h1{font-family:'Comfortaa','Fredoka','Nunito',sans-serif;font-size:34px;margin:8px 0 0;line-height:1.1;color:#1e3a6b}
+.start-sub{color:var(--soft);font-weight:800;margin:0;font-size:16px}
+.rhyme{background:#fff;border:3px dashed #cdd8ea;border-radius:20px;padding:12px 18px;
+  font-style:italic;color:#3a5a8c;font-weight:800;max-width:400px;margin:0 auto;box-shadow:0 1px 3px rgba(44,43,58,.14);line-height:1.4}
+.start-hero{max-width:440px;width:100%;margin:0 auto;flex:1 1 auto;min-height:110px;
+  max-height:clamp(150px,32vh,340px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.start-hero img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+.start-btns{display:flex;flex-direction:column;gap:10px;max-width:440px;margin:2px auto 0;width:100%}
+.prog-card{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--line);
+  border-radius:20px;padding:11px 16px;max-width:440px;margin:2px auto 0;width:100%;box-shadow:0 5px 16px rgba(44,43,58,.10)}
+.prog-card .pc-ic{font-size:26px;flex:none}
+.prog-card .pc-body{flex:1;min-width:0;text-align:left}
+.prog-card .pc-txt{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:16px;margin-bottom:6px}
+.pc-bar{height:12px;background:#efe6d3;border-radius:999px;overflow:hidden}
+.pc-bar>span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--teal));transition:width .5s}
+.done-card{display:none;align-items:center;gap:12px;max-width:440px;width:100%;margin:0 auto;text-align:left;
+  background:linear-gradient(180deg,#fffdf4,#fff6df);border:3px solid #f4c842;border-radius:20px;
+  padding:10px 14px;box-shadow:0 0 0 3px #fff9e6}
+.done-card.on{display:flex}
+.done-card .dc-ic{font-size:30px;flex:none}
+.done-card .dc-got{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:15px;color:#8a5e16;line-height:1.2}
+.done-card .dc-go{font-weight:800;font-size:12px;color:var(--soft);margin-top:3px;line-height:1.25}
+@media (max-width:520px){
+  .start-top{top:12px}
+  .abc-blocks{padding:0 48px;gap:6px}
+  .ab{width:44px;height:44px;border-radius:12px;font-size:24px}
+  .ab::after{font-size:16px;right:-6px;bottom:-6px}
+}
+@media (max-width:440px){
+  #start{gap:8px}
+  #start h1{font-size:29px;padding:0 36px}
+  .start-sub{font-size:14px}
+  .rhyme{padding:8px 14px;font-size:14px;border-radius:16px}
+  .big-btn{padding:13px 18px;font-size:18px}
+}
+
+/* ══ ВЕРХНЯ ПАНЕЛЬ (карта / гра) ══ */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-right:52px}
+/* стіл — нижче «жучка» 🐞 у правому верхньому куті */
+#screen-play .topbar{margin-bottom:34px}
+.topbar .ttl{flex:1;min-width:0}
+.topbar .ttl b{display:block;font-family:'Fredoka','Nunito',sans-serif;font-size:20px;line-height:1.1}
+.topbar .ttl span{font-size:12px;font-weight:800;color:var(--soft)}
+
+/* ══ КАРТА РІВНІВ ══ */
+.map{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lvl{text-align:left;border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:18px;
+  padding:11px 12px;cursor:pointer;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:15px;line-height:1.2;box-shadow:var(--shadow)}
+.lvl:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(44,43,58,.13)}
+.lvl .n{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--blue);margin-bottom:3px}
+.lvl .tag{display:block;margin-top:5px;font-family:'Nunito';font-weight:800;font-size:11.5px;color:var(--soft)}
+.lvl .st{display:block;margin-top:5px;font-size:15px;letter-spacing:2px;line-height:1;color:#f2b705}
+.lvl .st .off{color:#e3dac8}
+.lvl.done{border-color:var(--good);background:var(--good-bg)}
+.lvl.done .n{color:var(--good)}
+.lvl.lock{opacity:.5;cursor:not-allowed;box-shadow:none}
+.map-note{text-align:center;font-weight:800;font-size:13px;color:var(--soft);margin-top:14px}
+
+
+/* ══ ГРА: прогрес ══ */
+.pbar{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding-right:56px}  /* праворуч — «жучок» 🐞 */
+.pbar .lab{font-weight:800;font-size:15px;color:var(--soft)}
+.pbar .lab b{font-family:'Fredoka','Nunito',sans-serif;font-size:20px;color:var(--ink)}
+.pbar .score{margin-left:auto;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:30px;line-height:1;color:var(--good)}
+.qbar{height:14px;border-radius:999px;background:#efe6d3;overflow:hidden;margin-bottom:12px}
+.qbar > i{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--green),var(--teal));transition:width .3s}
+
+/* підказка-завдання над дошкою */
+.task{text-align:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:21px;line-height:1.25;
+  color:#1e3a6b;min-height:54px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+
+/* ══ ДОШКА: великий приклад + розклад числа ══ */
+.board{border:3px solid var(--line);border-radius:20px;background:#fff;box-shadow:var(--shadow);
+  padding:20px 8px 18px;margin:4px 0 6px;text-align:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;color:var(--ink);
+  min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.row{white-space:nowrap;line-height:1}
+.row.main{font-size:clamp(50px,15vw,76px)}
+.row.main.split-on{margin-bottom:clamp(78px,21vw,96px)}     /* місце під «гілочки» розкладу */
+.row.main.fast{font-size:clamp(60px,18vw,92px);padding:10px 0}
+.row.step{font-size:clamp(34px,10vw,46px);color:#4a4960}
+.row .op{color:var(--blue);margin:0 .08em}
+.row.ok-row{color:var(--good)}
+.hole{display:inline-block;min-width:.75em;padding:0 .1em;border-radius:.18em;color:var(--aim-d);background:var(--aim-bg)}
+.gh{display:inline-block;width:.72em;height:.86em;vertical-align:-.08em;border:3px dashed #d9cfbb;border-radius:.16em}
+.res-ok{color:var(--good)}
+
+/* число, яке розкладаємо, з «гілочками» вниз */
+.sp{position:relative;display:inline-block;color:var(--purple)}
+.sp .legs{position:absolute;left:50%;top:100%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.sp .legs svg{display:block;width:clamp(96px,26vw,120px);height:clamp(22px,6vw,28px)}
+.sp .legs svg line{stroke:var(--purple);stroke-width:4;stroke-linecap:round}
+.parts{display:flex;gap:clamp(14px,5vw,26px)}
+.cell{min-width:clamp(52px,14vw,64px);height:clamp(54px,14.5vw,66px);border:3px solid var(--line);border-radius:14px;background:#fff;
+  display:grid;place-items:center;font-size:clamp(36px,10vw,46px);color:var(--ink);padding:0 4px}
+.cell.ask{border-color:var(--aim);background:var(--aim-bg);color:var(--aim-d)}
+.cell.ghost{border-style:dashed;border-color:#d9cfbb;background:transparent}
+.cell.ok{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+
+/* ══ ВАРІАНТИ ВІДПОВІДІ ══ */
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.opt{border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:20px;padding:16px 8px;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:48px;line-height:1;cursor:pointer;box-shadow:0 5px 0 rgba(44,43,58,.12)}
+.opt:active{transform:translateY(3px);box-shadow:none}
+.opt.ok{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.opt.no{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.opt:disabled{cursor:default}
+
+/* після помилки замість завдання — «спробуй ще раз» */
+.task.no{color:var(--bad);font-size:25px}
+/* сердечка: помилка забирає одне, усі втрачено — рівень спочатку */
+.hearts{display:flex;justify-content:center;gap:4px;margin:-4px 0 6px;font-size:24px;line-height:1}
+.hearts span{transition:opacity .3s,filter .3s}
+.hearts span.off{opacity:.35;filter:grayscale(1)}
+.hearts span.lost{animation:heartLost .6s ease}
+@keyframes heartLost{0%{transform:scale(1)}30%{transform:scale(1.45)}60%{transform:scale(.8) rotate(-12deg)}100%{transform:none}}
+.opt.no{animation:optShake .4s ease}
+@keyframes optShake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* результат рівня */
+.done-box{background:#fff;border:3px solid var(--line);border-radius:20px;padding:20px 16px;text-align:center;box-shadow:var(--shadow);margin:6px 0 14px}
+.done-box .big{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:80px;line-height:.95;color:var(--ink)}
+.done-box .big small{font-size:40px;color:var(--soft)}
+.done-box .cap{font-weight:800;font-size:13px;color:var(--soft);margin-top:4px}
+.done-box .stars{font-size:36px;letter-spacing:6px;margin:12px 0 4px;line-height:1;color:#f2b705}
+.done-box .stars .off{color:#e3dac8}
+.done-box .super{display:inline-block;margin-top:8px;padding:7px 16px;border-radius:999px;
+  border:3px solid var(--good);background:var(--good-bg);color:var(--good);font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:17px}
+.done-box p{font-weight:800;color:var(--soft);margin:10px 0 0}
+#done .big-btn+.big-btn{margin-top:10px}
+
+/* ══ СКЛАД ЧИСЛА: паличка-десяток і окремі одиниці ══ */
+.row.eq{font-size:clamp(40px,12vw,66px)}
+.pic{display:flex;flex-direction:column;align-items:center;gap:8px}
+.bar10{display:flex;gap:3px;padding:5px 7px;border-radius:999px;background:#f3ecdd;border:2px solid #e3d7bf}
+.dot{width:clamp(15px,4.4vw,22px);height:clamp(15px,4.4vw,22px);border-radius:50%;flex:none;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.35)}
+.bar10 .dot{background:var(--blue)}
+.bar10 .dot:nth-child(-n+5){background:var(--red)}
+.ones{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:280px;min-height:clamp(15px,4.4vw,22px)}
+.ones .dot{background:var(--orange)}
+.pic-cap{font-weight:800;font-size:13px;color:var(--soft);margin-top:-2px}
+.board.compact{gap:8px;padding:14px 8px 12px}
+
+/* екран гри вміщається на телефон без прокрутки: розміри стискаються з висотою (vh-кламп) */
+#screen-play .topbar{margin-bottom:clamp(14px,3.4vh,34px)}
+.qbar{margin-bottom:clamp(6px,1.2vh,12px)}
+.hearts{font-size:clamp(19px,3vh,24px);margin:-2px 0 4px}
+.task{font-size:clamp(17px,2.8vh,21px);min-height:clamp(40px,6.4vh,54px)}
+.board{min-height:0;padding:clamp(10px,2vh,20px) 8px;gap:clamp(6px,1.2vh,10px)}
+.board.compact{padding:clamp(8px,1.6vh,14px) 8px}
+.row.main{font-size:clamp(42px,7.6vh,76px)}
+.row.main.split-on{margin-bottom:clamp(62px,10.4vh,96px)}
+.row.step{font-size:clamp(28px,4.8vh,46px)}
+.row.eq{font-size:clamp(36px,6.6vh,66px)}
+.cell{height:clamp(46px,7.6vh,66px);font-size:clamp(30px,5.2vh,46px)}
+.opts{gap:clamp(8px,1.4vh,12px);margin-top:clamp(6px,1.2vh,12px)}
+.opt{padding:clamp(7px,1.5vh,16px) 8px;font-size:clamp(32px,5.4vh,48px)}
+
+/* ══ ДІЛЯНКИ ══ — дві площі на клітчастому папері, над кожною лінійка.
+   Сторона квадрата ∝ √площі: поки не відповіли — однакові, після відповіді
+   «виростають» до справжнього співвідношення (раніше тут були терези). */
+.board.vh{padding:clamp(10px,1.8vh,16px) 8px clamp(8px,1.4vh,12px);gap:0}
+.plots{display:flex;align-items:flex-end;justify-content:center;gap:clamp(6px,2vw,14px);width:100%}
+.plot{display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 0 auto}
+.plot .area{display:flex;align-items:flex-end;justify-content:center}
+.sqw{display:flex;flex-direction:column;align-items:stretch;gap:3px;transition:width .7s cubic-bezier(.3,1.4,.5,1)}
+.ruler{height:13px;border-radius:3px;background-color:#fff3c4;border:2px solid #d9a92c;
+  background-image:repeating-linear-gradient(90deg,#8a6a12 0 1.5px,transparent 1.5px 10px),repeating-linear-gradient(90deg,#8a6a12 0 1.5px,transparent 1.5px 50px);
+  background-size:100% 45%,100% 85%;background-repeat:no-repeat;background-position:2px 0,2px 0}
+.sq{position:relative;border-radius:6px;overflow:hidden;transition:height .7s cubic-bezier(.3,1.4,.5,1);
+  --c:#ff8a1f;--bg:#ffe4c7;border:3px solid var(--c);background-color:var(--bg);
+  background-image:linear-gradient(rgba(44,43,58,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(44,43,58,.13) 1px,transparent 1px);background-size:10px 10px}
+.plot.r .sq{--c:#a24be0;--bg:#efdcfb}
+.sq.empty{border-style:dashed;border-color:#cbbfa6;background-color:#fff}
+.sq .fill{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-top:3px solid var(--c);
+  background-image:inherit;background-size:10px 10px;transition:height .7s ease}
+.sq.empty .fill{background-color:var(--bg)}
+.sq .qm{position:absolute;inset:0;display:grid;place-items:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;
+  font-size:clamp(30px,5vh,44px);color:var(--aim-d);transition:opacity .3s}
+.sq.add{border-style:solid;border-color:var(--good);background-color:#d9f5e2}
+.sq.add .fill{border-top-color:var(--good)}
+.sq.add{background-color:#c9f0d6}
+.sq.add .qm{opacity:0}
+.lbl{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(19px,3.4vh,26px);line-height:1.1;color:#fff;text-align:center;
+  background:linear-gradient(#5d6b86,#3d4a63);border-radius:14px;padding:6px 12px 5px;max-width:100%;
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.2),0 3px 0 rgba(0,0,0,.12)}
+.lbl.sm{font-size:clamp(16px,2.8vh,21px);padding:6px 9px 5px}
+.lbl.add{background:linear-gradient(var(--green),#2e9a4b)}
+.lbl .q{color:#ffd76a}
+.plots .mid{align-self:center;margin-bottom:34px;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(30px,5vh,42px);line-height:1;
+  color:var(--aim-d);background:var(--aim-bg);border:4px solid var(--aim);border-radius:16px;padding:4px 12px;min-width:1.5em;text-align:center}
+.plots .mid.ok{color:var(--good);background:var(--good-bg);border-color:var(--good)}
+.opts.three{grid-template-columns:repeat(3,1fr)}
+.opt.side{font-size:clamp(18px,3vh,24px);padding:clamp(12px,2.2vh,20px) 4px}
+.opt.num{font-size:clamp(24px,4.2vh,36px);padding:clamp(10px,1.9vh,18px) 6px;white-space:nowrap}
+/* 3 клас: фігури з клітинок і «яка одиниця?» */
+.area.fa{align-items:center}
+.fig{display:block;max-width:100%;height:auto}
+.fig .fl{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:15px;fill:#3d4a63}
+.fig .fq{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:19px;fill:var(--aim-d)}
+.qbig{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(44px,8vh,64px);line-height:1;color:var(--aim-d)}
+.qbig.ok{color:var(--good)}
+.pickbox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0}
+.pickbox .sit{font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:clamp(17px,2.8vh,21px);line-height:1.3;text-align:center;color:#1e3a6b;padding:0 8px}
+.opt.word{font-size:clamp(20px,3.4vh,28px)}
+.task.long{font-size:clamp(15px,2.4vh,18px)}
+.pic{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.shp{width:min(60vw,210px);height:auto;display:block}
+.shp.ok{filter:drop-shadow(0 0 6px rgba(55,178,111,.55))}
+.eqline{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(40px,7.5vh,60px);line-height:1.15;text-align:center;color:#2c2b3a;white-space:nowrap}
+.xbox{display:inline-block;min-width:1.15em;padding:0 .14em;margin:0 .04em;border-radius:.2em;background:#ffe4c7;border:4px solid #ff8a1f;color:#c2560f;line-height:1.05}
+.vx{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;padding:0 .04em}
+.xbox .vx{font-size:1.05em}
+.xbox.ok{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.prow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;font-size:24px;margin-bottom:6px}
+.prow .op{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:28px;color:#4a4960}
+.prow .ap{display:flex;flex-wrap:wrap;max-width:140px;justify-content:center}
+.prow .ap.gone{opacity:.35;text-decoration:line-through}
+.prow .box{display:inline-flex;align-items:center;gap:2px;padding:4px 8px;border:3px dashed #ff8a1f;border-radius:12px;background:#fff4e4}
+.prow .box b{font-weight:400}.prow .box .qq{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;color:var(--aim-d)}
+.exline{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(34px,6.4vh,52px);line-height:1.15;text-align:center;color:#2c2b3a;white-space:nowrap}
+.exline.sm{font-size:clamp(26px,5vh,40px)}
+.exline .q{display:inline-block;min-width:1.1em;padding:0 .12em;border-radius:.2em;background:var(--aim-bg);border:4px solid var(--aim);color:var(--aim-d)}
+.exline .q.ok{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.cmprow{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(17px,5.2vw,24px);color:#2c2b3a}
+.cmprow .emid{font-size:22px;padding:0 10px;margin:0}
+.emid{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:30px;color:var(--aim-d);background:var(--aim-bg);border:4px solid var(--aim);border-radius:14px;padding:2px 14px;margin:2px auto}
+.emid.ok{color:var(--good);background:var(--good-bg);border-color:var(--good)}
+.steps{margin-top:8px;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:clamp(17px,2.8vh,21px);color:#1e3a6b;text-align:left}
+.steps div{padding:2px 0}
+.grps{display:grid;gap:8px;width:100%;max-width:340px}
+.grps.k2{grid-template-columns:repeat(2,1fr)}.grps.k3{grid-template-columns:repeat(3,1fr)}.grps.k4{grid-template-columns:repeat(2,1fr)}
+.grp{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:1px;min-height:50px;padding:6px;border:3px dashed #d9cfbb;border-radius:14px;font-size:21px;line-height:1.1}
+.grp i{font-style:normal}
+.grp b{font-family:'Fredoka','Nunito',sans-serif;font-size:30px;color:var(--aim-d)}
+.grp.hl{border-style:solid;border-color:var(--good);background:var(--good-bg)}
+.grp.gone i{opacity:.3}
+.pcap{font-weight:800;font-size:12px;color:var(--soft)}
+.cmp{display:flex;align-items:center;justify-content:center;gap:14px;width:100%}
+.cmpc{background:#fff7ea;border:3px solid #ffa94d;border-radius:18px;padding:10px 14px;text-align:center;min-width:96px}
+.cmpc.r{background:#f6ecfc;border-color:#cc5de8}
+.cf{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:44px;line-height:1}
+.cn{font-weight:800;font-size:17px;color:#3d4a63}
+.cv{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:20px;color:var(--good)}
+.cmp .mid{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:34px;color:var(--aim-d);background:var(--aim-bg);border:4px solid var(--aim);border-radius:16px;padding:4px 12px;min-width:1.4em;text-align:center}
+.cmp .mid.ok{color:var(--good);background:var(--good-bg);border-color:var(--good)}
+.chart{width:100%;max-width:360px;margin:0 auto;font-family:'Nunito',sans-serif}
+.ch-title{text-align:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:16px;color:#1e3a6b;margin-bottom:6px}
+.pr{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:10px;border-bottom:1px dashed #ece3d2}
+.pr.hl{background:var(--good-bg)}
+.pl{flex:0 0 100px;font-weight:800;font-size:13px;color:#3d4a63;white-space:nowrap}
+.pi{flex:1;display:flex;flex-wrap:wrap;gap:1px;font-size:20px;line-height:1.15}
+.pi i{font-style:normal}
+.pv{font-family:'Fredoka','Nunito',sans-serif;color:var(--good);font-size:18px}
+.ch-key{text-align:right;font-weight:800;font-size:12px;color:var(--soft);margin-top:5px}
+.ch-table{border-collapse:collapse;margin:0 auto;min-width:220px;font-size:16px}
+.ch-table th,.ch-table td{border:2px solid #ece3d2;padding:5px 12px}
+.ch-table th{background:#f6f0e2;font-family:'Fredoka','Nunito',sans-serif;font-size:14px;color:var(--soft)}
+.ch-table td.tv{text-align:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:20px}
+.ch-table tr.hl td{background:var(--good-bg);color:var(--good)}
+.bars{width:100%;height:auto;display:block}
+.bars .gl{stroke:rgba(44,43,58,.13);stroke-width:1}
+.bars .ax{stroke:#3d4a63;stroke-width:2}
+.bars .yl{font-size:10px;fill:#6b6a7d;font-weight:700}
+.bars .xl{font-size:17px}
+.bars .bar{stroke-width:2}
+.bars .b0{fill:#ffb3a7;stroke:#ff6b6b}.bars .b1{fill:#ffd79e;stroke:#ffa94d}.bars .b2{fill:#a9e5b4;stroke:#51cf66}.bars .b3{fill:#a6d4fb;stroke:#4dabf7}
+.bars .bar.hl{stroke:var(--good);stroke-width:4}
+.bars .bv{font-size:14px;font-weight:800;fill:var(--good)}
+.ch-leg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;font-weight:800;font-size:12px;color:#3d4a63;margin-top:2px}
+.opt.word{font-size:clamp(17px,2.9vh,22px)}
+.pickbox .emo{font-size:clamp(56px,10vh,84px);line-height:1}
+/* ══ ГОДИННИК ══ */
+.clk{width:min(62vw,clamp(150px,30vh,250px));height:auto;display:block}
+.clk.md{width:min(50vw,clamp(120px,22vh,200px))}
+.opts.one .opt.word{font-size:clamp(15px,2.5vh,19px);padding:clamp(8px,1.4vh,12px) 8px}
+.clk.sm{width:min(40vw,clamp(110px,21vh,165px))}
+.clk.mini{width:100%;max-width:min(32vw,clamp(86px,15vh,130px))}
+.clk .face{fill:#fff;stroke:#3d4a63;stroke-width:3;transition:fill .4s,stroke .4s}
+.clk.ok .face{stroke:var(--good);fill:#f1fbf4}
+.clk .tk{stroke:#a7aec0;stroke-width:1}
+.clk .tk.b{stroke:#3d4a63;stroke-width:2.6}
+.clk .nm{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:13px;fill:#2c2b3a;text-anchor:middle;dominant-baseline:central}
+.clk .hl{font-family:'Nunito',sans-serif;font-size:9px;font-weight:800;fill:#1c9db5;text-anchor:middle;dominant-baseline:central}
+.clk .hh,.clk .mh{transform-origin:60px 60px;transition:transform 1.6s ease}
+.clk .hh line{stroke:#e8590c;stroke-width:6.5;stroke-linecap:round}
+.clk .mh line{stroke:#1e3a6b;stroke-width:3.6;stroke-linecap:round}
+.clk .pin{fill:#2c2b3a}
+.digi{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(26px,4.6vh,38px);line-height:1.15;color:#1e3a6b;background:#eef4ff;border:3px solid #bcd3f5;border-radius:14px;padding:2px 16px;letter-spacing:1px}
+.digi.ok{color:var(--good);background:var(--good-bg);border-color:var(--good)}
+.digi.big{font-size:clamp(46px,8.5vh,68px);padding:6px 22px}
+.say{font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:clamp(18px,3vh,24px);color:#1e3a6b;text-align:center;padding:0 8px}
+.say.big{font-size:clamp(26px,4.8vh,38px);padding:18px 8px}
+.bigq{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(28px,5.6vh,46px);white-space:nowrap;padding:14px 0}
+.bigq .q{color:var(--aim-d);background:var(--aim-bg);border-radius:.18em;padding:0 .2em}
+.bigq .okv{color:var(--good)}
+.two{display:flex;gap:12px;justify-content:center}
+.two>div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.two .cap{font-weight:800;font-size:13px;color:var(--soft)}
+.opts.one{grid-template-columns:1fr}
+.opt.clko{padding:6px;display:flex;justify-content:center;align-items:center}
+@media (max-width:380px){.bigq{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ══════ СТАРТ ══════ -->
+  <section id="start" class="screen on">
+    <div class="start-top">
+      <button class="iconbtn" type="button" onclick="exitPage()" title="Назад" aria-label="Назад">←</button>
+    </div>
+    <div class="abc-blocks">
+      <div class="ab" data-o="⏰">7</div><div class="ab" data-o="🕐">:</div><div class="ab" data-o="⭐">4</div><div class="ab" data-o="🕒">5</div><div class="ab" data-o="🌙">?</div>
+    </div>
+    <h1>Годинник і хвилини</h1>
+    <p class="start-sub">котра година? · 10 рівнів</p>
+    <p class="rhyme" id="startRhyme">Довга стрілка хвилини рахує,<br>коротка — години показує!</p>
+    <div class="done-card" id="startDone">
+      <span class="dc-ic">🏆</span>
+      <div><div class="dc-got" id="doneGot">Тренажер пройдено!</div>
+        <div class="dc-go" id="doneGo">Вирушай за новими досягненнями!</div></div>
+    </div>
+    <div class="start-hero">
+      <img src="../img/tr/hodynnyk.webp" alt="" onerror="this.closest('.start-hero').style.display='none'">
+    </div>
+    <div class="start-btns">
+      <button class="big-btn" type="button" onclick="goMap()">Грати ▶</button>
+    </div>
+    <div class="prog-card">
+      <span class="pc-ic">🌾</span>
+      <div class="pc-body">
+        <div class="pc-txt" id="startProgTxt">Пройдено 0 з 10 рівнів</div>
+        <div class="pc-bar"><span id="startProgFill"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════ КАРТА РІВНІВ ══════ -->
+  <section id="screen-map" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" type="button" onclick="goStart()" title="Назад" aria-label="Назад">←</button>
+      <div class="ttl"><b>Годинник і хвилини</b><span id="hud-lv">Пройдено 0 з 10</span></div>
+    </div>
+    <div class="map" id="map"></div>
+    <div class="map-note">Коротка стрілка показує години, довга — хвилини.<br>Довга стрілка на 1 — це 5 хв, на 2 — 10 хв, на 4 — 20 хв… Між числами — по 5 дрібних рисочок.<br>80% правильних — рівень пройдено!</div>
+  </section>
+
+  <!-- ══════ ГРА ══════ -->
+  <section id="screen-play" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" type="button" onclick="goMap()" title="Зупинити · до карти рівнів" aria-label="До карти рівнів">←</button>
+      <div class="ttl"><b id="p-title"></b><span id="p-eyebrow"></span></div>
+    </div>
+    <div class="pbar">
+      <span class="lab">Завдання <b id="p-num">1</b> з <span id="p-total">5</span></span>
+      <span class="score" id="p-score">✓ 0</span>
+    </div>
+    <div class="qbar"><i id="p-bar"></i></div>
+    <div class="hearts" id="p-hearts" aria-label="Сердечка"></div>
+    <div class="task" id="p-task"></div>
+    <div class="board" id="p-board"></div>
+    <div class="opts" id="p-opts"></div>
+  </section>
+
+  <!-- ══════ РЕЗУЛЬТАТ ══════ -->
+  <section id="done" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" type="button" onclick="goMap()" title="До карти рівнів" aria-label="До карти рівнів">←</button>
+      <div class="ttl"><b id="d-title"></b><span id="d-sub"></span></div>
+    </div>
+    <div class="done-box">
+      <div class="big" id="d-num">0</div>
+      <div class="cap">завдань без помилки</div>
+      <div class="stars" id="d-stars"></div>
+      <div id="d-super"></div>
+      <p id="d-text"></p>
+    </div>
+    <button class="big-btn green" id="d-next" type="button">Наступний рівень ▶</button>
+    <button class="big-btn" id="d-again" type="button">↻ Спробувати ще раз</button>
+    <button class="big-btn ghost" id="d-map" type="button">До карти рівнів</button>
+  </section>
+
+</div>
+
+<script src="../sk-footer.js?v=14" data-base="../" data-back="self"></script>
+
+<script>
+/* ============================================================
+   ГОДИННИК І ХВИЛИНИ (2 клас). У стилі «Дужок й порядку дій»: 10 рівнів, ❤️, варіанти відповіді.
+   Циферблат зі стрілками: рівно / пів, хвилинна стрілка (по 5 хв), чверть, хвилини до 30 і після 30,
+   час словами («двадцять хвилин на п'яту», «за чверть сьома»), «знайди годинник», точно до хвилини,
+   «котра буде через …», «скільки тривало», 1 год = 60 хв.
+   Головні пастки у варіантах: годинна стрілка вже близько до наступного числа (7:50 — це ще сьома!),
+   переплутані стрілки, число на циферблаті замість хвилин (стрілка на 4 — це 20 хв, а не 4).
+   10 рівнів; у рівні N — 5·N завдань (від 5 до 50), без таймера.
+   Рівень пройдено — 80% без помилки; кожна помилка забирає ❤️ (їх LIVES).
+   Прогрес: localStorage 'sk_game_hodynnyk' (простір sk_*, синхронізується
+   в heroes/{id}.progress). Нагорода — лише з адмінки.
+   Перевірка: node tools/klas2/verify-hodynnyk.js
+   ============================================================ */
+const LEVELS = [
+  {t:"Рівно і пів",                s:"7:00 і 7:30",       kinds:["hour"]},
+  {t:"Хвилинна стрілка",           s:"на 4 — це 20 хв",   kinds:["five"]},
+  {t:"Чверть години",              s:"7:15 і 7:45",       kinds:["quarter"]},
+  {t:"Хвилини до половини",        s:"7:10, 7:25",        kinds:["read5a"]},
+  {t:"Друга половина години",      s:"7:50 — ще сьома!",  kinds:["read5b"]},
+  {t:"Час словами",                s:"пів на восьму",     kinds:["words"]},
+  {t:"Знайди годинник",            s:"де 4:35?",          kinds:["set"]},
+  {t:"Точно до хвилини",           s:"7:43",              kinds:["read1"]},
+  {t:"Час минає",                  s:"через 25 хв",       kinds:["later","dur"]},
+  {t:"Майстер годинника",          s:"усе разом",         kinds:["hour","five","quarter","read5a","read5b","words","set","read1","later","dur"]},
+];
+const LIVES = 5;                                       // сердечок на рівень
+const QN = i => 5*(i+1);                               // 5, 10, … 50 завдань
+/* пороги: 1★ — 80%, 2★ — 90%, 3★ — майже без помилок (1 на 20) */
+function need(i){ const n=QN(i); return [Math.ceil(n*0.8), n-Math.floor(n/10), n-Math.floor(n/20)]; }
+function starCount(i, v){ const t=need(i); return v>=t[2]?3:v>=t[1]?2:v>=t[0]?1:0; }
+function starStr(k){ let s=""; for(let i=0;i<3;i++) s += `<span class="${i<k?"":"off"}" aria-hidden="true">★</span>`; return `<span role="img" aria-label="${k} з 3 зірок">${s}</span>`; }   /* QA 11.12, баг 12: читачі екрана чули «★★★» за будь-якої кількості */
+
+/* ==GEN== — чисті функції (їх перевіряє tools/klas2/verify-hodynnyk.js) */
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pick = a => a[rnd(0,a.length-1)];
+const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(p=>p[1]);
+const fmt = n => String(n);
+const hn = h => ((h - 1) % 12 + 12) % 12 + 1;          // 13 → 1, 0 → 12
+const tm = (h, m) => `${h}:${String(m).padStart(2, "0")}`;
+/* порядкові: [називний — «сьома», знахідний — «на сьому»] */
+const ORD = [null,["перша","першу"],["друга","другу"],["третя","третю"],["четверта","четверту"],["п'ята","п'яту"],["шоста","шосту"],
+             ["сьома","сьому"],["восьма","восьму"],["дев'ята","дев'яту"],["десята","десяту"],["одинадцята","одинадцяту"],["дванадцята","дванадцяту"]];
+const MIN = { 5:"п'ять", 10:"десять", 20:"двадцять", 25:"двадцять п'ять" };
+/* час словами (хвилини кратні 5): 7:00 «рівно сьома», 7:30 «пів на восьму», 7:15 «чверть на восьму»,
+   7:45 «за чверть восьма», 7:20 «двадцять хвилин на восьму», 7:50 «за десять хвилин восьма» */
+function words(h, m){
+  const nx = hn(h + 1);
+  if(m === 0)  return `рівно ${ORD[h][0]}`;
+  if(m === 30) return `пів на ${ORD[nx][1]}`;
+  if(m === 15) return `чверть на ${ORD[nx][1]}`;
+  if(m === 45) return `за чверть ${ORD[nx][0]}`;
+  if(m < 30)   return `${MIN[m]} хвилин на ${ORD[nx][1]}`;
+  return `за ${MIN[60 - m]} хвилин ${ORD[nx][0]}`;
+}
+const okT = (h, m) => Number.isInteger(h) && Number.isInteger(m) && h >= 1 && h <= 12 && m >= 0 && m <= 59;
+/* варіанти часу: правильний + пастки [[h,m]…], добір — ±5 хв, ±1 год */
+function timeOpts(h, m, traps, n){
+  n = n || 4;
+  const ans = tm(h, m), out = [];
+  const add = ([a, b]) => { if(okT(a, b)){ const t = tm(a, b); if(t !== ans && !out.includes(t) && out.length < n - 1) out.push(t); } };
+  shuffle(traps).forEach(add);
+  [[h, m + 5], [h, m - 5], [hn(h + 1), m], [hn(h - 1), m], [h, m + 10], [h, m - 10]].forEach(add);
+  let g = 0; while(out.length < n - 1 && g++ < 60) add([rnd(1, 12), 5*rnd(0, 11)]);
+  return shuffle([ans, ...out]);
+}
+function numOpts(ans, traps){
+  const ok = x => Number.isInteger(x) && x >= 0 && x <= 200 && x !== ans;
+  const out = [];
+  const add = x => { if(ok(x) && !out.includes(x) && out.length < 3) out.push(x); };
+  shuffle(traps).slice(0, 2).forEach(add);
+  shuffle(traps).forEach(add);
+  [ans+5, ans-5, ans+10, ans-10, ans+1, ans-1].forEach(add);
+  let g = 0; while(out.length < 3 && g++ < 60) add(ans + rnd(1, 9));
+  return shuffle([ans, ...out]);
+}
+/* типові помилки читання годинника */
+function readTraps(h, m){
+  const t = [];
+  if(m >= 30) t.push([hn(h + 1), m]);                  // годинна вже біля наступного числа
+  if(m > 0 && m < 30) t.push([hn(h - 1), m]);
+  if(m % 5 === 0) t.push([h, m / 5]);                  // число на циферблаті замість хвилин: 7:04 замість 7:20
+  if(m % 5 === 0) t.push([m === 0 ? 12 : m / 5, (h % 12) * 5]);   // переплутані стрілки
+  if(m > 0) t.push([h, 60 - m]);                       // рахує в інший бік
+  return t;
+}
+const EVENTS = [   // [назва, почався, закінчився, тривав]
+  ["Урок", "почався", "закінчився", "тривав", "урок"],
+  ["Мультфільм", "почався", "закінчився", "тривав", "мультфільм"],
+  ["Тренування", "почалося", "закінчилося", "тривало", "тренування"],
+  ["Прогулянка", "почалася", "закінчилася", "тривала", "прогулянка"],
+  ["Футбольний матч", "почався", "закінчився", "тривав", "матч"],
+  ["Концерт", "почався", "закінчився", "тривав", "концерт"],
+];
+const C = (h, m, o) => Object.assign({ h, m }, o || {});
+function gen(kind){
+  const h = rnd(1, 12);
+  switch(kind){
+    case "hour": {
+      const m = pick([0, 30]);
+      return { kind, mode:"pick", clock:C(h, m), ans:tm(h, m), choices:timeOpts(h, m, m ? [[hn(h + 1), 30], [h, 0], [hn(h + 1), 0], [6, (h % 12) * 5]] : [[h, 30], [12, (h % 12) * 5], [hn(h + 1), 0]]),
+               task:"Котра година на годиннику?",
+               full: m ? `Хвилинна стрілка на 6 — пів години. Годинна між ${h} і ${hn(h + 1)}: ${tm(h, m)}, пів на ${ORD[hn(h + 1)][1]}` : `Хвилинна стрілка на 12, годинна — на ${h}: рівно ${tm(h, 0)}` };
+    }
+    case "five": {
+      const m = 5*rnd(1, 11), k = m / 5;
+      return { kind, mode:"num", clock:C(h, m, { hint:true }), ans:m, opts:numOpts(m, [k, m + 5, m - 5, 60 - m, k*10]),
+               task:"Скільки хвилин показує хвилинна (довга) стрілка?", full:`Стрілка на ${k}: ${k} · 5 = ${m} хв` };
+    }
+    case "quarter": {
+      const m = pick([15, 45]);
+      return { kind, mode:"pick", clock:C(h, m), ans:tm(h, m), choices:timeOpts(h, m, [...readTraps(h, m), [h, 60 - m], [h, m === 15 ? 3 : 9]]),
+               task:"Котра година на годиннику?",
+               full: m === 15 ? `15 хв — це чверть години: ${tm(h, 15)}, чверть на ${ORD[hn(h + 1)][1]}` : `До повної години лишилося 15 хв: ${tm(h, 45)}, за чверть ${ORD[hn(h + 1)][0]}` };
+    }
+    case "read5a": case "read5b": {
+      const m = kind === "read5a" ? pick([5, 10, 20, 25]) : pick([35, 40, 50, 55]);
+      return { kind, mode:"pick", clock:C(h, m, { hint: kind === "read5a" }), ans:tm(h, m), choices:timeOpts(h, m, readTraps(h, m)),
+               task:"Котра година на годиннику?",
+               full: m < 30 ? `Хвилинна на ${m / 5}: ${m} хв. Годинна щойно пройшла ${h} — це ${tm(h, m)}`
+                            : `Хвилинна на ${m / 5}: ${m} хв. Годинна ще НЕ дійшла до ${hn(h + 1)} — це ${tm(h, m)}` };
+    }
+    case "words": {
+      const m = 5*rnd(0, 11);
+      if(Math.random() < 0.55){
+        const w = words(h, m), tr = [[hn(h + 1), m], [hn(h - 1), m]];
+        if(m > 30) tr.push([hn(h + 1), 60 - m], [h, 60 - m]);
+        return { kind, mode:"pick", clock:C(h, m), hideClock:true, say:w, ans:tm(h, m), choices:timeOpts(h, m, tr),
+                 task:`Як записати цифрами: «${w}»?`, full:`«${w}» — це ${tm(h, m)}` };
+      }
+      const right = words(h, m), ch = new Set([right]);
+      [[hn(h - 1), m], [hn(h + 1), m], m ? [h, 60 - m] : [h, 30], [h, (m + 30) % 60]].forEach(([a, b]) => { if(ch.size < 3 && okT(a, b) && b % 5 === 0) ch.add(words(a, b)); });
+      return { kind, mode:"pick", clock:C(h, m), digital:true, ans:right, choices:shuffle([...ch]), words:true,
+               task:`Як сказати словами ${tm(h, m)}?`, full:`${tm(h, m)} — «${right}»` };
+    }
+    case "set": {
+      const m = 5*rnd(1, 11);
+      return { kind, mode:"pick", clock:null, ans:tm(h, m), choices:timeOpts(h, m, readTraps(h, m)), clocks:true,
+               task:`Який годинник показує ${tm(h, m)}?`, full:`${tm(h, m)}: довга стрілка на ${m / 5}, коротка — ${m < 30 ? "щойно пройшла " + h : "ще перед " + hn(h + 1)}` };
+    }
+    case "read1": {
+      let m; do{ m = rnd(1, 59); }while(m % 5 === 0);
+      const b5 = m - m % 5;
+      return { kind, mode:"pick", clock:C(h, m, { ticks:true }), ans:tm(h, m), choices:timeOpts(h, m, [[h, m + 1], [h, m - 1], [h, m + 5], [h, m - 5], [h, 60 - m], m >= 30 ? [hn(h + 1), m] : [hn(h - 1), m]]),
+               task:"Котра година? Лічи дрібні рисочки!",
+               full:`Хвилинна пройшла ${b5 / 5 || 12} (${b5} хв) і ще ${m - b5} рисочк${m - b5 === 1 ? "у" : "и"}: ${b5} + ${m - b5} = ${m} хв → ${tm(h, m)}` };
+    }
+    case "later": {
+      const m = 5*rnd(0, 11), d = pick([5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60]), fwd = Math.random() < 0.6;
+      const t0 = h*60 + m, t1 = fwd ? t0 + d : t0 - d, m1 = ((t1 % 60) + 60) % 60;
+      const hh = Math.floor(((t1 % 720) + 720) % 720 / 60), H1 = hh === 0 ? 12 : hh;
+      const dt = d === 60 ? "1 годину" : `${d} хвилин`;
+      const tr = fwd ? [[h, m1], [hn(H1 + 1), m1], [H1, (m1 + 10) % 60]] : [[h, m1], [hn(H1 - 1), m1], [H1, (m1 + 50) % 60]];
+      return { kind, mode:"pick", clock:C(h, m), digital:true, move:fwd ? d : -d, ans:tm(H1, m1), choices:timeOpts(H1, m1, tr), h1:H1, m1,
+               task: fwd ? `Зараз ${tm(h, m)}. Котра година буде через ${dt}?` : `Зараз ${tm(h, m)}. Котра година була ${dt} тому?`,
+               full:`${tm(h, m)} ${fwd ? "+" : "−"} ${d} хв = ${tm(H1, m1)}` };
+    }
+    case "dur": {
+      if(Math.random() < 0.6){
+        const m = 5*rnd(0, 11), d = 5*rnd(2, 11), ev = pick(EVENTS);
+        const t1 = h*60 + m + d, hh = Math.floor((t1 % 720) / 60), H1 = hh === 0 ? 12 : hh, m1 = t1 % 60;
+        const raw = Math.abs(m1 - m), dec = (H1*100 + m1) - (h*100 + m);
+        return { kind, mode:"num", clock:C(h, m), clock2:C(H1, m1), ans:d, opts:numOpts(d, [raw, dec, d + 5, d - 5, 60 - d]),
+                 task:`${ev[0]} ${ev[1]} о ${tm(h, m)}, а ${ev[2]} о ${tm(H1, m1)}. Скільки хвилин ${ev[3]} ${ev[4]}?`,
+                 full: m1 >= m ? `${m1} − ${m} = ${d} хв` : `до ${tm(H1, 0)} — ${60 - m} хв, ще ${m1} хв: ${60 - m} + ${m1} = ${d} хв` };
+      }
+      const f = pick(["h+", "back", "half", "quarter", "two"]);
+      if(f === "h+"){ const k = 5*rnd(1, 11); return { kind, mode:"num", clock:null, big:`1 год ${k} хв = ? хв`, ans:60 + k, opts:numOpts(60 + k, [1 + k, 100 + k, 10 + k, 60 - k]), task:"1 година = 60 хвилин. Скільки це хвилин?", full:`60 + ${k} = ${60 + k} хв` }; }
+      if(f === "back"){ const k = 5*rnd(1, 11); return { kind, mode:"num", clock:null, big:`${60 + k} хв = 1 год ? хв`, ans:k, opts:numOpts(k, [60 + k, k + 10, 60 - k, 2*k]), task:"1 година = 60 хвилин. Скільки хвилин лишиться?", full:`${60 + k} − 60 = ${k} хв` }; }
+      if(f === "half") return { kind, mode:"num", clock:null, big:"пів години = ? хв", ans:30, opts:numOpts(30, [50, 15, 60, 20]), task:"Скільки хвилин у пів години?", full:"60 : 2 = 30 хв" };
+      if(f === "quarter") return { kind, mode:"num", clock:null, big:"чверть години = ? хв", ans:15, opts:numOpts(15, [25, 30, 4, 45]), task:"Скільки хвилин у чверті години?", full:"60 : 4 = 15 хв" };
+      return { kind, mode:"num", clock:null, big:"2 год = ? хв", ans:120, opts:numOpts(120, [60, 200, 100, 90]), task:"1 година = 60 хвилин. Скільки хвилин у 2 годинах?", full:"60 + 60 = 120 хв" };
+    }
+  }
+}
+/* ==/GEN== */
+
+/* стан гравця (дзеркалиться у localStorage) */
+const S = { unlocked:0, done:Array(10).fill(false), best:Array(10).fill(0) };
+const S0 = JSON.stringify(S);   // порожній стан
+let bootOwner = null;          // чий прогрес лежав на пристрої до входу
+try{ bootOwner = localStorage.getItem("sk_active_child"); }catch(e){}
+const LS_KEY = "sk_game_hodynnyk";
+const PRIZE_KEY = "sk_hodynnyk_prize_v1";
+function readInto(S){        // S — тимчасовий стан, не глобальний
+  try{
+    const o = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+    if(o && typeof o === "object"){
+      S.unlocked = Math.min(9, Math.max(0, o.unlocked|0));
+      S.done = Array.isArray(o.done) && o.done.length===10 ? o.done.map(Boolean) : Array(10).fill(false);
+      S.best = Array.isArray(o.best) && o.best.length===10 ? o.best.map(v=>v|0) : Array(10).fill(0);
+    }
+  }catch(e){}
+}
+/* Прогрес лише росте: пройдений рівень, рекорд і відчинені рівні не «відкочуються».
+   Раніше readLS() заміняв стан копією з localStorage, а save() (і на pagehide)
+   затирав localStorage станом сторінки. Застаріла копія — з хмари після
+   pullLocal (напр. Android перезавантажив вкладку) чи з іншої вкладки цієї ж
+   гри — стирала щойно пройдений рівень. Тепер обидва кроки зливають. */
+function mergeProg(a, b){
+  if(!b) return;
+  const n = a.done.length;
+  for(let i=0;i<n;i++){
+    if(b.done && b.done[i]) a.done[i] = true;
+    if(a.best && b.best){
+      const x = b.best[i], y = a.best[i];
+      if(x > y) a.best[i] = x;
+    }
+  }
+  if((b.unlocked|0) > a.unlocked) a.unlocked = b.unlocked|0;
+  for(let i=0;i<n-1;i++) if(a.done[i] && a.unlocked < i+1) a.unlocked = i+1;   // пройдений відчиняє наступний
+  if(b.month && typeof b.month === "object"){
+    a.month = a.month || {};
+    for(const k in b.month) if((b.month[k]|0) > (a.month[k]|0)) a.month[k] = b.month[k];
+  }
+}
+function parseLS(){
+  try{ if(localStorage.getItem(LS_KEY) == null) return null; }catch(e){ return null; }
+  const t = JSON.parse(S0); readInto(t); return t;
+}
+function readLS(){ mergeProg(S, parseLS()); }
+function save(){
+  mergeProg(S, parseLS());   // не затираємо новіший прогрес з іншої вкладки / з хмари
+  const cur = parseLS(); if(cur && JSON.stringify(cur) === JSON.stringify(S)) return;
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+  try{ if(window.SK && SK.pushLocal) SK.pushLocal().catch(()=>{}); }catch(e){}
+}
+function doneCount(){ return S.done.filter(Boolean).length; }
+
+const $ = id => document.getElementById(id);
+
+/* ---------- циферблат ----------
+   стрілки — <g> з CSS-поворотом навколо центру (60,60): «через 25 хв» крутить їх уперед */
+const vx = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const parseT = s => { const [h, m] = s.split(":").map(Number); return { h, m }; };
+const ang = c => ({ m: c.m*6, h: (c.h % 12)*30 + c.m*0.5 });
+function clockSVG(c, o){
+  o = o || {};
+  const a = ang(c), hint = c.hint && !o.mini;
+  let s = `<svg class="clk${o.cls ? " " + o.cls : ""}"${o.id ? ` id="${o.id}"` : ""} viewBox="${hint ? "-13 -13 146 146" : "0 0 120 120"}" aria-hidden="true">`;
+  s += `<circle class="face" cx="60" cy="60" r="57"/>`;
+  for(let i = 0; i < 60; i++){
+    const big = i % 5 === 0, t = i*Math.PI/30, r1 = big ? 47 : 51, r2 = 54;
+    s += `<line class="tk${big ? " b" : ""}" x1="${(60 + Math.sin(t)*r1).toFixed(1)}" y1="${(60 - Math.cos(t)*r1).toFixed(1)}" x2="${(60 + Math.sin(t)*r2).toFixed(1)}" y2="${(60 - Math.cos(t)*r2).toFixed(1)}"/>`;
+  }
+  for(let k = 1; k <= 12; k++){
+    const t = k*Math.PI/6;
+    s += `<text class="nm" x="${(60 + Math.sin(t)*39).toFixed(1)}" y="${(60 - Math.cos(t)*39).toFixed(1)}">${k}</text>`;
+    if(hint) s += `<text class="hl" x="${(60 + Math.sin(t)*65).toFixed(1)}" y="${(60 - Math.cos(t)*65).toFixed(1)}">${k === 12 ? "00" : k*5}</text>`;
+  }
+  s += `<g class="hh" style="transform:rotate(${a.h}deg)"><line x1="60" y1="64" x2="60" y2="33"/></g>`;
+  s += `<g class="mh" style="transform:rotate(${a.m}deg)"><line x1="60" y1="66" x2="60" y2="14"/></g>`;
+  s += `<circle class="pin" cx="60" cy="60" r="4"/></svg>`;
+  return s;
+}
+function boardHTML(e, solved){
+  let h;
+  if(e.big) h = `<div class="bigq">${e.big.replace("?", solved ? `<b class="okv">${e.ans}</b>` : `<b class="q">?</b>`)}</div>`;
+  else if(e.clocks) h = solved ? `${clockSVG(parseT(e.ans), { cls:"ok" })}<div class="digi ok">${e.ans}</div>` : `<div class="digi big">${e.ans}</div>`;
+  else if(e.say) h = solved ? `<div class="say">«${vx(e.say)}»</div>${clockSVG(e.clock, { cls:"ok" })}<div class="digi ok">${e.ans}</div>` : `<div class="say big">«${vx(e.say)}»</div>`;
+  else if(e.clock2) h = `<div class="two"><div>${clockSVG(e.clock, { cls:"sm" + (solved ? " ok" : "") })}<span class="cap">початок · ${tm(e.clock.h, e.clock.m)}</span></div>` +
+                        `<div>${clockSVG(e.clock2, { cls:"sm" + (solved ? " ok" : "") })}<span class="cap">кінець · ${tm(e.clock2.h, e.clock2.m)}</span></div></div>` +
+                        (solved ? `<div class="digi ok">${e.ans} хв</div>` : "");
+  else {
+    h = clockSVG(e.clock, { cls: (e.digital ? "md " : "") + (solved ? "ok" : ""), id:"bigclk" });
+    if(e.digital) h += `<div class="digi" id="bigdigi">${tm(e.clock.h, e.clock.m)}</div>`;
+    else if(solved) h += `<div class="digi ok">${e.kind === "five" ? e.ans + " хв" : vx(e.ans)}</div>`;
+  }
+  return `<div class="pic">${h}</div>`;
+}
+
+/* ---------- гра ---------- */
+let L = 0, qi = 0, correct = 0, ex = null, exErr = false, busy = true;
+let Q = null;        // {ans, lo, hi, task, opts?}
+let run = 0;         // «покоління» гри — скасовує відкладені кроки після виходу
+let lives = LIVES;   // сердечка, що лишилися на рівні
+let lastKey = "";
+
+function later(fn, ms){ const id = run; setTimeout(() => { if(id === run) fn(); }, ms); }
+
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); window.scrollTo(0,0); }
+function curScreen(){ const s=document.querySelector(".screen.on"); return s?s.id:"start"; }
+function exitPage(){
+  if(window.skGoBackSmart) skGoBackSmart("tests.html"); else location.href="../index.html#tests";
+}
+function stopRound(){ run++; busy = true; }
+function goStart(){ refreshStart(); show("start"); }
+function goMap(){ stopRound(); drawMap(); show("screen-map"); }
+/* «Назад» у футері — на крок: гра/результат → карта → старт → вихід */
+function stepBack(){ const c=curScreen(); if(c==="screen-play"||c==="done") goMap(); else if(c==="screen-map") goStart(); else exitPage(); }
+
+function refreshStart(){
+  const n=doneCount();
+  $("startProgTxt").textContent = n>=10 ? "🎉 Усі 10 рівнів пройдено!" : ("Пройдено "+n+" з 10 рівнів");
+  $("startProgFill").style.width = Math.round(n/10*100)+"%";
+  if(window.skReportProgress) skReportProgress(n, 10);   // прогрес для картки в «Навчанні»
+  const p = window.SKPRIZE ? SKPRIZE.summary(PRIZE_KEY) : null;
+  $("startDone").classList.toggle("on", !!p);
+  $("startRhyme").style.display = p ? "none" : "";       // замість віршика — нагорода
+  if(!p) return;
+  const t=SKPRIZE.doneText(p, "«Годинник і хвилини» пройдено — нагороду отримано!");
+  $("doneGot").textContent=t.got; $("doneGo").textContent=t.go;
+}
+
+/* ---------- карта рівнів ---------- */
+function drawMap(){
+  $("hud-lv").textContent = "Пройдено "+doneCount()+" з 10";
+  $("map").innerHTML = "";
+  LEVELS.forEach((lv,i) => {
+    const b = document.createElement("button");
+    const locked = i > S.unlocked;
+    const best = S.best[i]|0, k = starCount(i, best);
+    b.className = "lvl" + (S.done[i] ? " done" : "") + (locked ? " lock" : "");
+    const tag = locked ? "🔒 зачинено" : (best > 0 ? `рекорд ${best} з ${QN(i)}` : `${QN(i)} завдань`);
+    b.innerHTML =
+      `<span class="n">${S.done[i]?"✓ ":""}РІВЕНЬ ${i+1} · ${vx(lv.s)}</span>${vx(lv.t)}` +
+      (locked ? "" : `<span class="st">${starStr(k)}</span>`) +
+      `<span class="tag">${tag}</span>`;
+    b.disabled = locked;
+    b.onclick = () => startLevel(i);
+    $("map").appendChild(b);
+  });
+}
+
+/* ---------- запуск рівня ---------- */
+function startLevel(i){
+  if(window.SKTR) SKTR.start(LS_KEY, i, LEVELS[i] && (LEVELS[i].t || LEVELS[i].title));   // журнал спроб для звіту батькам
+  stopRound();
+  L = i; qi = 0; correct = 0; lastKey = "";
+  lives = LIVES;
+  drawHearts();
+  $("p-title").innerHTML = vx(LEVELS[i].t);
+  $("p-eyebrow").textContent = `Рівень ${i+1} з 10 · ${QN(i)} завдань`;
+  $("p-total").textContent = QN(i);
+  $("p-board").className = "board vh";
+  show("screen-play");
+  busy = false;
+  nextEx();
+}
+function updateHud(){
+  $("p-num").textContent = Math.min(qi+1, QN(L));
+  $("p-score").textContent = "✓ " + correct;
+  $("p-bar").style.width = (qi / QN(L) * 100).toFixed(1) + "%";
+}
+function drawHearts(lost){
+  let s = "";
+  for(let k=0;k<LIVES;k++) s += `<span class="${k<lives?"":"off"}${k===lives&&lost?" lost":""}">❤️</span>`;
+  $("p-hearts").innerHTML = s;
+}
+
+function nextEx(){
+  for(let t=0;t<20;t++){
+    ex = gen(pick(LEVELS[L].kinds));
+    const key = ex.kind+":"+ex.task;
+    if(key !== lastKey){ lastKey = key; break; }
+  }
+  exErr = false;
+  updateHud();
+  ask();
+}
+function ask(){
+  const e = ex;
+  $("p-board").innerHTML = boardHTML(e, false);
+  if(e.mode === "pick")
+    Q = { ans:e.ans, task:e.task, opts:e.choices.map(u => ({ v:u, t:u, html: e.clocks ? clockSVG(Object.assign(parseT(u), {}), { cls:"mini" }) : "" })),
+          cls: e.clocks ? "" : e.words ? " one" : "", btn: e.clocks ? " clko" : e.words ? " word" : " num" };
+  else Q = { ans:e.ans, nums:e.opts, task:e.task, cls:"", btn:" num" };
+  $("p-task").innerHTML = `<span>${vx(Q.task)}</span>`; $("p-task").className = "task" + (Q.task.length > 60 ? " long" : "");
+  drawOpts();
+  busy = false;
+}
+function drawOpts(){
+  const was = [...$("p-opts").children].map(b => b.textContent).join();
+  let vs;
+  if(Q.opts) vs = Q.opts;
+  else for(let t=0;t<12;t++){ vs = shuffle(Q.nums).map(v=>({v, t:fmt(v)})); if(vs.map(o=>o.t).join() !== was) break; }
+  $("p-opts").className = "opts" + Q.cls;
+  $("p-opts").innerHTML = "";
+  vs.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "opt" + Q.btn; b.type = "button";
+    if(o.html){ b.innerHTML = o.html; b.setAttribute("aria-label", o.t); } else b.textContent = o.t;
+    b.onclick = () => tapOpt(b, o.v);
+    $("p-opts").appendChild(b);
+  });
+}
+function lockOpts(){ [...$("p-opts").children].forEach(b => b.disabled = true); }
+
+function tapOpt(btn, val){
+  if(busy) return;
+  busy = true; lockOpts();
+  if(val === Q.ans){
+    btn.classList.add("ok");
+    later(advance, 300);
+  }else{
+    // відповідь не підказуємо — червона кнопка, пауза, нові варіанти
+    exErr = true; lives--;
+    if(window.SKTR) SKTR.wrong(typeof ex!=="undefined"?ex:null, typeof Q!=="undefined"?Q:null, typeof val!=="undefined"?val:(typeof v!=="undefined"?v:null));
+    btn.classList.add("no");
+    drawHearts(true);
+    $("p-task").className = "task no";
+    if(lives === 0){
+      $("p-task").textContent = "💔 Сердечка закінчилися — починаємо спочатку!";
+      later(() => startLevel(L), 2200);
+      return;
+    }
+    $("p-task").textContent = "Ні, спробуй ще раз!";
+    later(() => {
+      $("p-task").innerHTML = `<span>${vx(Q.task)}</span>`; $("p-task").className = "task" + (Q.task.length > 60 ? " long" : "");
+      drawOpts(); busy = false;
+    }, 1100);
+  }
+}
+
+/* розв'язано: годинник зеленіє, під ним — правильний час; «через / тому» — стрілки крутяться */
+function advance(){
+  const e = ex;
+  if(e.kind === "later"){
+    const c = $("bigclk"), a = ang(e.clock);
+    c.querySelector(".mh").style.transform = `rotate(${a.m + e.move*6}deg)`;
+    c.querySelector(".hh").style.transform = `rotate(${a.h + e.move*0.5}deg)`;
+    c.classList.add("ok");
+    const d = $("bigdigi"); d.textContent = e.ans; d.classList.add("ok");
+  } else $("p-board").innerHTML = boardHTML(e, true);
+  $("p-task").innerHTML = `<span>${vx(e.full)} ✓</span>`;
+  $("p-task").className = "task" + (e.full.length > 60 ? " long" : "");
+  if(!exErr) correct++;
+  qi++;
+  if(window.SKTR) SKTR.tick(correct, qi);
+  updateHud();
+  later(() => { if(qi >= QN(L)) endLevel(); else nextEx(); }, e.kind === "later" ? 2400 : 1900);
+}
+
+/* ---------- кінець рівня ---------- */
+function endLevel(){
+  if(window.SKTR) SKTR.end(correct, QN(L));
+  busy = true;
+  const N = QN(L);
+  const isBest = correct > (S.best[L]|0);
+  if(isBest) S.best[L] = correct;
+  const pass = correct >= need(L)[0];
+  if(pass){
+    S.done[L] = true;
+    if(L === S.unlocked && L < 9) S.unlocked = L + 1;
+  }
+  save();
+  const n = doneCount();
+  if(window.skReportProgress) skReportProgress(n, 10);
+
+  const k = starCount(L, correct);
+  $("d-title").innerHTML = vx(LEVELS[L].t);
+  $("d-sub").textContent   = "Пройдено "+n+" з 10 рівнів";
+  $("d-num").innerHTML     = `${correct}<small> / ${N}</small>`;
+  $("d-stars").innerHTML   = starStr(k);
+  $("d-super").innerHTML   = correct === N ? `<span class="super">🏆 Жодної помилки!</span>` : "";
+
+  let line;
+  if(correct === N)   line = "Неймовірно! Ти справжній майстер годинника.";
+  else if(k >= 2)     line = "Чудово! Ще трішки — і буде без жодної помилки.";
+  else if(pass)       line = isBest ? "Рівень пройдено!" : "Рівень пройдено! Спробуй побити свій рекорд.";   /* баг 12: не «побий рекорд» разом із «Новий рекорд!» */
+  else                line = `Треба ${need(L)[0]} з ${N}, щоб відчинити наступний рівень. Ще раз!`;
+  if(isBest && correct > 0 && correct < N) line += " Новий рекорд! 🎉";
+  $("d-text").textContent = line;
+
+  $("d-next").classList.toggle("hide", !(S.done[L] && L < 9));
+  show("done");
+  // усі 10 рівнів пройдено → нагорода з адмінки (поп-ап + предмет в інвентар), один раз
+  if(n >= 10){
+    if(window.SKPRIZE && !SKPRIZE.summary(PRIZE_KEY))
+      SKPRIZE.claim({key:PRIZE_KEY, href:"hodynnyk.html", title:"Усі рівні пройдено!", onClose:refreshStart});
+    else if(window.skFinishRecord) skFinishRecord();      // зарахувати запис у «Тестах»
+  }
+}
+
+/* ---------- кнопки ---------- */
+$("d-map").onclick   = goMap;
+$("d-again").onclick = () => startLevel(L);
+$("d-next").onclick  = () => startLevel(Math.min(L+1, 9));
+const hb=$("heroBackBtn"); if(hb) hb.addEventListener("click", stepBack);
+window.addEventListener("pagehide", save);
+
+/* прогрес Героя з хмари: якщо Герой грав на іншому пристрої — підтягуємо */
+function boot(){
+  readLS(); refreshStart();
+  let n = 0;
+  (function poll(){
+    if(window.SK && window.SK.ready){
+      SK.ready.then(async () => {
+        try{
+          if(!SK.isHeroSession || !SK.isHeroSession()) return;
+          // інший Герой на цьому пристрої (один телефон на двох) — його стан не зливаємо
+          const mine = bootOwner && bootOwner === (SK._heroUid && SK._heroUid());
+          await SK.pullLocal();
+          if(!mine) Object.assign(S, JSON.parse(S0));
+          // копія з хмари старша за ту, що була на пристрої, — зливаємо й повертаємо в базу
+          const cloud = parseLS();
+          readLS(); if(!cloud || JSON.stringify(cloud) !== JSON.stringify(S)) save(); refreshStart(); if(curScreen()==="screen-map") drawMap();
+        }catch(e){}
+      });
+      return;
+    }
+    if(++n <= 60) setTimeout(poll, 100);
+  })();
+}
+boot();
+window.addEventListener("load", refreshStart);   // sk-prize.js / sk-finish.js підключено нижче
+</script>
+<script type="module" src="../firebase-config.js"></script>
+<script src="../sk-items.js?v=36"></script>
+<script src="../sk-curriculum.js?v=10"></script>
+<script src="../sk-rewards.js?v=13"></script>
+<script src="../sk-prize.js?v=6"></script>
+<script src="../sk-finish.js?v=9"></script>
+<script src="../sk-trlog.js?v=3"></script>
+</body>
+</html>

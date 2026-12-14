@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Світ навиворіт — School Kingdoms</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
+<style>
+/* Світла «пісочна» тема — як у «Вежі Логіки» та іграх «Світу навиворіт». */
+:root{
+  --ink:#2c2b3a;--soft:#6b6a7d;--paper:#fff9ef;--line:#ece3d2;--card:#fff;
+  --orange:#ffa94d;--yellow:#ffd43b;--green:#51cf66;--teal:#22b8cf;--blue:#4dabf7;--purple:#cc5de8;
+  --good:#37b26f;--good-bg:#e4f7ec;--bad:#e06666;--bad-bg:#fbe7e7;
+  --shadow:0 6px 0 rgba(44,43,58,.13);
+  --accent:#4dabf7;--accent-d:#2f8fd6;--gold:#f4c842;--nav:#8e3fb0;
+}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%; overflow:hidden;}
+body{
+  font-family:'Nunito',system-ui,sans-serif; color:var(--ink);
+  user-select:none; -webkit-user-select:none; touch-action:manipulation; overscroll-behavior:none;
+  background:#7ec4f5;
+}
+/* фон сторінки — картинка серії; після 🔄 перевороту вона теж перевертається (нагорі — нічна половина) */
+body:before{content:""; position:fixed; inset:-2%; z-index:-1; pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,250,240,.20),rgba(255,250,240,.35)), url(img/bg.webp) center/cover no-repeat;
+  transition:transform 1.3s cubic-bezier(.6,-.2,.3,1.2);}
+body.flipped:before{transform:rotate(180deg);}
+h1,.title,.pill .val,.flipBtn,.pin .lbl,.sheet .st,.opt,.play,.gateCard .gt{font-family:'Fredoka','Nunito',sans-serif;letter-spacing:.3px;}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#wrap{position:fixed; top:0; left:0; right:0;
+  bottom:calc(60px + env(safe-area-inset-bottom));
+  display:flex; flex-direction:column; max-width:640px; margin:0 auto;}
+#top{display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top) + 12px) 64px 6px 14px;}   /* праворуч — місце під «жучок» 🐞 */
+h1{font-size:22px; font-weight:700; line-height:1.1; flex:1; min-width:0; text-shadow:0 1px 0 #fff, 0 0 8px rgba(255,255,255,.9);}
+h1 small{display:block; font-family:'Nunito'; font-weight:800; font-size:12px; color:var(--soft); letter-spacing:0;}
+body.flipped h1{color:var(--nav);}
+.pill{background:#fff; border:2px solid var(--line); border-radius:14px; padding:6px 12px; font-weight:800; white-space:nowrap; box-shadow:var(--shadow); flex:none;}
+.pill .lab{color:var(--soft); font-size:11px; display:block; line-height:1;}
+.pill .val{font-size:19px; line-height:1.15; color:var(--orange);}
+
+#main{flex:1 1 auto; overflow-y:auto; padding:4px 12px 16px; display:flex; flex-direction:column; align-items:center; gap:12px; min-height:0;}
+#main > *{width:100%; max-width:480px; flex-shrink:0;}
+#intro{font-weight:800; font-size:14px; text-align:center; line-height:1.4; color:var(--soft); padding:10px 14px; background:rgba(255,253,246,.9); border:2px solid #ffe08a; border-radius:18px; box-shadow:var(--shadow);}   /* обабіч — місце під «жучок» 🐞 */
+#intro b{color:var(--ink);}
+body.flipped #intro b{color:var(--nav);}
+
+/* ═════════ розділи (хаб) ═════════ */
+.view.hidden{display:none !important;}
+.view{display:flex; flex-direction:column; align-items:center; gap:12px; width:100%;}
+.view > *{width:100%; max-width:480px; flex-shrink:0;}
+.chList{display:flex; flex-direction:column; gap:10px;}
+/* 🎉 усі 30 рівнів пройдено — фінальна картинка серії над розділами */
+.finaleCard{display:block; position:relative; border-radius:18px; overflow:hidden; border:3px solid #f4c842; box-shadow:0 0 0 2px #e8c06a inset, 0 6px 14px rgba(0,0,0,.2); text-decoration:none; background:#fff3cf;}
+.finaleCard[hidden]{display:none;}
+.finaleCard img{display:block; width:100%; height:auto; aspect-ratio:1085/627; object-fit:cover;}
+.finaleCard .ft{position:absolute; left:0; right:0; top:0; padding:8px 12px 18px; text-align:center; font-family:'Fredoka','Nunito',sans-serif; font-weight:700; font-size:22px; color:#fff;
+  text-shadow:0 2px 0 #7a3fb8, 0 0 10px rgba(80,20,140,.8); background:linear-gradient(180deg,rgba(60,20,110,.55),rgba(60,20,110,0));}
+.finaleCard .fs{position:absolute; left:0; right:0; bottom:0; padding:16px 12px 8px; text-align:center; font-weight:800; font-size:13px; color:#fff; text-shadow:0 1px 3px #000; background:linear-gradient(0deg,rgba(40,20,10,.65),rgba(40,20,10,0));}
+.chCard{display:flex; align-items:center; gap:12px; background:#fff; border:2px solid var(--line); border-radius:18px; padding:10px; box-shadow:var(--shadow); cursor:pointer; text-align:left; font-family:inherit; color:var(--ink); width:100%;}
+.chCard:active{transform:translateY(2px);}
+.chCard .th{width:64px; height:80px; flex:none; border-radius:12px; background:#cfe3f7 center/cover no-repeat; border:2px solid #e6cfa6; position:relative; display:grid; place-items:center; font-size:28px;}
+.chCard .tx{flex:1; min-width:0;}
+.chCard .cn{font-weight:800; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--nav);}
+.chCard .ct{font-family:'Fredoka','Nunito',sans-serif; font-weight:700; font-size:17px; line-height:1.15;}
+.chCard .cs{font-weight:800; font-size:12px; color:var(--soft); margin-top:2px;}
+.chCard .bar{height:7px; border-radius:6px; background:var(--line); margin-top:6px; overflow:hidden;}
+.chCard .bar i{display:block; height:100%; background:var(--good); border-radius:6px;}
+.chCard .st{font-size:22px; flex:none;}
+.chCard.locked{opacity:.72;}
+.chCard.locked .th{filter:grayscale(1);}
+.chCard.cur{border-color:var(--accent); box-shadow:0 6px 0 rgba(77,171,247,.35);}
+
+/* ═════════ карта розділу ═════════ */
+.chHead{display:flex; align-items:center; gap:8px;}
+.backBtn{border:2px solid var(--line); background:#fff; border-radius:14px; padding:8px 12px; font-weight:800; font-size:14px; cursor:pointer; box-shadow:var(--shadow); font-family:inherit; color:var(--ink); flex:none;}
+.chHead .cht{flex:1; min-width:0; font-weight:800; font-size:13px; color:var(--soft); line-height:1.3; background:rgba(255,253,246,.92); border:2px solid #ffe08a; border-radius:14px; padding:6px 10px;}
+.chHead .cht b{color:var(--ink); font-family:'Fredoka','Nunito',sans-serif; font-size:15px; display:block;}
+#map{position:relative; border-radius:22px; border:3px solid #d9b77c; box-shadow:var(--shadow); overflow:hidden; perspective:1600px; background:#aebbd0;}
+#world{position:absolute; inset:0; transition:transform 1.3s cubic-bezier(.6,-.2,.3,1.2);}
+body.flipped #world{transform:rotateX(180deg);}
+/* Карти розділів читаються згори вниз: пункт 1 нагорі. Поки картинки розділу немає — фон серії і намальована стежка (нові карти — NOVYI-PORYADOK.md). */
+.bg{position:absolute; inset:0; background:#7ec4f5 center/cover no-repeat;}
+.bg.fallback{background-image:linear-gradient(180deg,rgba(255,250,240,.35),rgba(255,250,240,.55)), url(img/bg.webp);}
+#path{position:absolute; inset:0; width:100%; height:100%;}
+#path polyline{fill:none; stroke:#fff8e6; stroke-width:9; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke;}
+#path polyline.dash{stroke:#c99f5c; stroke-width:3; stroke-dasharray:2 9;}
+.soonNote{position:absolute; left:50%; bottom:3%; transform:translateX(-50%); z-index:2; background:rgba(20,26,70,.6); color:#fff; font-weight:800; font-size:12px; border-radius:12px; padding:4px 10px; white-space:nowrap;}
+body.flipped .soonNote{transform:translateX(-50%) rotateX(180deg);}
+
+/* мітки ігор */
+.pin{position:absolute; transform:translate(-50%,-50%); display:block; border:none; background:none; padding:0; cursor:pointer; font-family:inherit; color:var(--ink); z-index:3;}
+.pin .em{width:46px; height:46px; border-radius:50%; background:#fff; border:3px solid #c99f5c; display:grid; place-items:center; font-size:24px; box-shadow:0 4px 0 rgba(0,0,0,.25); position:relative; transition:border-color .4s;}
+.pin .lbl{position:absolute; left:50%; top:calc(100% + 2px); transform:translateX(-50%); background:rgba(255,255,255,.94); border:2px solid #e6cfa6; border-radius:10px; padding:1px 7px; font-weight:600; font-size:11.5px; white-space:nowrap; transition:transform 1.3s cubic-bezier(.6,-.2,.3,1.2);}
+/* підпис збоку від кружечка (lb:"l" — ліворуч, "r" — праворуч), щоб пункти не налазили один на одного */
+.pin.lb-l .lbl{left:auto; right:calc(100% + 4px); top:50%; transform:translateY(-50%);}
+.pin.lb-r .lbl{left:calc(100% + 4px); top:50%; transform:translateY(-50%);}
+.pin .no{position:absolute; left:-6px; top:-6px; width:22px; height:22px; border-radius:50%; background:#2f5d8a; color:#fff; font-family:'Fredoka','Nunito',sans-serif; font-weight:700; font-size:12px; display:grid; place-items:center; border:2px solid #fff;}
+.pin .ok{position:absolute; right:-6px; bottom:-6px; font-size:18px; display:none;}
+.pin.done .ok{display:block;}
+.pin.done .em{border-color:var(--good);}
+.pin.next .em{animation:pulse 1.4s infinite;}
+@keyframes pulse{0%{box-shadow:0 4px 0 rgba(0,0,0,.18),0 0 0 0 rgba(77,171,247,.6)}70%{box-shadow:0 4px 0 rgba(0,0,0,.18),0 0 0 14px rgba(77,171,247,0)}}
+.pin:active .em{transform:translateY(2px);}
+body.flipped .pin .em{border-color:#b48be6; transform:rotateX(180deg);}
+body.flipped .pin.done .em{border-color:var(--good);}
+body.flipped .pin .lbl{transform:translateX(-50%) rotateX(180deg);}
+body.flipped .pin.lb-l .lbl, body.flipped .pin.lb-r .lbl{transform:translateY(-50%) rotateX(180deg);}   /* підпис лишається читабельним, навіть коли світ перевернуто */
+.pin.gate .em{background:#fff6d6; border-color:var(--gold);}
+.pin .lock{position:absolute; right:-6px; bottom:-6px; font-size:16px; display:none;}
+.pin.locked .em{filter:grayscale(1) brightness(.95); opacity:.7; border-color:#b9b2a6;}
+.pin.locked .lock{display:block;}
+.pin.locked .lbl{opacity:.75;}
+.pin.locked .no{background:#8a8f99;}
+.pin .no.star{background:var(--gold); color:#6b4a00;}
+/* рівень ще будується */
+.pin.soon .em{background:rgba(255,255,255,.75); border-style:dashed; border-color:#a99bc9; opacity:.85;}
+.pin.soon .lock{display:block;}
+.pin.soon .lbl{opacity:.8; font-style:italic;}
+.pin.soon .no{background:#9b8fc0;}
+
+/* ═════════ кнопка перевороту ═════════ */
+.flipBtn{position:sticky; bottom:6px; z-index:6; border:none; border-radius:18px; padding:15px 20px; cursor:pointer; font-weight:700; font-size:20px; color:#fff;
+  background:linear-gradient(180deg,#d77af0,#b04bd6); box-shadow:0 6px 0 #8e3fb0;}
+.flipBtn:active{transform:translateY(3px); box-shadow:0 3px 0 #8e3fb0;}
+/* символ «Переворот» (img/flip-symbol.webp): крутиться при кожному перевороті */
+/* значок пункту — малюнок у золотій рамці-медальйоні (img/pin-*.webp) замість емодзі */
+.pin .em.pic{width:60px; height:60px; border:0; box-shadow:none; background:radial-gradient(circle,#ffffff 0,#fff6c9 28%,#ffd75e 50%,transparent 53%), url(img/pin-frame.webp) center/100% 100% no-repeat;
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));}
+.pin .em.pic img{position:absolute; left:50%; top:50%; width:74%; height:74%; transform:translate(-50%,-50%); object-fit:contain; pointer-events:none;}
+.pin .em.pic .no{left:-4px; top:-4px; z-index:2;}
+.pin .em.pic .ok, .pin .em.pic .lock{z-index:2;}
+.pin .em.pic .lock{right:-8px; bottom:-8px; width:26px; height:26px; font-size:0; background:url(img/pin-lock.webp) center/contain no-repeat;}
+.pin.locked .em.pic{filter:grayscale(.85) brightness(.95) drop-shadow(0 3px 3px rgba(0,0,0,.3)); opacity:.85;}
+.pin.done .em.pic{background:radial-gradient(circle,#ffffff 0,#dcffe3 28%,#69db7c 50%,transparent 53%), url(img/pin-frame.webp) center/100% 100% no-repeat;}
+.flipBtn{display:flex; align-items:center; justify-content:center; gap:10px;}
+.flipBtn .fsym{flex:none; width:46px; height:44px; margin:-10px 0; background:url(img/flip-symbol.webp) center/contain no-repeat; filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));}
+.flipBtn .fsym.spin{animation:fsSpin .7s ease-in-out;}
+.cardFlip{animation:cardFlip .7s ease-in-out both;}
+@keyframes cardFlip{0%{transform:perspective(700px) rotateX(0)} 50%{transform:perspective(700px) rotateX(90deg)} 100%{transform:perspective(700px) rotateX(0)}}
+@media (prefers-reduced-motion: reduce){.cardFlip{animation:none;}}
+@keyframes fsSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+body.flipped .flipBtn{background:linear-gradient(180deg,#74c0fc,#4dabf7); box-shadow:0 6px 0 var(--accent-d);}
+
+/* ═════════ правила світу ═════════ */
+.rules{background:#fff; border:2px solid var(--line); border-radius:18px; padding:10px 12px; box-shadow:var(--shadow);}
+.rules .rh{font-weight:800; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--soft); margin-bottom:6px;}
+.rules ul{list-style:none; display:flex; flex-direction:column; gap:5px;}
+.rules li{display:flex; align-items:center; gap:8px; font-weight:800; font-size:14px; line-height:1.25; padding:4px 6px; border-radius:10px;}
+.rules li .ic{font-size:20px; flex:none; width:28px; text-align:center;}
+.rules li .n{color:var(--soft);}
+.rules li .f{display:none; color:var(--nav);}
+body.flipped .rules li .n{display:none;}
+body.flipped .rules li .f{display:inline;}
+.rules li .ck{margin-left:auto; flex:none;}
+.rules li.got{background:var(--good-bg);}
+
+.gateCard{cursor:pointer; display:flex; align-items:center; gap:12px; background:linear-gradient(180deg,#fffdf4,#fff3cf); border:2px solid var(--gold); border-radius:18px; padding:10px 14px;}
+.gateCard .gi{font-size:34px; flex:none;}
+.gateCard .gt{font-weight:700; font-size:16px;}
+.gateCard .gs{font-weight:800; font-size:12px; color:var(--soft); line-height:1.3;}
+
+/* ═════════ нижня картка (гра / ворота) ═════════ */
+.sheetOv{position:fixed; inset:0; z-index:70; background:rgba(44,43,58,.45); backdrop-filter:blur(3px); display:flex; align-items:flex-end; justify-content:center;}
+.sheetOv.hidden{display:none;}
+.sheet{width:min(520px,100%); max-height:88%; overflow-y:auto; background:var(--paper); border-radius:24px 24px 0 0; border:3px solid var(--line); border-bottom:none;
+  padding:16px 16px calc(18px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:10px; animation:up .25s ease-out;}
+@keyframes up{from{transform:translateY(40px); opacity:0}}
+.sheet .sx{align-self:flex-end; width:38px; height:38px; border-radius:12px; border:2px solid var(--line); background:#fff; font-size:18px; cursor:pointer;}
+.sheet .sb{font-size:52px; text-align:center; line-height:1;}
+.sheet .st{font-weight:700; font-size:22px; text-align:center;}
+.sheet .sd{font-weight:700; font-size:14px; color:var(--soft); text-align:center; line-height:1.4;}
+.rulePair{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.rulePair div{border-radius:14px; padding:8px 10px; font-weight:800; font-size:13px; line-height:1.3;}
+.rulePair .a{background:#fff; border:2px solid var(--line);}
+.rulePair .b{background:#f8f0ff; border:2px solid #d9c2fb; color:var(--nav);}
+.rulePair small{display:block; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--soft); margin-bottom:2px;}
+.play{display:block; text-align:center; text-decoration:none; border-radius:16px; padding:14px; font-weight:700; font-size:19px; color:#fff; background:var(--green); box-shadow:0 6px 0 #37a052;}
+.play:active{transform:translateY(3px); box-shadow:0 3px 0 #37a052;}
+.q{font-weight:800; font-size:16px; text-align:center; line-height:1.4;}
+.dots{display:flex; gap:6px; justify-content:center;}
+.dots span{width:10px; height:10px; border-radius:50%; background:var(--line);}
+.dots span.on{background:var(--good);}
+.dots span.cur{background:var(--purple);}
+.opts{display:flex; flex-direction:column; gap:8px;}
+.opt{border:2px solid var(--line); background:#fff; border-radius:16px; padding:11px 12px; cursor:pointer; font-weight:600; font-size:16px; color:var(--ink); box-shadow:var(--shadow); text-align:left;}
+.opt:active{transform:translateY(3px); box-shadow:0 3px 0 rgba(44,43,58,.13);}
+.opt.bad{border-color:var(--bad); background:var(--bad-bg);}
+.opt.good{border-color:var(--good); background:var(--good-bg);}
+.fb{font-weight:800; font-size:14px; text-align:center; min-height:20px; line-height:1.35;}
+.fb.bad{color:var(--bad);} .fb.good{color:var(--good);}
+
+/* ═════════ оформлення як на макеті ═════════ */
+#top{align-items:flex-start;}
+h1{text-shadow:none;}
+h1 .t1, h1 .t2{display:block; font-family:'Fredoka','Nunito',sans-serif; font-weight:700; line-height:.95; color:#ffd43b; letter-spacing:.5px;
+  -webkit-text-stroke:1.5px #7a3d00; paint-order:stroke fill;
+  text-shadow:0 2px 0 #c96f00, 0 4px 0 #7a3d00, 0 6px 8px rgba(0,0,0,.35);}
+h1 .t1{font-size:38px; margin-left:22px;} h1 .t2{font-size:34px;}
+h1 small{margin-top:6px; font-size:13px; color:#1f3a78; text-shadow:0 1px 0 #fff, 0 0 6px #fff;}
+body.flipped h1 .t1, body.flipped h1 .t2{color:#e5b3ff;}
+.pill{display:flex; align-items:center; gap:8px; background:linear-gradient(180deg,#fffdf4,#fff1cc); border:3px solid #f4c842; border-radius:18px; padding:6px 12px 6px 8px; box-shadow:0 0 0 2px #c99f5c inset, 0 6px 12px rgba(0,0,0,.18);}
+.pill .pst{font-size:28px; line-height:1;}
+.pill .lab{font-size:13px; color:#3b2a10; font-weight:800;}
+.pill .val{font-size:24px; color:#f08c00;}
+.topBack{display:none;}
+body.inCh h1{display:none;}
+body.inCh .topBack{display:block; margin-right:auto; border-radius:999px; padding:10px 18px; font-size:16px; border:2px solid #e6cfa6;}
+#intro{display:flex; align-items:center; gap:10px; text-align:left; color:var(--ink); background:linear-gradient(180deg,#fffdf4,#fff3cf); border:3px solid #f4c842; box-shadow:0 0 0 2px #e8c06a inset, 0 6px 12px rgba(0,0,0,.15);}
+#intro .wiz{flex:none; width:76px; height:76px; position:relative;}
+.wiz img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; transition:opacity .5s;}
+.wiz .w1, body.flipped .wiz .w0{opacity:0;}
+body.flipped .wiz .w1{opacity:1;}
+.chHead .cht{display:flex; align-items:center; gap:10px;}
+.chHead .cht .wiz{flex:none; width:64px; height:64px; position:relative;}
+.chHead .cht .tx{flex:1; min-width:0;}
+.chHead .cht.joy .wiz .w0, .chHead .cht.joy .wiz .w1{opacity:0;}
+.chHead .cht .w2{opacity:0;}
+.chHead .cht.joy .w2{opacity:1;}
+body.flipped .chHead .cht.joy .wiz .w1{opacity:1;} body.flipped .chHead .cht.joy .wiz .w2{opacity:0;}   /* у перевернутому світі чарівник фіолетовий, навіть коли розділ пройдено */
+#intro b{color:var(--nav);}
+.gateCard{border-width:3px; box-shadow:0 0 0 2px #e8c06a inset, 0 6px 12px rgba(0,0,0,.15);}
+.gateCard .gi{width:72px; height:72px; flex:none; object-fit:contain; filter:drop-shadow(0 3px 4px rgba(0,0,0,.25));}
+.sheet .sb img{width:150px; height:150px; object-fit:contain;}
+.gateCard .gb{flex:1; min-width:0;}
+.gateCard .gt{color:var(--nav); font-size:18px;}
+.gateCard .gift{font-size:28px; flex:none; align-self:flex-start;}
+.chev{font-family:'Fredoka','Nunito',sans-serif; font-size:30px; line-height:1; color:#b07a2a; flex:none;}
+.chCard{border:3px solid #f4c842; background:linear-gradient(180deg,#fffdf7,#fff7e2); box-shadow:0 0 0 2px #fbe3a5 inset, 0 6px 12px rgba(0,0,0,.15); padding:10px 10px 10px 12px;}
+.chCard .th{width:120px; height:84px; border-radius:12px; border:2px solid #f4c842;}
+.chCard .ct{font-size:19px;}
+.chCard .bar{height:9px; background:#e9e3d6;}
+.chCard .bar i{background:linear-gradient(90deg,#2fb344,#51cf66);}
+.chCard .st{font-size:30px;}
+.chCard .st:after{content:"›"; font-family:'Fredoka','Nunito',sans-serif; color:#b07a2a; font-size:30px; margin-left:10px; vertical-align:middle;}
+.chCard.locked .st:after{content:"";}
+.chHead .cht{background:linear-gradient(180deg,#fffdf4,#fff1cc); border:3px solid #f4c842; border-radius:18px; padding:10px 14px; box-shadow:0 0 0 2px #e8c06a inset, 0 6px 12px rgba(0,0,0,.15); font-size:14px; color:var(--ink); font-weight:700;}
+.chHead .cht b{font-size:22px; color:#3b1f6b; margin-bottom:4px;}
+.flipBtn{border-radius:26px; padding:14px 18px; font-size:28px; background:linear-gradient(180deg,#c86bf2 0%,#9b3fe0 55%,#7f2bc4 100%); border:3px solid #e9b8ff;
+  box-shadow:0 0 0 2px #6a1fa8, 0 6px 0 #5d1a93, 0 10px 18px rgba(80,20,140,.35); text-shadow:0 2px 0 rgba(60,0,100,.45);}
+.flipBtn:before{content:"✦"; color:#fff6c9; font-size:20px; margin-right:-4px;}
+.flipBtn .fsym{width:62px; height:58px; margin:-16px 0;}
+.flipBtn .chev{color:#f3dcff; margin-left:auto;}
+body.flipped .flipBtn{font-size:22px;} body.flipped .flipBtn #flipTx{white-space:nowrap;}
+.flipBtn #flipTx{flex:1; text-align:center;}
+/* «вільна» карта: острів без рамки, на фоні сторінки; пункти — номери в синьому медальйоні */
+/* карта з окремим малюнком «навиворіт» не перевертається догори дриґом — малюнок змінюється з вихором */
+body.flipped #map.free #world{transform:none;}
+body.flipped #map.free .pin .em{transform:none;}
+body.flipped #map.free .pin .lbl{transform:translateX(-50%);}
+/* 🔄 після Перевороту картки стають фіолетово-бузковими */
+#intro, .gateCard, .chCard, .chHead .cht, .pill{transition:background .6s, border-color .6s, box-shadow .6s;}
+body.flipped #intro, body.flipped .gateCard, body.flipped .chHead .cht{background:linear-gradient(180deg,#faf5ff,#ead9ff); border-color:#a77ce8; box-shadow:0 0 0 2px #d2b6ff inset, 0 6px 12px rgba(60,20,120,.25);}
+body.flipped .chCard{background:linear-gradient(180deg,#fbf7ff,#efe3ff); border-color:#a77ce8; box-shadow:0 0 0 2px #dcc6ff inset, 0 6px 12px rgba(60,20,120,.25);}
+body.flipped .chCard .th{border-color:#a77ce8;}
+body.flipped .pill{background:linear-gradient(180deg,#faf5ff,#ead9ff); border-color:#a77ce8;}
+body.flipped .pill .val{color:#7f2bc4;}
+body.flipped .chev, body.flipped .chCard .st:after{color:#8a4fd6;}
+/* переворот: острів затягує у вихор, спалах — і він вилітає вже навиворіт, з пружинкою */
+#map.free #world.swap{animation:mapSwap 1.05s cubic-bezier(.55,0,.35,1);}
+@keyframes mapSwap{
+  0%{transform:scale(1) rotate(0); filter:none; opacity:1}
+  12%{transform:scale(1.06) rotate(12deg)}
+  44%{transform:scale(.08) rotate(-400deg); filter:blur(2px) brightness(1.8) saturate(1.6); opacity:.4}
+  52%{transform:scale(.08) rotate(-460deg); filter:blur(2px) brightness(2.2); opacity:0}
+  82%{transform:scale(1.1) rotate(-705deg); filter:brightness(1.25); opacity:1}
+  91%{transform:scale(.96) rotate(-722deg)}
+  100%{transform:scale(1) rotate(-720deg); filter:none; opacity:1}}
+#map.free #world.swap #pins{animation:pinsIn 1.05s ease;}
+@keyframes pinsIn{0%,60%{opacity:0}100%{opacity:1}}
+.flipFx{position:absolute; inset:0; pointer-events:none; z-index:8;}
+.flipFx .ring{position:absolute; left:50%; top:50%; width:100%; aspect-ratio:1; margin:-50% 0 0 -50%; border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.95) 0 8%,rgba(214,150,255,.75) 22%,rgba(120,60,220,.25) 45%,transparent 66%);
+  animation:fxRing 1.05s ease-out forwards; opacity:0;}
+@keyframes fxRing{0%,40%{transform:scale(0); opacity:0}52%{transform:scale(.35); opacity:1}100%{transform:scale(1.7); opacity:0}}
+.flipFx .sp{position:absolute; left:50%; top:50%; font-size:22px; color:#fff6c9; text-shadow:0 0 8px #d6a2ff; opacity:0;
+  animation:fxSpark .9s .48s ease-out forwards;}
+@keyframes fxSpark{0%{transform:translate(-50%,-50%) scale(.3); opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(200deg); opacity:0}}
+body.shake #wrap{animation:bodyShake .35s .5s ease;}
+@keyframes bodyShake{20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
+#map.free{border:0; border-radius:0; box-shadow:none; background:none; overflow:visible;}
+#map.free .bg{background-color:transparent; background-size:contain; filter:drop-shadow(0 14px 14px rgba(30,40,80,.35));}
+.pin .em.numb{width:44px; height:44px; border:3px solid #f4c842; background:radial-gradient(circle at 35% 30%,#4f78c9,#1f3a78 70%); box-shadow:0 0 0 2px #7c5a12, 0 4px 6px rgba(0,0,0,.35);}
+.pin .em.numb .nn{font-family:'Fredoka','Nunito',sans-serif; font-weight:700; font-size:24px; color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.35);}
+.pin .em.numb .no{display:none;}
+.pin .em.numb .lock{font-size:0; width:22px; height:22px; right:-8px; bottom:-8px; background:url(img/pin-lock.webp) center/contain no-repeat;}
+#map.free .pin .lbl{background:linear-gradient(180deg,#fffdf4,#fff1cc); border:1.5px solid #f4c842; border-radius:9px; padding:0 6px; font-weight:700; font-size:11px; line-height:16px; box-shadow:0 2px 4px rgba(0,0,0,.2); top:calc(100% + 2px);}
+/* на «вільній» карті кружечки менші, підписи короткі — щоб не затуляти малюнок */
+#map.free .pin .em.numb{width:34px; height:34px; border-width:2.5px;}
+#map.free .pin .em.numb .nn{font-size:19px;}
+/* значки «пройдено» / «замок» — маленькі й збоку, щоб не закривали номер */
+#map.free .pin .ok{font-size:12px; right:-12px; bottom:-6px; line-height:1;}
+#map.free .pin .em.numb .lock{width:16px; height:16px; right:-11px; bottom:-6px;}
+#map.free .pin.lb-l .lbl, #map.free .pin.lb-r .lbl, body.flipped #map.free .pin.lb-l .lbl, body.flipped #map.free .pin.lb-r .lbl{top:50%; transform:translateY(-50%);}
+#map.free .pin.lb-t .lbl{top:auto; bottom:calc(100% + 2px);}
+.pin.locked .em.numb{filter:grayscale(.7); opacity:.85;}
+.pin.done .em.numb{border-color:#8ce99a;}
+/* ═════════ вікно воріт (img/vorota) ═════════ */
+.sheet.gateSheet{position:relative; padding:10px 10px calc(10px + env(safe-area-inset-bottom)); gap:0;
+  background:#fbf3df url(img/vorota/paper.webp) center top/cover; border:3px solid #e2bf72; border-bottom:none;}
+.gateSheet .sx{position:absolute; top:10px; right:10px; z-index:6; width:50px; height:50px; border:none; border-radius:50%;
+  background:url(img/vorota/close.webp) center/contain no-repeat; font-size:0; filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));}
+.gWrap{position:relative; display:flex; flex-direction:column; gap:10px; padding:0 22px;}
+.gWrap > .gv{position:absolute; top:150px; bottom:40px; width:30px; z-index:0; pointer-events:none;
+  background:url(img/vorota/vine.webp) center top/100% auto repeat-y;}
+.gWrap > .gv.l{left:-6px;} .gWrap > .gv.r{right:-6px; transform:scaleX(-1);}
+.gWrap > *{position:relative; z-index:1;}
+.gHead{width:min(100%,400px); margin:0 auto -38px; z-index:1;}
+.gHead .gh{display:block; width:100%; height:auto; position:relative; z-index:1; filter:drop-shadow(0 4px 4px rgba(0,0,0,.2));}
+/* портал стоїть у отворі арки (центр і розмір — у % від картинки арки) і повільно крутиться */
+.gHead .gp{position:absolute; z-index:0; width:var(--pd); left:calc(var(--px) - var(--pd)/2); top:var(--pt); animation:gSpin 24s linear infinite;}
+.gHead.n{--px:50.2%; --pd:41.5%; --pt:35%;}
+.gHead.nav{--px:50.6%; --pd:43.5%; --pt:38%;}
+.gHead.open{--px:51.2%; --pd:42.5%; --pt:45%;}
+.gHead.open .gp{filter:brightness(1.35) saturate(.7) sepia(.35); opacity:.85;}
+.gateSheet.nav .gHead{width:min(100%,280px); margin-bottom:-30px;}
+@keyframes gSpin{to{transform:rotate(-360deg)}}
+.gRib{position:relative; z-index:2; margin:0 -20px; aspect-ratio:573/117; display:flex; align-items:center; justify-content:center; padding:0 13% 3.5%;}
+.gRib:before{content:""; position:absolute; inset:0; z-index:-1; background:url(img/vorota/ribbon.webp) center/100% 100% no-repeat; filter:drop-shadow(0 3px 3px rgba(0,0,0,.25));}
+.gRib span{font-family:'Fredoka','Nunito',sans-serif; font-weight:700; font-size:clamp(16px,4.9vw,26px); line-height:1.05; white-space:nowrap; text-align:center; color:#ffd43b;
+  -webkit-text-stroke:1.5px #0f2a7a; paint-order:stroke fill; text-shadow:0 2px 0 #0f2a7a, 0 3px 4px rgba(0,0,0,.35);}
+.gateSheet .sd{color:#3b2a10; font-size:15px;}
+.gHint{display:flex; align-items:center; gap:10px; background:#e5f2ff; border:2px solid #bfdcfb; border-radius:16px; padding:8px 12px; font-weight:700; font-size:14px; line-height:1.35; color:#1f3a78;}
+.gHint img{width:50px; height:50px; flex:none; object-fit:contain;}
+.gHint b{color:var(--nav);}
+.gateSheet .rules{background:rgba(255,253,246,.7); border:2px solid #ecd9ae; box-shadow:none; padding:0 10px 10px;}
+.gateSheet .rules .rh{margin:-2px -18px 8px; aspect-ratio:479/66; display:flex; align-items:center; justify-content:center; padding:0 9%;
+  background:url(img/vorota/plaque.webp) center/100% 100% no-repeat; color:#6b3d00; font-size:clamp(9px,2.7vw,12px); letter-spacing:.05em; white-space:nowrap; text-align:center; line-height:1.1;}
+.gateSheet .rules li{background:#fffdf7; border:1.5px solid #efe2c4; border-radius:14px; padding:5px 8px; gap:10px; font-size:15px; box-shadow:0 2px 0 rgba(120,90,30,.08);}
+.gateSheet .rules li .n{color:#2c2b3a;}
+.gateSheet .rules li img.ic{width:42px; height:42px; object-fit:contain;}
+.gateSheet .rules li .ck{width:32px; height:32px; object-fit:contain;}
+.gateSheet .rules li.got{background:#f1fbf3; border-color:#bfe8c9;}
+.gateSheet .sb img{width:110px; height:110px; filter:drop-shadow(0 4px 4px rgba(0,0,0,.2));}
+.gateSheet .q{color:#2c2b3a;}
+.gateSheet .opt{border:none; border-radius:22px; background:url(img/vorota/opt-btn.webp) center/100% 100% no-repeat; box-shadow:none; min-height:58px; padding:12px 26px; text-align:center;}
+.gateSheet .opt.bad{background:linear-gradient(rgba(224,102,102,.28),rgba(224,102,102,.28)), url(img/vorota/opt-btn.webp) center/100% 100% no-repeat; color:#a33;}
+.gateSheet .opt.good{background:linear-gradient(rgba(81,207,102,.3),rgba(81,207,102,.3)), url(img/vorota/opt-btn.webp) center/100% 100% no-repeat; color:#1e7a3c;}
+.gKey{position:relative; width:120px; margin:0 auto;}
+.gKey img{display:block; width:100%; filter:drop-shadow(0 4px 5px rgba(0,0,0,.25));}
+.gKey b{position:absolute; left:81%; top:70%; transform:translate(-50%,-50%) rotate(-18deg); font-family:'Fredoka','Nunito',sans-serif; font-size:17px; color:#6b3d00;}
+.gLedge{display:block; width:calc(100% + 44px); margin:4px -22px 0; height:auto; pointer-events:none;}
+.gateSheet .play{margin-top:2px;}
+/* звичайні картки в рамці воріт (openSheet без класу) */
+.gateSheet.art .gWrap{padding-top:6px;}
+.gateSheet.art .gWrap > .gv{top:30px;}
+.gateSheet.art .sb{margin-top:4px;}
+.gateSheet.art .sb img{width:96px; height:96px;}
+.gateSheet.art .gRib{margin-top:-6px;}
+.gateSheet.art .gRib span{white-space:normal; font-size:clamp(16px,4.8vw,24px);}
+.gateSheet.art .sd b{color:#3b2a10;}
+.gateSheet .play{border:3px solid #f4c842 !important; background:linear-gradient(180deg,#6fdc7f,#37b24d) !important; box-shadow:0 0 0 2px #a8741c, 0 6px 0 #2b8a3e, 0 10px 16px rgba(0,0,0,.25) !important;
+  text-shadow:0 2px 0 rgba(0,0,0,.25);}
+.gateSheet .rulePair .a{background:#fffdf7; border-color:#efe2c4;}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="top">
+    <h1 id="title"><span class="t1">Світ</span><span class="t2">Навиворіт</span><small id="subtitle">🗺️ 6 розділів · 30 рівнів</small></h1>
+    <button class="backBtn topBack" id="toHub" type="button">← Розділи</button>
+    <div class="pill"><span class="pst" aria-hidden="true">⭐</span><span><span class="lab">Пройдено</span><span class="val" id="doneCnt">0/0</span></span></div>
+  </div>
+
+  <div id="main">
+    <!-- ══ хаб: ворота + розділи ══ -->
+    <div class="view" id="hubView">
+      <div id="intro"><span class="wiz" aria-hidden="true"><img class="w0" src="img/wiz.webp" alt=""><img class="w1" src="img/wiz-nav.webp" alt=""></span><span>У цьому світі все працює <b>нормально</b>… поки не станеться <b>Переворот</b>. Тоді треба зрозуміти нове правило — і використати його!</span></div>
+
+      <div class="gateCard" id="gateCard">
+        <img class="gi" id="gateIc" src="img/pass-off.webp" alt="🎟️">
+        <div class="gb"><div class="gt" id="gateTitle">Ворота у Світ навиворіт</div>
+          <div class="gs" id="gateSub">Зроби Переворот і розгадай 6 нових правил біля воріт — отримаєш перепустку.</div></div>
+        <span class="gift" aria-hidden="true">🎁</span><span class="chev" aria-hidden="true">›</span>
+      </div>
+
+      <a class="finaleCard" id="finaleCard" href="sertse-svitu.html" hidden>
+        <img src="img/sertse-svitu/celebration-wide.webp" alt="Світ навиворіт повернувся на місце" loading="lazy">
+        <span class="ft">🎉 Світ урятовано! 🎉</span>
+        <span class="fs">Усі 30 загадок розгадано — Серце Світу б'ється, і світ знову стоїть як треба.</span>
+      </a>
+
+      <div class="chList" id="chList"></div>
+
+    </div>
+
+    <!-- ══ карта розділу ══ -->
+    <div class="view hidden" id="chView">
+      <div class="chHead">
+        <div class="cht" id="chTitle"></div>
+      </div>
+      <div id="map">
+        <div id="world">
+          <div class="bg" id="mapBg"></div>
+          <svg id="path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div id="pins"></div>
+          <div class="soonNote" id="soonNote" hidden>🎨 Картина цього розділу ще малюється</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="flipBtn" id="flipBtn" type="button"><span class="fsym" aria-hidden="true"></span><span id="flipTx">Переворот!</span><span class="chev" aria-hidden="true">›</span></button>
+  </div>
+</div>
+
+<!-- поза #wrap: інакше fixed-обгортка ховає картку під футер -->
+<div class="sheetOv hidden" id="sheetOv"><div class="sheet" id="sheet"></div></div>
+
+<script src="../sk-footer.js?v=14" data-base="../" data-active="games" data-back="igry.html"></script>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ═════════ 6 розділів · 30 рівнів (план — navyvorit/PLAN.md) ═════════
+     Пункт: lv — номер рівня (null + bonus:true — бонус ★ без номера, не блокує стежку й не входить у «…/30»), href — файл гри (немає — «🚧 скоро»),
+     x, y — центр кружечка на карті у %, lb — підпис "l"/"r" (збоку) або знизу.
+     Пункти відкриваються по черзі через усі розділи; рівні «скоро» не заважають іти далі. */
+  var CH = [
+    {n:"I", nm:"Вхід у Світ навиворіт", img:"img/rozdil-1-isl.webp", imgNav:"img/rozdil-1-nav.webp", mini:"img/rozdil-1-isl-mini.webp", miniNav:"img/rozdil-1-nav-mini.webp", ar:"1/1", free:true,
+     intro:"Чарівник: «Портал привів тебе до дерева, що росте корінням у небо. Зазирни в перший дім — але не вір усьому, що пише на дверях.»",
+     pts:[
+      {lv:1, href:"svit-navyvorit.html", em:"🌳", nm:"Дерево догори ногами", sh:"Дерево", x:52, y:29, lb:"", fx:57, fy:30, flb:"", prize:"sk_navyvorit_prize_v1",
+        d:"Дерево росте корінням у небо, кроною в землю. Як дістати яблуко?", a:"Яблуко падає вниз — лови знизу.", b:"Яблуко падає вгору — кошик зверху!"},
+      {lv:2, href:"budynok-yakoho-nemaye.html", em:"🏚️", ic:"img/pin-nemaye.webp", nm:"Будинок, якого немає", sh:"Будинок", x:30, y:42, lb:"", fx:30, fy:45, flb:"", prize:"sk_nemaye_prize_v1",
+        d:"Біля порталу мав стояти будинок №17. Він зникає й з'являється з іншим номером… Чому?", a:"Щохвилини номер меншає.", b:"Час назад — номер росте."},
+      {lv:3, href:"budynok-z-dveryma.html", em:"🚪", ic:"img/pin-dveri.webp", nm:"Чотири двері", sh:"Двері", x:68, y:36, lb:"", fx:70, fy:41, flb:"", prize:"sk_dveri_prize_v1",
+        d:"Будинок із червоними, синіми, зеленими й жовтими дверима. На кожних — напис, а персонажі підказують… і хтось бреше.", a:"Правильні двері брешуть.", b:"Правильні двері кажуть правду."},
+      {lv:4, href:"dzerkalna-kimnata.html", em:"🪞", nm:"Дзеркальна кімната", sh:"Дзеркало", x:66, y:58, lb:"", fx:68, fy:59, flb:"", prize:"sk_dzerkalo_prize_v1",
+        d:"У дзеркалі ★ ● ▲. Який порядок насправді?", a:"Дзеркало розвертає порядок.", b:"А ще розвертає стрілки ← →."},
+      {lv:5, href:"kit.html", em:"🐈‍⬛", nm:"Кіт, який бреше", sh:"Кіт", x:36, y:58, lb:"", fx:32, fy:59, flb:"", prize:"sk_kit_prize_v1",
+        d:"Кіт завжди бреше й каже: «Скарб не в лівій скрині». Де скарб?", a:"Кіт бреше → скарб у лівій.", b:"Кіт став правдивим, а сова бреше."}
+     ]},
+    {n:"II", nm:"Вулиці навпаки", img:"img/rozdil-2-isl.webp", imgNav:"img/rozdil-2-nav.webp", mini:"img/rozdil-2-isl-mini.webp", miniNav:"img/rozdil-2-nav-mini.webp", ar:"1/1", free:true,
+     intro:"Чарівник: «У місті все плутається: автобус їде назад, листи йдуть не туди, а вежа забула час.»",
+     pts:[
+      {lv:6, href:"avtobus-0.html", em:"🚌", nm:"Автобус №0", sh:"Автобус", x:50, y:32, lb:"", fx:50, fy:30, flb:"", prize:"sk_avtobus_prize_v1",
+        d:"Автобус №0 їде через міст: 1 → 3 → 5 → 7 → ? — а наступної зупинки немає на карті.", a:"Маршрут уперед: +2.", b:"🔄 Flip: 7 → 5 → 3 → 1, а в кінці — депо 0."},
+      {lv:7, href:"poshta.html", em:"✉️", ic:"img/pin-poshta.webp", nm:"Пошта-перевертень", sh:"Пошта", x:68, y:35, lb:"", fx:68, fy:37, flb:"", prize:"sk_poshta_prize_v1",
+        d:"Листоноша плутає адреси: лист для №12 приходить у №21. Куди піде лист для №56?", a:"Цифри міняються місцями.", b:"Табличку читають догори дриґом: 16 → 91."},
+      {lv:8, href:"lihtari.html", em:"🔦", ic:"img/pin-lihtari.webp", nm:"Ліхтарі навпаки", sh:"Ліхтарі", x:67, y:53, lb:"", fx:70, fy:52, flb:"", prize:"sk_lihtari_prize_v1",
+        d:"Майданчик із ліхтарями. Вимкнеш ліхтар — і стає світліше! Знайди прихований прохід.", a:"Вимкнеш ліхтар — світліше.", b:"Увімкнеш — світліше."},
+      {lv:9, href:"hodynnykova-vezha.html", em:"🕰️", ic:"img/pin-hodynnyk.webp", nm:"Годинник без часу", sh:"Годинник", x:43, y:66, lb:"", fx:40, fy:67, flb:"", prize:"sk_hodynnyk_prize_v1",
+        d:"Годинникова вежа: усі годинники показують різний час. Знайди закономірність.", a:"Час іде вперед.", b:"Час іде назад — віднімай."},
+      {lv:null, bonus:true, href:"ploshcha.html", em:"🗿", nm:"Площа з пам'ятниками", sh:"Площа", x:30, y:52, lb:"", fx:30, fy:52, flb:"", prize:"sk_ploshcha_prize_v1",
+        d:"На площі — статуї. Відвернешся — одна змінює положення. Яка?", a:"Змінюється одна статуя.", b:"Змінюються всі, крім однієї."},
+      {lv:10, href:"dyvnyi-mahazyn.html", em:"🏪", nm:"Магазин навпаки", sh:"Магазин", x:32, y:35, lb:"", fx:32, fy:37, flb:"", prize:"sk_mahazyn_prize_v1",
+        d:"У магазині ціна — це не те, скільки ти платиш. А в загадковій коробці — щось цікаве.", a:"Магазин подвоює витрачене.", b:"Повертає половину… але зілля — баг 🐞"},
+      {lv:null, bonus:true, href:"dvirnyk.html", em:"🧹", nm:"Двірник", sh:"Двірник", x:60, y:70, lb:"", fx:60, fy:67, flb:"", prize:"sk_dvirnyk_prize_v1",
+        d:"Двірник прибирає вулицю. Але що більше він підмітає, то більше сміття…", a:"🧹 смітить, 🍌 прибирає.", b:"🧹 прибирає, 🍌 смітить."}
+     ]},
+    {n:"III", nm:"Квартал дивних шляхів", img:"img/rozdil-3-isl.webp", imgNav:"img/rozdil-3-nav.webp", mini:"img/rozdil-3-isl-mini.webp", miniNav:"img/rozdil-3-nav-mini.webp", ar:"1/1", free:true,
+     intro:"Чарівник: «Тут дороги замкнуті: час тече назад, карти брешуть, потяги збиваються з колії.»",
+     pts:[
+      {lv:11, href:"pisochnyi-hodynnyk.html", prize:"sk_pisok_prize_v1", em:"⏳", nm:"Пісочний годинник", sh:"Годинник", x:50, y:33, lb:"", fx:50, fy:33, flb:"", d:"100 піщинок, щохвилини −10. Скільки через 4 хвилини?", a:"60.", b:"Пісок вертається: коли знову 100?"},
+      {lv:12, href:"bank.html", em:"🏦", nm:"Лабіринт · Банк", sh:"Банк", x:68, y:40, lb:"", fx:68, fy:38, flb:"", prize:"sk_bank_prize_v1",
+        d:"На вході в банк: «Не залишайте тут свої гроші». А нагороди дають тим, хто залишає… Напис бреше!", a:"Нагорода — тим, хто залишає.", b:"Нагорода — тим, хто НЕ залишає."},
+      {lv:13, href:"zaliznytsia.html", em:"🚂", nm:"Залізниця", sh:"Вокзал", x:66, y:60, lb:"", fx:33, fy:61, flb:"", prize:"sk_zaliznytsia_prize_v1",
+        d:"Потяг тричі повертає ліворуч на 90°. Куди він дивиться?", a:"Праворуч.", b:"Кермо навиворіт → ліворуч."},
+      {lv:14, href:"mist-chysel.html", prize:"sk_mist_prize_v1", em:"🌉", nm:"Міст чисел", sh:"Міст", x:33, y:60, lb:"", fx:67, fy:62, flb:"", d:"3, 6, 5, 10, 9, … — яке далі?", a:"18 (×2, −1).", b:"Дії навпаки: −1, ×2."},
+      {lv:15, href:"muzychnyi-dim.html", em:"🎵", nm:"Дзеркало · Музичний будинок", sh:"Музика", x:32, y:40, lb:"", fx:32, fy:38, flb:"", prize:"sk_muzdim_prize_v1",
+        d:"Вікна будинку світяться під музику 🔴🔵🟢🟡. Повтори мелодію!", a:"Грай мелодію як чуєш.", b:"Грай мелодію з кінця."}
+     ]},
+    {n:"IV", nm:"Сад неможливого", img:"img/rozdil-4-isl.webp", imgNav:"img/rozdil-4-nav.webp", mini:"img/rozdil-4-isl-mini.webp", miniNav:"img/rozdil-4-nav-mini.webp", ar:"1/1", free:true,
+     intro:"Чарівник: «У саду камені таємничі, зірки низько, а квіти міняють колір. Подивись, як вони ростуть.»",
+     pts:[
+      {lv:16, href:"kameni.html", prize:"sk_kameni_prize_v1", em:"🪨", nm:"Камені зі знаками", sh:"Камені", x:50, y:30, lb:"", fx:50, fy:30, flb:"", d:"1, 4, 9, 16, … — яке число далі?", a:"25.", b:"Назад: 25, 16, 9, 4 → 1."},
+      {lv:17, href:"laboratoriya.html", em:"⚗️", nm:"Лабораторія навпаки", sh:"Лабораторія", x:30, y:38, lb:"", fx:30, fy:42, flb:"", prize:"sk_laboratoriya_prize_v1",
+        d:"Машина змішує рідини: 🔴 + 🔵 → 🟡. Що додати до синьої, щоб отримати жовту?", a:"Дві різні дають третю.", b:"Машина розділяє: 🟡 → 🔴 + 🔵."},
+      {lv:18, href:"sad-koloriv.html", prize:"sk_sad_prize_v1", em:"🌷", nm:"Сад кольорів", sh:"Сад", x:70, y:40, lb:"", fx:70, fy:42, flb:"", d:"Червона → синя → жовта → червона. Якою стане червона після двох переворотів?", a:"Жовтою.", b:"Коло навпаки → синьою."},
+      {lv:19, href:"zoryana-karta.html", prize:"sk_zori_prize_v1", em:"⭐", nm:"Зоряна карта", sh:"Зорі", x:38, y:60, lb:"", fx:40, fy:64, flb:"", d:"1, 3, 6, 10, … — яке далі?", a:"15.", b:"Назад: 15, 10, 6, 3 → 1."},
+      {lv:20, href:"shesterni.html", prize:"sk_shesterni_prize_v1", em:"⚙️", nm:"Шестерні", sh:"Шестерні", x:58, y:62, lb:"", fx:62, fy:62, flb:"", d:"8 і 4 зубці: скільки обертів зробить друга шестерня?", a:"2 оберти, в інший бік.", b:"Ланцюжок 8–4–8: третя — як перша."}
+     ]},
+    {n:"V", nm:"Замок загадок", img:"img/rozdil-5-isl.webp", imgNav:"img/rozdil-5-nav.webp", mini:"img/rozdil-5-isl-mini.webp", miniNav:"img/rozdil-5-nav-mini.webp", ar:"1/1", free:true,
+     intro:"Чарівник: «У замку кожні двері мають загадку, а скарбниця — цілих три.»",
+     pts:[
+      {lv:21, href:"knyhy.html", em:"📚", nm:"Книги міняються місцями", sh:"Книги", x:32, y:38, lb:"", fx:32, fy:44, flb:"", prize:"sk_knyhy_prize_v1",
+        d:"Після кожного дзвінка крайні книги міняються місцями. Який порядок після двох дзвінків?", a:"Обмін: 2 дзвінки — як було.", b:"Коло: як було — після 3 дзвінків."},
+      {lv:22, href:"shakhova-pidloha.html", em:"♟️", nm:"Шахова підлога", sh:"Шахи", x:68, y:40, lb:"", fx:68, fy:44, flb:"", prize:"sk_shakhy_prize_v1",
+        d:"Клітинка, на яку ступив герой, міняє колір. Якою вона буде після трьох кроків?", a:"Міняє колір та, на яку ступив.", b:"Міняє колір та, з якої зійшов."},
+      {lv:23, href:"try-klyuchi.html", em:"🗝️", nm:"Три ключі", sh:"Ключі", x:36, y:60, lb:"", fx:38, fy:64, flb:"", prize:"sk_klyuchi_prize_v1",
+        d:"На скрині: «Підходить не золотий і не бронзовий ключ». Який підійде?", a:"Срібний.", b:"Написи брешуть, гном каже правду."},
+      {lv:24, href:"vorota-krystaliv.html", prize:"sk_vorota_prize_v1", em:"💎", nm:"Ворота трьох кристалів", sh:"Кристали", x:50, y:30, lb:"", fx:52, fy:32, flb:"", d:"З 2, 4, 5, 7, 8 вибери три з сумою 15.", a:"2 + 5 + 8.", b:"Забери два: 26 − 15 = 11 → 4 + 7."},
+      {lv:25, href:"skarb.html", prize:"sk_skarb_prize_v1", em:"👑", nm:"Королівський скарб", sh:"Скарб", x:60, y:62, lb:"", fx:62, fy:64, flb:"", d:"Три скрині з написами, рівно два написи правдиві. Де скарб?", a:"Перевір кожну скриню.", b:"Тепер правдивий лише один."}
+     ]},
+    {n:"VI", nm:"Останній переворот", img:"img/rozdil-6-isl.webp", imgNav:"img/rozdil-6-nav.webp", mini:"img/rozdil-6-isl-mini.webp", miniNav:"img/rozdil-6-nav-mini.webp", ar:"1/1", free:true,
+     intro:"Чарівник: «Біля Серця світ перевернутий найсильніше: немає ваги, час двоїться, ворота замкнені кодом.»",
+     pts:[
+      {lv:26, href:"gravitatsiya.html", prize:"sk_gravitatsiya_prize_v1", em:"🪐", nm:"Кімната без гравітації", sh:"Невагомість", x:30, y:40, lb:"", fx:30, fy:42, flb:"", d:"Гравітації немає, магніт на стелі — що станеться з металевим ключем?", a:"Метал летить до магніту.", b:"Гравітація вгору: дерево — на стелю."},
+      {lv:27, href:"portal.html", prize:"sk_portal_prize_v1", em:"🌀", nm:"Портал двох світів", sh:"Портал", x:70, y:38, lb:"", fx:70, fy:42, flb:"", d:"У другому світі час удвічі швидший. 3 години тут — скільки там?", a:"6 годин.", b:"Назад: 6 там → 3 тут."},
+      {lv:28, href:"chotyry-vazheli.html", prize:"sk_vazheli_prize_v1", em:"🎚️", nm:"Чотири важелі", sh:"Важелі", x:30, y:62, lb:"", fx:30, fy:62, flb:"", d:"Кожен важіль перемикає дві лампи. Як увімкнути всі?", a:"A + C або B + D.", b:"Важіль — усі, крім своєї → усі 4."},
+      {lv:29, href:"kod-vorit.html", prize:"sk_kod_prize_v1", em:"🔐", nm:"Код стародавніх воріт", sh:"Код", x:70, y:64, lb:"", fx:70, fy:62, flb:"", d:"Код із трьох цифр і п'ять підказок.", a:"042.", b:"Код навпаки → 240."},
+      {lv:30, href:"sertse-svitu.html", prize:"sk_sertse_prize_v1", em:"💜", nm:"Серце Світу навиворіт", sh:"Серце", x:50, y:64, lb:"", fx:50, fy:64, flb:"", d:"Фінал із трьох частин: числа, лампи й хитре твердження.", a:"Три загадки поспіль.", b:"Останній переворот!"}
+     ]}
+  ];
+  /* стежка для розділів без картинки: зигзаг згори вниз (скільки б пунктів не було) */
+  CH.forEach(function(c,ci){
+    c.idx = ci;
+    var n = c.pts.length;
+    c.pts.forEach(function(p,k){ p.ch = ci; if(p.x==null){ p.x = k%2 ? 70 : 30; p.y = Math.round(13 + (n>1 ? k*71/(n-1) : 35)); p.lb = p.x<50 ? "r" : "l"; } });
+  });
+  var SEQ = []; CH.forEach(function(c){ c.pts.forEach(function(p){ SEQ.push(p); }); });
+  var BUILT = SEQ.filter(function(p){ return !!p.href && !p.bonus; });   // 30 основних рівнів; бонуси ★ — окремо
+
+  /* ═════════ правила Світу навиворіт + завдання біля воріт ═════════ */
+  var RULES = [
+    {ic:"🌞", n:"День — це день, ніч — це ніч", f:"День став ніччю, а ніч — днем",
+      q:"День став ніччю, а ніч — днем. Коли тут світить сонце?",
+      o:[["Уночі 🌙",1],["Удень ☀️","Удень тут темно — день став ніччю!"],["Ніколи","Сонце нікуди не зникло — просто поміняло час."]]},
+    {ic:"⬆️", n:"Верх — це верх", f:"Верх став низом",
+      q:"Верх став низом. Як вилізти на вершину гори?",
+      o:[["Іти вниз ⬇️",1],["Іти вгору ⬆️","Вгору тепер — це вниз! Так ти прийдеш до підніжжя."],["Стояти на місці","Так на вершину не потрапити."]]},
+    {ic:"💰", n:"Щоб мати більше — накопичуй", f:"Витрачати вигідніше, ніж накопичувати",
+      q:"Витрачати вигідніше, ніж накопичувати. Як стати багатшим?",
+      o:[["Витратити монети 💸",1],["Сховати монети в скарбничку","Скарбничка тут не допоможе — вигідно саме витрачати!"],["Нічого не робити","Так монет не побільшає."]]},
+    {ic:"🐟", n:"Риби плавають, птахи літають", f:"Риби літають, а птахи плавають",
+      q:"Риби літають, а птахи плавають. Де ловити рибу?",
+      o:[["У небі ☁️",1],["У річці 🌊","У річці тепер плавають птахи 🐦!"],["У лісі 🌲","Риби тут не ходять — вони літають."]]},
+    {ic:"🏠", n:"Двері ведуть усередину", f:"Двері ведуть не всередину, а назовні",
+      q:"Двері ведуть не всередину, а назовні. Ти на вулиці. Як потрапити в будинок?",
+      o:[["Залізти через вікно 🪟",1],["Зайти у двері 🚪","Двері ведуть назовні — ти знову опинишся на вулиці!"],["Постукати й чекати","Двері все одно виведуть надвір."]]},
+    {ic:"🧊", n:"Вогонь гріє, лід холодить", f:"Вогонь заморожує, а лід горить",
+      q:"Вогонь заморожує, а лід горить. Як зігрітися?",
+      o:[["Сісти біля льоду 🧊",1],["Сісти біля вогнища 🔥","Вогонь тепер заморожує — замерзнеш! 🥶"],["Стрибнути в річку","Брр! Так точно не зігрієшся."]]}
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var flipped = false, gate = load(), cur = -1;
+
+  function load(){ try{ return JSON.parse(localStorage.getItem("sk_navyvorit_gate_v1")||"{}") || {}; }catch(e){ return {}; } }
+  function save(){ try{ localStorage.setItem("sk_navyvorit_gate_v1", JSON.stringify(gate)); }catch(e){} }
+
+  /* пройдено: позначку ставить сама гра на фініші (sk_navyvorit_done_<файл>); нагорода з адмінки теж зараховується */
+  function isDone(p){
+    if(!p.href) return false;
+    try{ if(localStorage.getItem("sk_navyvorit_done_"+p.href)) return true; }catch(e){}
+    try{ return !!(p.prize && window.SKPRIZE && SKPRIZE.summary(p.prize)); }catch(e){ return false; }
+  }
+  /* попередній готовий (не «скоро») пункт у загальній черзі */
+  function prevBuilt(p){ var i = BUILT.indexOf(p); return i > 0 ? BUILT[i-1] : null; }
+  function isOpen(p){
+    if(!p.href) return false;
+    if(isDone(p)) return true;
+    if(!gate.pass) return false;
+    if(p.bonus){                                     // бонус ★ відкривається після основного рівня перед ним і нікого не блокує
+      var i = SEQ.indexOf(p), q = null;
+      while(--i >= 0){ if(SEQ[i].href && !SEQ[i].bonus){ q = SEQ[i]; break; } }
+      return !q || isDone(q);
+    }
+    var pb = prevBuilt(p); return !pb || isDone(pb);
+  }
+  function chOpen(ci){
+    if(!gate.pass) return false;
+    for(var i=0;i<ci;i++){ if(CH[i].pts.some(function(p){ return p.href && !p.bonus && !isDone(p); })) return false; }
+    return true;
+  }
+  function chStats(c){
+    var b = c.pts.filter(function(p){ return p.href && !p.bonus; });
+    var bo = c.pts.filter(function(p){ return p.bonus; });
+    return {built:b.length, done:b.filter(isDone).length, all:c.pts.length - bo.length, bonus:bo.length, bonusDone:bo.filter(isDone).length};
+  }
+  function label(p){ return (p.lv ? p.lv+". " : (p.bonus ? "★ Бонус · " : "")) + p.nm; }
+
+  /* ═════════ хаб ═════════ */
+  // мініатюра розділу: у перевернутому світі — фіолетова версія (скарга 16.11: «має показувати картинку з фіолетовими будівлями»)
+  function thumbOf(c){ return (flipped && c.miniNav) ? c.miniNav : c.mini; }
+  function renderHub(){
+    var box = $("chList"); box.innerHTML = "";
+    var firstOpen = -1;
+    CH.forEach(function(c,ci){
+      var s = chStats(c), open = chOpen(ci), full = s.built && s.done === s.built;
+      if(open && !full && firstOpen<0) firstOpen = ci;
+      var b = document.createElement("button"); b.type = "button";
+      b.className = "chCard" + (open ? "" : " locked");
+      var lvs = c.pts.filter(function(p){ return p.lv; }).map(function(p){ return p.lv; });
+      var th = thumbOf(c);
+      b.innerHTML = '<span class="th" style="'+(th ? 'background-image:url('+th+')' : '')+'">'+(th ? "" : "🎨")+'</span>'+
+        '<span class="tx"><span class="cn">Розділ '+c.n+' · рівні '+lvs[0]+'–'+lvs[lvs.length-1]+'</span>'+
+        '<span class="ct" style="display:block">'+c.nm+'</span>'+
+        '<span class="cs" style="display:block">'+(s.built ? 'Пройдено '+s.done+' з '+s.built+(s.built<s.all ? ' · ще '+(s.all-s.built)+' 🚧 скоро' : '')+(s.bonus ? ' · ★ '+s.bonusDone+'/'+s.bonus : '') : '🚧 Рівні ще будуються')+'</span>'+
+        '<span class="bar" style="display:block"><i style="width:'+(s.built ? Math.round(s.done/s.built*100) : 0)+'%"></i></span></span>'+
+        '<span class="st">'+(full ? "✅" : (open ? "" : "🔒"))+'</span>';
+      b.addEventListener("click", function(){ tap(); openChapter(ci); });
+      box.appendChild(b);
+    });
+    if(firstOpen>=0) box.children[firstOpen].classList.add("cur");
+  }
+
+  /* ═════════ карта розділу ═════════ */
+  function openChapter(ci){
+    var c = CH[ci];
+    if(!chOpen(ci)){
+      if(!gate.pass){
+        openSheet('<div class="sb">🔒</div><div class="st">Розділ '+c.n+'. '+c.nm+'</div>'+
+          '<div class="sd">Спершу отримай 🎟️ <b>перепустку біля воріт</b>: зроби 🔄 Переворот і розгадай нові правила світу.</div>'+
+          '<button class="play" type="button" id="toGate" style="border:none;cursor:pointer">🎟️ До воріт ▶</button>');
+        $("toGate").addEventListener("click", function(){ closeSheet(); openGate(); });
+      } else {
+        var pc = CH[ci-1];
+        openSheet('<div class="sb">🔒</div><div class="st">Розділ '+c.n+'. '+c.nm+'</div>'+
+          '<div class="sd">Відкриється, коли пройдеш усі ігри розділу '+pc.n+' «'+pc.nm+'».</div>');
+      }
+      return;
+    }
+    cur = ci;
+    try{ localStorage.setItem("sk_navyvorit_chapter", String(ci)); }catch(e){}
+    $("hubView").classList.add("hidden"); $("chView").classList.remove("hidden");
+    document.body.classList.add("inCh"); $("map").classList.toggle("free", !!c.free);
+    var st = chStats(c);
+    $("chTitle").innerHTML = '<span class="wiz" aria-hidden="true"><img class="w0" src="img/wiz.webp" alt=""><img class="w1" src="img/wiz-nav.webp" alt=""><img class="w2" src="img/wiz-joy.webp" alt=""></span>'+
+      '<span class="tx"><b>Розділ '+c.n+'. '+c.nm+'</b>'+c.intro+'</span>';
+    $("chTitle").classList.toggle("joy", st.built > 0 && st.done === st.built);   // розділ пройдено — Чарівник радіє
+    $("map").style.aspectRatio = c.ar || "2/3";
+    var bg = $("mapBg");
+    bg.className = "bg" + (c.img ? "" : " fallback");
+    bg.style.backgroundImage = c.img ? "url("+((flipped && c.imgNav) || c.img)+")" : "";
+    $("soonNote").hidden = !!c.img;
+    var pts = c.pts.map(function(p){ return p.x+","+p.y; }).join(" ");
+    $("path").innerHTML = c.img ? "" : '<polyline points="'+pts+'"/><polyline class="dash" points="'+pts+'"/>';
+    renderPins();
+    $("main").scrollTop = 0;
+  }
+  function toHub(){
+    cur = -1; document.body.classList.remove("inCh");
+    $("chView").classList.add("hidden"); $("hubView").classList.remove("hidden");
+    renderAll();
+  }
+  $("toHub").addEventListener("click", function(){ tap(); toHub(); });
+
+  function renderPins(){
+    if(cur<0) return;
+    var box = $("pins"); box.innerHTML = "";
+    var nextP = BUILT.filter(function(p){ return isOpen(p) && !isDone(p); })[0];
+    CH[cur].pts.forEach(function(p){
+      var cls = !p.href ? "soon" : (isDone(p) ? "done" : (isOpen(p) ? (p===nextP ? "next" : "") : "locked"));
+      var b = document.createElement("button"); b.type = "button";
+      var nav = flipped && CH[cur].imgNav && p.fx != null;          // своя карта навиворіт — і свої місця пунктів
+      var side = nav && p.flb != null ? p.flb : p.lb;
+      b.className = "pin" + (side ? " lb-"+side : "") + (cls ? " "+cls : "");
+      b.style.left = (nav ? p.fx : p.x)+"%"; b.style.top = (nav ? p.fy : p.y)+"%";
+      var free = !!CH[cur].free;
+      b.innerHTML = '<span class="em'+(free ? ' numb' : (p.ic ? ' pic' : ''))+'">'+(free ? '<span class="nn">'+(p.lv || "★")+'</span>' : (p.ic ? '<img src="'+p.ic+'" alt="'+p.em+'">' : p.em))+(p.lv ? '<span class="no">'+p.lv+'</span>' : '<span class="no star">★</span>')+
+        '<span class="ok">✅</span><span class="lock">'+(p.href ? "🔒" : "🚧")+'</span></span><span class="lbl">'+(free && p.sh || p.nm)+'</span>';
+      b.addEventListener("click", function(){ tap(); openPoint(p); });
+      box.appendChild(b);
+    });
+  }
+
+  function openPoint(p){
+    var head = '<div class="sb">'+(p.ic ? '<img src="'+p.ic+'" alt="'+p.em+'">' : p.em)+'</div><div class="st">'+label(p)+(isDone(p)?' ✅':'')+'</div>';
+    var pair = '<div class="rulePair"><div class="a"><small>Звичайно</small>'+p.a+'</div><div class="b"><small>🔄 Навиворіт</small>'+p.b+'</div></div>';
+    if(!p.href){
+      openSheet(head+'<div class="sd">'+p.d+'</div>'+pair+'<div class="sd">🚧 Цей рівень ще будується. Поки що можна йти далі — наступні пункти не чекають на нього.</div>');
+      return;
+    }
+    if(!isOpen(p)){
+      if(!gate.pass){
+        openSheet('<div class="sb">🔒</div><div class="st">'+label(p)+'</div>'+
+          '<div class="sd">Поки що зачинено. Спершу отримай 🎟️ <b>перепустку біля воріт</b>.</div>'+
+          '<button class="play" type="button" id="toGate" style="border:none;cursor:pointer">🎟️ До воріт ▶</button>');
+        $("toGate").addEventListener("click", function(){ closeSheet(); toHub(); openGate(); });
+        return;
+      }
+      var pb = prevBuilt(p);
+      openSheet('<div class="sb">🔒</div><div class="st">'+label(p)+'</div>'+
+        '<div class="sd">Поки що зачинено. Цей пункт відкриється, коли пройдеш попередній: '+pb.em+' <b>'+label(pb)+'</b>.</div>'+
+        (isOpen(pb) ? '<a class="play" href="'+pb.href+'">'+pb.em+' До «'+pb.nm+'» ▶</a>' : ''));
+      return;
+    }
+    location.href = p.href;   // відкритий пункт — одразу в гру; опис «звичайно / навиворіт» показує сама гра на старті (nav-intro.js)
+  }
+
+  /* правила світу — у картці воріт (попап), а не окремим блоком на хабі */
+  var GV = "img/vorota/";
+  function rulesHtml(){
+    return '<div class="rules"><div class="rh"><span>'+(flipped ? "Правила світу · 🔄 після перевороту" : "Правила світу · зараз усе нормально")+'</span></div><ul>'+
+      RULES.map(function(r,i){
+        var got = gate.got && gate.got[i], ok = got || !flipped;   // до перевороту всі звичайні правила діють — усі з галочкою
+        return '<li'+(got ? ' class="got"' : '')+'><img class="ic n" src="'+GV+'rule-'+(i+1)+'.webp" alt="'+r.ic+'"><img class="ic f" src="'+GV+'rule-'+(i+1)+'-nav.webp" alt="'+r.ic+'">'+
+          '<span><span class="n">'+r.n+'</span><span class="f">🔄 '+r.f+'</span></span><img class="ck" src="'+GV+'check-'+(ok ? "on" : "empty")+'.webp" alt="'+(ok ? "✅" : "")+'"></li>';
+      }).join("")+'</ul></div>';
+  }
+  /* вікно воріт: арка з порталом (звичайна / навиворіт / відчинена), стрічка із заголовком, рамка з плющем */
+  function gateSheet(kind, title, html){
+    var head = '<div class="gHead '+kind+'"><img class="gp" src="'+GV+'portal.webp" alt=""><img class="gh" src="'+GV+'gate-head'+(kind === "n" ? "" : "-"+kind)+'.webp" alt=""></div>';
+    openSheet('<div class="gWrap"><i class="gv l"></i><i class="gv r"></i>'+head+
+      (title ? '<div class="gRib"><span>'+title+'</span></div>' : '')+html+'<img class="gLedge" src="'+GV+'ledge.webp" alt=""></div>', "gateSheet "+kind);
+  }
+  function renderGateCard(){
+    var n = gate.got ? Object.keys(gate.got).length : 0;
+    $("gateIc").src = gate.pass ? "img/pass-on.webp" : "img/pass-off.webp";
+    $("gateTitle").textContent = gate.pass ? "Перепустку отримано!" : "Ворота у Світ навиворіт";
+    $("gateSub").textContent = gate.pass
+      ? "Ти знаєш усі 6 правил Світу навиворіт. Торкнись, щоб переглянути правила."
+      : (flipped ? "Світ перевернувся! Торкнись воріт 🎟️ і розгадай нові правила ("+n+"/6)."
+                 : "Торкнись, щоб побачити правила світу. Зроби Переворот і розгадай 6 нових правил — отримаєш перепустку.");
+  }
+  function renderCount(){
+    var d = BUILT.filter(isDone).length;
+    $("doneCnt").textContent = d + "/" + BUILT.length;
+    $("finaleCard").hidden = !(BUILT.length && d === BUILT.length);   // усе пройдено — показати фінальну картинку серії
+  }
+
+  /* ═════════ 🔄 Переворот ═════════ */
+  function setFlip(on){
+    flipped = on;
+    document.body.classList.toggle("flipped", on);
+    $("flipTx").textContent = on ? "Перевернути назад" : "Переворот!";
+    var fs = $("flipBtn").querySelector(".fsym"); fs.classList.remove("spin"); void fs.offsetWidth; fs.classList.add("spin");
+    $("subtitle").textContent = on ? "🔄 навиворіт!" : "🗺️ 6 розділів · 30 рівнів";
+    renderGateCard();
+    // картки розділів і ворота теж перекидаються — видно, що світ справді перевернувся
+    document.querySelectorAll(".chCard,.gateCard,#intro").forEach(function(el, i){
+      el.classList.remove("cardFlip"); void el.offsetWidth;
+      el.style.animationDelay = (i*70)+"ms"; el.classList.add("cardFlip");
+    });
+    // мініатюри розділів міняються посеред перекидання картки
+    document.querySelectorAll("#chList .chCard .th").forEach(function(th, i){
+      var c = CH[i], u = c && thumbOf(c); if(!u) return;
+      setTimeout(function(){ th.style.backgroundImage = "url("+u+")"; }, 250 + i*70);
+    });
+    var c = cur >= 0 && CH[cur];
+    if(c && c.imgNav){                                             // карта розділу має окремий малюнок «навиворіт»
+      var w = $("world"); w.classList.remove("swap"); void w.offsetWidth; w.classList.add("swap");
+      flipFx();
+      clearTimeout(w._swT);                                        // малюнок міняється, коли острів зник у вихорі
+      w._swT = setTimeout(function(){ $("mapBg").style.backgroundImage = "url("+(flipped ? c.imgNav : c.img)+")"; renderPins(); }, 500);
+    }
+  }
+  /* спалах і зірочки, що розлітаються з центру карти */
+  function flipFx(){
+    var m = $("map"), old = m.querySelector(".flipFx"); if(old) old.remove();
+    var fx = document.createElement("div"); fx.className = "flipFx"; fx.innerHTML = '<div class="ring"></div>';
+    for(var i=0;i<12;i++){
+      var a = i/12*Math.PI*2 + Math.random()*.4, r = 120 + Math.random()*70, sp = document.createElement("span");
+      sp.className = "sp"; sp.textContent = i%3 ? "✦" : "★";
+      sp.style.setProperty("--dx", Math.round(Math.cos(a)*r)+"px"); sp.style.setProperty("--dy", Math.round(Math.sin(a)*r)+"px");
+      fx.appendChild(sp);
+    }
+    m.appendChild(fx);
+    document.body.classList.remove("shake"); void document.body.offsetWidth; document.body.classList.add("shake");
+    setTimeout(function(){ fx.remove(); document.body.classList.remove("shake"); }, 1500);
+  }
+  $("flipBtn").addEventListener("click", function(){
+    whoosh();
+    setFlip(!flipped);
+    if(flipped && !gate.pass && cur<0) setTimeout(function(){
+      $("gateCard").scrollIntoView({behavior:"smooth", block:"center"});
+    }, 900);
+  });
+
+  /* ═════════ картки ═════════ */
+  function openSheet(html, cls){
+    if(!cls){   // звичайна картка (рівень, розділ, замок) — у тій самій рамці, що й ворота: пергамент, плющ, назва на стрічці
+      html = '<div class="gWrap"><i class="gv l"></i><i class="gv r"></i>' + html.replace('<div class="sb">🔒</div>', '<div class="sb"><img src="img/pin-lock.webp" alt="🔒"></div>')
+        .replace(/<div class="st">([\s\S]*?)<\/div>/, '<div class="gRib"><span>$1</span></div>') + '<img class="gLedge" src="'+GV+'ledge.webp" alt=""></div>';
+      cls = "gateSheet art";
+    }
+    $("sheet").className = "sheet" + (cls ? " "+cls : "");
+    $("sheet").innerHTML = '<button class="sx" type="button" aria-label="Закрити">✕</button>' + html;
+    $("sheet").querySelector(".sx").addEventListener("click", closeSheet);
+    $("sheetOv").classList.remove("hidden");
+  }
+  function closeSheet(){ $("sheetOv").classList.add("hidden"); }
+  $("sheetOv").addEventListener("click", function(e){ if(e.target === $("sheetOv")) closeSheet(); });
+
+  /* ── ворота: 6 завдань на нові правила ── */
+  var gi = 0;
+  function openGate(){
+    tap();
+    if(!flipped){
+      gateSheet("n", "Ворота у Світ навиворіт",
+        '<div class="sd">Поки що тут усе працює нормально: сонце світить удень, риби плавають, а вогонь гріє.</div>'+
+        '<div class="gHint"><img src="img/flip-symbol.webp" alt="🔄"><span>Натисни <b>Переворот</b> — і повертайся до воріт. Подивимось, чи зрозумієш ти нові правила!</span></div>'+rulesHtml());
+      return;
+    }
+    if(gate.pass){
+      gateSheet("open", "Перепустку отримано!",
+        '<div class="sd">Ти розгадав(-ла) всі 6 правил Світу навиворіт. Тепер — у дорогу: розділи чекають!</div>'+rulesHtml()+
+        '<button class="play" type="button" id="regate" style="border:none;cursor:pointer;background:var(--purple);box-shadow:0 6px 0 #8e3fb0">↻ Пройти ворота ще раз</button>');
+      $("regate").addEventListener("click", function(){ gate = {}; save(); renderAll(); gi = 0; askGate(); });
+      return;
+    }
+    gi = 0; askGate();
+  }
+  function askGate(){
+    gate.got = gate.got || {};
+    while(gi < RULES.length && gate.got[gi]) gi++;
+    if(gi >= RULES.length){ gatePassed(); return; }
+    var r = RULES[gi];
+    var dots = RULES.map(function(_,k){ return '<span class="'+(gate.got[k]?"on":(k===gi?"cur":""))+'"></span>'; }).join("");
+    gateSheet("nav", "Нове правило · "+(gi+1)+" з "+RULES.length,
+      '<div class="dots">'+dots+'</div><div class="sb"><img src="'+GV+'rule-'+(gi+1)+'-nav.webp" alt="'+r.ic+'"></div>'+
+      '<div class="q">'+r.q+'</div><div class="opts" id="gOpts"></div><div class="fb" id="gFb"></div>');
+    var box = $("gOpts");
+    shuffle(r.o.slice()).forEach(function(o){
+      var b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = o[0];
+      b.addEventListener("click", function(){
+        if(b.disabled) return;
+        if(o[1] !== 1){ b.classList.add("bad"); b.disabled = true; thud(); $("gFb").className = "fb bad"; $("gFb").textContent = o[1]; return; }
+        b.classList.add("good"); chime();
+        Array.prototype.forEach.call(box.children, function(x){ x.disabled = true; });
+        $("gFb").className = "fb good"; $("gFb").textContent = "Так! "+r.f+" — і ти цим скористався(-лася)!";
+        gate.got[gi] = 1; save(); renderGateCard();
+        setTimeout(function(){ gi++; askGate(); }, 1300);
+      });
+      box.appendChild(b);
+    });
+  }
+  function gatePassed(){
+    gate.pass = 1; save(); fanfare(); renderAll();
+    var first = BUILT[0];
+    gateSheet("open", "Перепустку отримано!",
+      '<div class="sd">Ти зрозумів(-ла) всі нові правила й використав(-ла) їх. Так і грають у Світі навиворіт: '+
+      'спершу помічаєш, що змінилось, — а тоді дієш інакше.<br><br>Біля воріт тобі дали 🗝️ <b>ключ від будинку №17</b>. '+
+      'Портал відчинено — вирушай у розділ I «Дивне місто»! Перша зупинка — '+first.em+' <b>'+first.nm+'</b>.</div>'+
+      '<div class="gKey"><img src="'+GV+'key-17.webp" alt="🗝️"><b>17</b></div>'+
+      '<button class="play" type="button" id="toCh1" style="border:none;cursor:pointer">🗺️ До розділу I ▶</button>');
+    $("toCh1").addEventListener("click", function(){ closeSheet(); openChapter(0); });
+  }
+  $("gateCard").addEventListener("click", openGate);
+
+  /* ═════════ звук ═════════ */
+  var actx=null;
+  function tone(f,d,type){ try{
+    if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+    var o=actx.createOscillator(), g=actx.createGain();
+    o.type=type||"triangle"; o.frequency.value=f; g.gain.value=0.06;
+    o.connect(g); g.connect(actx.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+d); o.stop(actx.currentTime+d+0.02);
+  }catch(e){} }
+  function tap(){ tone(520,0.05); }
+  function chime(){ tone(660,0.09); setTimeout(function(){ tone(880,0.11); },90); }
+  function thud(){ tone(180,0.16,"sine"); }
+  function whoosh(){ tone(650,0.2,"sine"); setTimeout(function(){ tone(450,0.2,"sine"); },180); setTimeout(function(){ tone(300,0.25,"sine"); },360); }
+  function fanfare(){ tone(523,0.12); setTimeout(function(){ tone(659,0.12); },120);
+    setTimeout(function(){ tone(784,0.14); },240); setTimeout(function(){ tone(1046,0.18); },380); }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var x=a[i]; a[i]=a[j]; a[j]=x; } return a; }
+
+  function renderAll(){ renderHub(); renderPins(); renderGateCard(); renderCount(); }
+
+  /* відкрити потрібний розділ: ?r=N у посиланні, ?g=файл гри або розділ гри, з якої щойно повернулись */
+  function startChapter(){
+    var m = /[?&]r=(\d)/.exec(location.search);
+    if(m) return +m[1]-1;
+    var g = /[?&]g=([^&#]+)/.exec(location.search);   // «🗺️ На карту» з гри: index.html?g=файл.html
+    var ref = g ? decodeURIComponent(g[1]) : (document.referrer || "").split("?")[0].split("#")[0].split("/").pop();
+    var p = SEQ.filter(function(q){ return q.href === ref; })[0];
+    return p ? p.ch : -1;
+  }
+  /* описи пунктів — для стартових екранів ігор (nav-intro.js): «Звичайно» / «🔄 Навиворіт» */
+  try {
+    var intro = {};
+    SEQ.forEach(function(p){ if(p.href) intro[p.href] = {a:p.a, b:p.b}; });
+    localStorage.setItem("sk_nav_intro", JSON.stringify(intro));
+  } catch(e){}
+  renderAll();
+  var sc = startChapter();
+  if(sc>=0 && sc<CH.length && chOpen(sc)) openChapter(sc);
+  window.addEventListener("load", renderAll);   // sk-prize.js підключено нижче — тоді й видно ✅ пройдених ігор
+})();
+</script>
+<script type="module" src="../firebase-config.js"></script>
+<script src="../sk-items.js?v=36"></script>
+<script src="../sk-curriculum.js?v=10"></script>
+<script src="../sk-rewards.js?v=13"></script>
+<script src="../sk-prize.js?v=6"></script>
+<script src="../sk-finish.js?v=9"></script>
+</body>
+</html>

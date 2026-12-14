@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Кран-будівельник — 10 рівнів</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
+<style>
+/* Кран-будівельник (2 клас, алгоритми) — на основі «Складів і переносу», «пісочна» тема. */
+:root{
+  --ink:#2c2b3a;--soft:#6b6a7d;--paper:#fff9ef;--line:#ece3d2;--card:#fff;
+  --red:#ff6b6b;--orange:#ffa94d;--yellow:#ffd43b;--green:#51cf66;--teal:#22b8cf;
+  --blue:#4dabf7;--purple:#cc5de8;
+  --good:#37b26f;--good-bg:#e4f7ec;--bad:#e06666;--bad-bg:#fbe7e7;
+  --shadow:0 6px 0 rgba(44,43,58,.13);
+  /* таймер і «?» у прикладі — помаранчеві */
+  --aim:#ff9f43;--aim-d:#e07b17;--aim-bg:#fff4e4;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Nunito',system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%,rgba(255,212,59,.28),transparent 42%),
+    radial-gradient(circle at 88% 14%,rgba(77,171,247,.26),transparent 44%),
+    radial-gradient(circle at 78% 92%,rgba(204,93,232,.22),transparent 46%),
+    radial-gradient(circle at 8% 86%,rgba(81,207,102,.24),transparent 44%),
+    var(--paper);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  padding:14px;padding-bottom:calc(84px + env(safe-area-inset-bottom));
+}
+h1,h2,.disp{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;letter-spacing:.3px;margin:0}
+.wrap{width:100%;max-width:540px;flex:1;display:flex;flex-direction:column}
+.screen{display:none;flex-direction:column;flex:1}
+.screen.on{display:flex;animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.iconbtn{width:44px;height:44px;border:2px solid var(--line);background:#fff;border-radius:14px;
+  font-size:20px;cursor:pointer;display:grid;place-items:center;flex:none;color:var(--ink);
+  box-shadow:0 1px 3px rgba(44,43,58,.14)}
+.iconbtn:active{transform:translateY(2px)}
+.big-btn{border:none;border-radius:18px;padding:15px 20px;width:100%;cursor:pointer;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:19px;color:#fff;background:var(--blue);box-shadow:0 6px 0 #2f8fd6}
+.big-btn:active{transform:translateY(3px);box-shadow:0 3px 0 #2f8fd6}
+.big-btn.green{background:var(--green);box-shadow:0 6px 0 #37a052}
+.big-btn.green:active{box-shadow:0 3px 0 #37a052}
+.big-btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:var(--shadow)}
+.hide{display:none!important}
+
+/* ══ СТАРТ (шаблон «Вчимо літери») ══ */
+#start{justify-content:flex-start;text-align:center;gap:11px;padding-top:6px;position:relative}
+#start.screen{min-height:0}
+#start.screen.on{flex:0 0 auto;height:calc(100dvh - 98px - env(safe-area-inset-bottom));overflow-y:auto}
+#start > *:not(.start-hero){flex-shrink:0}
+.start-top{position:absolute;top:22px;left:0;z-index:5}
+.abc-blocks{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
+.ab{position:relative;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:30px;color:#fff;transform:rotate(var(--r));
+  box-shadow:0 6px 0 rgba(0,0,0,.14),inset 0 -5px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.28)}
+.ab::after{content:attr(data-o);position:absolute;right:-8px;bottom:-8px;font-size:20px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.ab:nth-child(1){background:var(--red);--r:-7deg}.ab:nth-child(2){background:var(--orange);--r:5deg}
+.ab:nth-child(3){background:var(--green);--r:-4deg}.ab:nth-child(4){background:var(--blue);--r:6deg}
+.ab:nth-child(5){background:var(--purple);--r:-5deg}
+#start h1{font-family:'Comfortaa','Fredoka','Nunito',sans-serif;font-size:34px;margin:8px 0 0;line-height:1.1;color:#1e3a6b}
+.start-sub{color:var(--soft);font-weight:800;margin:0;font-size:16px}
+.rhyme{background:#fff;border:3px dashed #cdd8ea;border-radius:20px;padding:12px 18px;
+  font-style:italic;color:#3a5a8c;font-weight:800;max-width:400px;margin:0 auto;box-shadow:0 1px 3px rgba(44,43,58,.14);line-height:1.4}
+.start-hero{max-width:440px;width:100%;margin:0 auto;flex:1 1 auto;min-height:110px;
+  max-height:clamp(150px,32vh,340px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.start-hero img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+.start-btns{display:flex;flex-direction:column;gap:10px;max-width:440px;margin:2px auto 0;width:100%}
+.prog-card{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--line);
+  border-radius:20px;padding:11px 16px;max-width:440px;margin:2px auto 0;width:100%;box-shadow:0 5px 16px rgba(44,43,58,.10)}
+.prog-card .pc-ic{font-size:26px;flex:none}
+.prog-card .pc-body{flex:1;min-width:0;text-align:left}
+.prog-card .pc-txt{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:16px;margin-bottom:6px}
+.pc-bar{height:12px;background:#efe6d3;border-radius:999px;overflow:hidden}
+.pc-bar>span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--teal));transition:width .5s}
+.done-card{display:none;align-items:center;gap:12px;max-width:440px;width:100%;margin:0 auto;text-align:left;
+  background:linear-gradient(180deg,#fffdf4,#fff6df);border:3px solid #f4c842;border-radius:20px;
+  padding:10px 14px;box-shadow:0 0 0 3px #fff9e6}
+.done-card.on{display:flex}
+.done-card .dc-ic{font-size:30px;flex:none}
+.done-card .dc-got{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:15px;color:#8a5e16;line-height:1.2}
+.done-card .dc-go{font-weight:800;font-size:12px;color:var(--soft);margin-top:3px;line-height:1.25}
+@media (max-width:520px){
+  .start-top{top:12px}
+  .abc-blocks{padding:0 48px;gap:6px}
+  .ab{width:44px;height:44px;border-radius:12px;font-size:24px}
+  .ab::after{font-size:16px;right:-6px;bottom:-6px}
+}
+@media (max-width:440px){
+  #start{gap:8px}
+  #start h1{font-size:29px;padding:0 36px}
+  .start-sub{font-size:14px}
+  .rhyme{padding:8px 14px;font-size:14px;border-radius:16px}
+  .big-btn{padding:13px 18px;font-size:18px}
+}
+
+/* ══ ВЕРХНЯ ПАНЕЛЬ (карта / гра) ══ */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-right:52px}
+/* стіл — нижче «жучка» 🐞 у правому верхньому куті */
+#screen-play .topbar{margin-bottom:34px}
+.topbar .ttl{flex:1;min-width:0}
+.topbar .ttl b{display:block;font-family:'Fredoka','Nunito',sans-serif;font-size:20px;line-height:1.1}
+.topbar .ttl span{font-size:12px;font-weight:800;color:var(--soft)}
+
+/* ══ КАРТА РІВНІВ ══ */
+.map{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lvl{text-align:left;border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:18px;
+  padding:11px 12px;cursor:pointer;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:15px;line-height:1.2;box-shadow:var(--shadow)}
+.lvl:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(44,43,58,.13)}
+.lvl .n{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--blue);margin-bottom:3px}
+.lvl .tag{display:block;margin-top:5px;font-family:'Nunito';font-weight:800;font-size:11.5px;color:var(--soft)}
+.lvl .st{display:block;margin-top:5px;font-size:15px;letter-spacing:2px;line-height:1;color:#f2b705}
+.lvl .st .off{color:#e3dac8}
+.lvl.done{border-color:var(--good);background:var(--good-bg)}
+.lvl.done .n{color:var(--good)}
+.lvl.lock{opacity:.5;cursor:not-allowed;box-shadow:none}
+.map-note{text-align:center;font-weight:800;font-size:13px;color:var(--soft);margin-top:14px}
+
+
+/* ══ ГРА: прогрес ══ */
+.pbar{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding-right:56px}  /* праворуч — «жучок» 🐞 */
+.pbar .lab{font-weight:800;font-size:15px;color:var(--soft)}
+.pbar .lab b{font-family:'Fredoka','Nunito',sans-serif;font-size:20px;color:var(--ink)}
+.pbar .score{margin-left:auto;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:30px;line-height:1;color:var(--good)}
+.qbar{height:14px;border-radius:999px;background:#efe6d3;overflow:hidden;margin-bottom:12px}
+.qbar > i{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--green),var(--teal));transition:width .3s}
+
+/* підказка-завдання над дошкою */
+.task{text-align:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:21px;line-height:1.25;
+  color:#1e3a6b;min-height:54px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+
+/* ══ ДОШКА: великий приклад + розклад числа ══ */
+.board{border:3px solid var(--line);border-radius:20px;background:#fff;box-shadow:var(--shadow);
+  padding:20px 8px 18px;margin:4px 0 6px;text-align:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;color:var(--ink);
+  min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.row{white-space:nowrap;line-height:1}
+.row.main{font-size:clamp(50px,15vw,76px)}
+.row.main.split-on{margin-bottom:clamp(78px,21vw,96px)}     /* місце під «гілочки» розкладу */
+.row.main.fast{font-size:clamp(60px,18vw,92px);padding:10px 0}
+.row.step{font-size:clamp(34px,10vw,46px);color:#4a4960}
+.row .op{color:var(--blue);margin:0 .08em}
+.row.ok-row{color:var(--good)}
+.hole{display:inline-block;min-width:.75em;padding:0 .1em;border-radius:.18em;color:var(--aim-d);background:var(--aim-bg)}
+.gh{display:inline-block;width:.72em;height:.86em;vertical-align:-.08em;border:3px dashed #d9cfbb;border-radius:.16em}
+.res-ok{color:var(--good)}
+
+/* число, яке розкладаємо, з «гілочками» вниз */
+.sp{position:relative;display:inline-block;color:var(--purple)}
+.sp .legs{position:absolute;left:50%;top:100%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.sp .legs svg{display:block;width:clamp(96px,26vw,120px);height:clamp(22px,6vw,28px)}
+.sp .legs svg line{stroke:var(--purple);stroke-width:4;stroke-linecap:round}
+.parts{display:flex;gap:clamp(14px,5vw,26px)}
+.cell{min-width:clamp(52px,14vw,64px);height:clamp(54px,14.5vw,66px);border:3px solid var(--line);border-radius:14px;background:#fff;
+  display:grid;place-items:center;font-size:clamp(36px,10vw,46px);color:var(--ink);padding:0 4px}
+.cell.ask{border-color:var(--aim);background:var(--aim-bg);color:var(--aim-d)}
+.cell.ghost{border-style:dashed;border-color:#d9cfbb;background:transparent}
+.cell.ok{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+
+/* ══ ВАРІАНТИ ВІДПОВІДІ ══ */
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.opt{border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:20px;padding:16px 8px;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:48px;line-height:1;cursor:pointer;box-shadow:0 5px 0 rgba(44,43,58,.12)}
+.opt:active{transform:translateY(3px);box-shadow:none}
+.opt.ok{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.opt.no{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.opt:disabled{cursor:default}
+
+/* після помилки замість завдання — «спробуй ще раз» */
+.task.no{color:var(--bad);font-size:25px}
+/* сердечка: помилка забирає одне, усі втрачено — рівень спочатку */
+.hearts{display:flex;justify-content:center;gap:4px;margin:-4px 0 6px;font-size:24px;line-height:1}
+.hearts span{transition:opacity .3s,filter .3s}
+.hearts span.off{opacity:.35;filter:grayscale(1)}
+.hearts span.lost{animation:heartLost .6s ease}
+@keyframes heartLost{0%{transform:scale(1)}30%{transform:scale(1.45)}60%{transform:scale(.8) rotate(-12deg)}100%{transform:none}}
+.opt.no{animation:optShake .4s ease}
+@keyframes optShake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* результат рівня */
+.done-box{background:#fff;border:3px solid var(--line);border-radius:20px;padding:20px 16px;text-align:center;box-shadow:var(--shadow);margin:6px 0 14px}
+.done-box .big{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:80px;line-height:.95;color:var(--ink)}
+.done-box .big small{font-size:40px;color:var(--soft)}
+.done-box .cap{font-weight:800;font-size:13px;color:var(--soft);margin-top:4px}
+.done-box .stars{font-size:36px;letter-spacing:6px;margin:12px 0 4px;line-height:1;color:#f2b705}
+.done-box .stars .off{color:#e3dac8}
+.done-box .super{display:inline-block;margin-top:8px;padding:7px 16px;border-radius:999px;
+  border:3px solid var(--good);background:var(--good-bg);color:var(--good);font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:17px}
+.done-box p{font-weight:800;color:var(--soft);margin:10px 0 0}
+#done .big-btn+.big-btn{margin-top:10px}
+/* ілюстрації (img/kran/, звіт 23.11 «додати ілюстрації») */
+.done-pic{display:block;height:120px;width:auto;margin:-6px auto 4px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
+.map-art{display:flex;align-items:flex-end;justify-content:center;gap:18px;margin:2px 0 12px}
+.map-art img{height:92px;width:auto;filter:drop-shadow(0 3px 5px rgba(0,0,0,.15))}
+.map-art img.site{height:70px}
+.task.kr-ic{display:flex;align-items:center;justify-content:center;gap:10px}
+.task.kr-ic::before{content:"";flex:none;width:44px;height:44px;background:url(../img/kran/crane.webp) center/contain no-repeat}
+@media(max-height:700px){.done-pic{height:84px}.map-art img{height:64px}.map-art img.site{height:50px}.task.kr-ic::before{width:34px;height:34px}}
+
+/* ══ СКЛАД ЧИСЛА: паличка-десяток і окремі одиниці ══ */
+.row.eq{font-size:clamp(40px,12vw,66px)}
+.pic{display:flex;flex-direction:column;align-items:center;gap:8px}
+.bar10{display:flex;gap:3px;padding:5px 7px;border-radius:999px;background:#f3ecdd;border:2px solid #e3d7bf}
+.dot{width:clamp(15px,4.4vw,22px);height:clamp(15px,4.4vw,22px);border-radius:50%;flex:none;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.35)}
+.bar10 .dot{background:var(--blue)}
+.bar10 .dot:nth-child(-n+5){background:var(--red)}
+.ones{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:280px;min-height:clamp(15px,4.4vw,22px)}
+.ones .dot{background:var(--orange)}
+.pic-cap{font-weight:800;font-size:13px;color:var(--soft);margin-top:-2px}
+.board.compact{gap:8px;padding:14px 8px 12px}
+
+/* екран гри вміщається на телефон без прокрутки: розміри стискаються з висотою (vh-кламп) */
+#screen-play .topbar{margin-bottom:clamp(14px,3.4vh,34px)}
+.qbar{margin-bottom:clamp(6px,1.2vh,12px)}
+.hearts{font-size:clamp(19px,3vh,24px);margin:-2px 0 4px}
+.task{font-size:clamp(17px,2.8vh,21px);min-height:clamp(40px,6.4vh,54px)}
+.board{min-height:0;padding:clamp(10px,2vh,20px) 8px;gap:clamp(6px,1.2vh,10px)}
+.board.compact{padding:clamp(8px,1.6vh,14px) 8px}
+.row.main{font-size:clamp(42px,7.6vh,76px)}
+.row.main.split-on{margin-bottom:clamp(62px,10.4vh,96px)}
+.row.step{font-size:clamp(28px,4.8vh,46px)}
+.row.eq{font-size:clamp(36px,6.6vh,66px)}
+.cell{height:clamp(46px,7.6vh,66px);font-size:clamp(30px,5.2vh,46px)}
+.opts{gap:clamp(8px,1.4vh,12px);margin-top:clamp(6px,1.2vh,12px)}
+.opt{padding:clamp(7px,1.5vh,16px) 8px;font-size:clamp(32px,5.4vh,48px)}
+
+/* ══ ДІЛЯНКИ ══ — дві площі на клітчастому папері, над кожною лінійка.
+   Сторона квадрата ∝ √площі: поки не відповіли — однакові, після відповіді
+   «виростають» до справжнього співвідношення (раніше тут були терези). */
+.board.vh{padding:clamp(10px,1.8vh,16px) 8px clamp(8px,1.4vh,12px);gap:0}
+.plots{display:flex;align-items:flex-end;justify-content:center;gap:clamp(6px,2vw,14px);width:100%}
+.plot{display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 0 auto}
+.plot .area{display:flex;align-items:flex-end;justify-content:center}
+.sqw{display:flex;flex-direction:column;align-items:stretch;gap:3px;transition:width .7s cubic-bezier(.3,1.4,.5,1)}
+.ruler{height:13px;border-radius:3px;background-color:#fff3c4;border:2px solid #d9a92c;
+  background-image:repeating-linear-gradient(90deg,#8a6a12 0 1.5px,transparent 1.5px 10px),repeating-linear-gradient(90deg,#8a6a12 0 1.5px,transparent 1.5px 50px);
+  background-size:100% 45%,100% 85%;background-repeat:no-repeat;background-position:2px 0,2px 0}
+.sq{position:relative;border-radius:6px;overflow:hidden;transition:height .7s cubic-bezier(.3,1.4,.5,1);
+  --c:#ff8a1f;--bg:#ffe4c7;border:3px solid var(--c);background-color:var(--bg);
+  background-image:linear-gradient(rgba(44,43,58,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(44,43,58,.13) 1px,transparent 1px);background-size:10px 10px}
+.plot.r .sq{--c:#a24be0;--bg:#efdcfb}
+.sq.empty{border-style:dashed;border-color:#cbbfa6;background-color:#fff}
+.sq .fill{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-top:3px solid var(--c);
+  background-image:inherit;background-size:10px 10px;transition:height .7s ease}
+.sq.empty .fill{background-color:var(--bg)}
+.sq .qm{position:absolute;inset:0;display:grid;place-items:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;
+  font-size:clamp(30px,5vh,44px);color:var(--aim-d);transition:opacity .3s}
+.sq.add{border-style:solid;border-color:var(--good);background-color:#d9f5e2}
+.sq.add .fill{border-top-color:var(--good)}
+.sq.add{background-color:#c9f0d6}
+.sq.add .qm{opacity:0}
+.lbl{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(19px,3.4vh,26px);line-height:1.1;color:#fff;text-align:center;
+  background:linear-gradient(#5d6b86,#3d4a63);border-radius:14px;padding:6px 12px 5px;max-width:100%;
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.2),0 3px 0 rgba(0,0,0,.12)}
+.lbl.sm{font-size:clamp(16px,2.8vh,21px);padding:6px 9px 5px}
+.lbl.add{background:linear-gradient(var(--green),#2e9a4b)}
+.lbl .q{color:#ffd76a}
+.plots .mid{align-self:center;margin-bottom:34px;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(30px,5vh,42px);line-height:1;
+  color:var(--aim-d);background:var(--aim-bg);border:4px solid var(--aim);border-radius:16px;padding:4px 12px;min-width:1.5em;text-align:center}
+.plots .mid.ok{color:var(--good);background:var(--good-bg);border-color:var(--good)}
+.opts.three{grid-template-columns:repeat(3,1fr)}
+.opt.side{font-size:clamp(18px,3vh,24px);padding:clamp(12px,2.2vh,20px) 4px}
+.opt.num{font-size:clamp(24px,4.2vh,36px);padding:clamp(10px,1.9vh,18px) 6px;white-space:nowrap}
+/* 3 клас: фігури з клітинок і «яка одиниця?» */
+.area.fa{align-items:center}
+.fig{display:block;max-width:100%;height:auto}
+.fig .fl{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:15px;fill:#3d4a63}
+.fig .fq{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:19px;fill:var(--aim-d)}
+.qbig{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(44px,8vh,64px);line-height:1;color:var(--aim-d)}
+.qbig.ok{color:var(--good)}
+.pickbox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0}
+.pickbox .sit{font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:clamp(17px,2.8vh,21px);line-height:1.3;text-align:center;color:#1e3a6b;padding:0 8px}
+.opt.word{font-size:clamp(20px,3.4vh,28px)}
+.task.long{font-size:clamp(15px,2.4vh,18px)}
+.pic{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.shp{width:min(60vw,210px);height:auto;display:block}
+.shp.ok{filter:drop-shadow(0 0 6px rgba(55,178,111,.55))}
+.eqline{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(40px,7.5vh,60px);line-height:1.15;text-align:center;color:#2c2b3a;white-space:nowrap}
+.xbox{display:inline-block;min-width:1.15em;padding:0 .14em;margin:0 .04em;border-radius:.2em;background:#ffe4c7;border:4px solid #ff8a1f;color:#c2560f;line-height:1.05}
+.vx{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;padding:0 .04em}
+.xbox .vx{font-size:1.05em}
+.xbox.ok{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.prow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;font-size:24px;margin-bottom:6px}
+.prow .op{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:28px;color:#4a4960}
+.prow .ap{display:flex;flex-wrap:wrap;max-width:140px;justify-content:center}
+.prow .ap.gone{opacity:.35;text-decoration:line-through}
+.prow .box{display:inline-flex;align-items:center;gap:2px;padding:4px 8px;border:3px dashed #ff8a1f;border-radius:12px;background:#fff4e4}
+.prow .box b{font-weight:400}.prow .box .qq{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;color:var(--aim-d)}
+.exline{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(34px,6.4vh,52px);line-height:1.15;text-align:center;color:#2c2b3a;white-space:nowrap}
+.exline.sm{font-size:clamp(26px,5vh,40px)}
+.exline .q{display:inline-block;min-width:1.1em;padding:0 .12em;border-radius:.2em;background:var(--aim-bg);border:4px solid var(--aim);color:var(--aim-d)}
+.exline .q.ok{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.cmprow{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(17px,5.2vw,24px);color:#2c2b3a}
+.cmprow .emid{font-size:22px;padding:0 10px;margin:0}
+.emid{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:30px;color:var(--aim-d);background:var(--aim-bg);border:4px solid var(--aim);border-radius:14px;padding:2px 14px;margin:2px auto}
+.emid.ok{color:var(--good);background:var(--good-bg);border-color:var(--good)}
+.steps{margin-top:8px;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:clamp(17px,2.8vh,21px);color:#1e3a6b;text-align:left}
+.steps div{padding:2px 0}
+.grps{display:grid;gap:8px;width:100%;max-width:340px}
+.grps.k2{grid-template-columns:repeat(2,1fr)}.grps.k3{grid-template-columns:repeat(3,1fr)}.grps.k4{grid-template-columns:repeat(2,1fr)}
+.grp{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:1px;min-height:50px;padding:6px;border:3px dashed #d9cfbb;border-radius:14px;font-size:21px;line-height:1.1}
+.grp i{font-style:normal}
+.grp b{font-family:'Fredoka','Nunito',sans-serif;font-size:30px;color:var(--aim-d)}
+.grp.hl{border-style:solid;border-color:var(--good);background:var(--good-bg)}
+.grp.gone i{opacity:.3}
+.pcap{font-weight:800;font-size:12px;color:var(--soft)}
+.cmp{display:flex;align-items:center;justify-content:center;gap:14px;width:100%}
+.cmpc{background:#fff7ea;border:3px solid #ffa94d;border-radius:18px;padding:10px 14px;text-align:center;min-width:96px}
+.cmpc.r{background:#f6ecfc;border-color:#cc5de8}
+.cf{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:44px;line-height:1}
+.cn{font-weight:800;font-size:17px;color:#3d4a63}
+.cv{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:20px;color:var(--good)}
+.cmp .mid{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:34px;color:var(--aim-d);background:var(--aim-bg);border:4px solid var(--aim);border-radius:16px;padding:4px 12px;min-width:1.4em;text-align:center}
+.cmp .mid.ok{color:var(--good);background:var(--good-bg);border-color:var(--good)}
+.chart{width:100%;max-width:360px;margin:0 auto;font-family:'Nunito',sans-serif}
+.ch-title{text-align:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:16px;color:#1e3a6b;margin-bottom:6px}
+.pr{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:10px;border-bottom:1px dashed #ece3d2}
+.pr.hl{background:var(--good-bg)}
+.pl{flex:0 0 100px;font-weight:800;font-size:13px;color:#3d4a63;white-space:nowrap}
+.pi{flex:1;display:flex;flex-wrap:wrap;gap:1px;font-size:20px;line-height:1.15}
+.pi i{font-style:normal}
+.pv{font-family:'Fredoka','Nunito',sans-serif;color:var(--good);font-size:18px}
+.ch-key{text-align:right;font-weight:800;font-size:12px;color:var(--soft);margin-top:5px}
+.ch-table{border-collapse:collapse;margin:0 auto;min-width:220px;font-size:16px}
+.ch-table th,.ch-table td{border:2px solid #ece3d2;padding:5px 12px}
+.ch-table th{background:#f6f0e2;font-family:'Fredoka','Nunito',sans-serif;font-size:14px;color:var(--soft)}
+.ch-table td.tv{text-align:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:20px}
+.ch-table tr.hl td{background:var(--good-bg);color:var(--good)}
+.bars{width:100%;height:auto;display:block}
+.bars .gl{stroke:rgba(44,43,58,.13);stroke-width:1}
+.bars .ax{stroke:#3d4a63;stroke-width:2}
+.bars .yl{font-size:10px;fill:#6b6a7d;font-weight:700}
+.bars .xl{font-size:17px}
+.bars .bar{stroke-width:2}
+.bars .b0{fill:#ffb3a7;stroke:#ff6b6b}.bars .b1{fill:#ffd79e;stroke:#ffa94d}.bars .b2{fill:#a9e5b4;stroke:#51cf66}.bars .b3{fill:#a6d4fb;stroke:#4dabf7}
+.bars .bar.hl{stroke:var(--good);stroke-width:4}
+.bars .bv{font-size:14px;font-weight:800;fill:var(--good)}
+.ch-leg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;font-weight:800;font-size:12px;color:#3d4a63;margin-top:2px}
+.opt.word{font-size:clamp(17px,2.9vh,22px)}
+.pickbox .emo{font-size:clamp(56px,10vh,84px);line-height:1}
+/* ══ ЗВУКИ Й БУКВИ ══ */
+.wd u{text-decoration:none;border-bottom:4px solid var(--aim);color:var(--aim-d)}
+.wd.sm{white-space:normal;text-align:center;line-height:1.2}
+.chk{font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:clamp(18px,3vh,22px);color:var(--soft)}
+.chk b{color:#1e3a6b;font-weight:700}
+.opts.one{grid-template-columns:1fr}
+.ab{font-size:30px}
+.item{font-size:clamp(60px,11vh,92px);line-height:1}
+.hint{font-weight:800;font-size:clamp(17px,2.8vh,21px);color:var(--soft)}
+.wd{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(38px,7vh,56px);line-height:1.15;color:#1e3a6b;white-space:nowrap;letter-spacing:.5px}
+.wd.sm{font-size:clamp(28px,5.2vh,40px)}
+.wd .gapbox{display:inline-block;min-width:1.2em;margin:0 .05em;padding:0 .12em;border-radius:.2em;background:var(--aim-bg);border:4px solid var(--aim);color:var(--aim-d);text-align:center;line-height:1}
+.wd .dl{color:var(--good);background:var(--good-bg);border-radius:.18em;padding:0 .06em}
+.wd .sg{color:#c2560f;background:#fff1e0;border-radius:.18em;padding:0 .06em}
+.opt.word{font-size:clamp(20px,3.4vh,26px);padding:clamp(10px,1.8vh,16px) 8px}
+@media (max-width:380px){.wd{font-size:34px}}
+
+/* ══ КРАН-БУДІВЕЛЬНИК ══ */
+.kr{display:flex;gap:8px;align-items:flex-end;justify-content:center;width:100%}
+.kr .bp{flex:0 0 34%;text-align:center}.kr .ws{flex:1 1 auto;text-align:center}
+.kr small{display:block;font-weight:800;font-size:12px;color:var(--soft);margin-bottom:2px}
+.site{width:100%;height:auto;display:block;max-height:34vh}.site.sm{max-height:22vh}
+.bp .site{background:#eef4ff;border:2px dashed #5b8ee6;border-radius:12px}
+/* ══ дошка «Будова» за макетом (24.11): блакитна мітка «Креслення», фон-майданчик ══ */
+body{background:#9fd3fb url(../img/kran/bg.webp) center bottom/cover no-repeat}
+#start .start-hero img{border-radius:22px;box-shadow:0 8px 20px rgba(30,58,107,.22)}   /* обкладинка на білому — на тлі неба з заокругленням */
+.board:has(.kr){border:4px solid #f3e3c3;background:linear-gradient(180deg,#fffdf7,#f7fbff);border-radius:24px;box-shadow:0 10px 24px rgba(30,58,107,.18)}
+.kr small.kr-bpl{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:900;color:#1e3a6b;background:#e3efff;border-radius:999px;padding:3px 10px 3px 4px;margin-bottom:5px}
+.kr small.kr-bpl::before{content:"";width:26px;height:22px;background:url(../img/kran/blueprint.webp) center/contain no-repeat}
+/* підказка-програма: бежева плашка з будівельником */
+.prog.edit{background:#fbf3e4;border:2px solid #f1e1c2;border-radius:16px;min-height:58px}
+.prog.edit .ph{display:flex;align-items:center;gap:10px;text-align:left;font-size:14px;color:#1e3a6b;font-weight:800}
+.prog.edit .ph::before{content:"";flex:none;width:52px;height:52px;margin:-8px 0 -6px;background:url(../img/kran/builder-ok.webp) center bottom/contain no-repeat}
+/* кнопки: великі сині стрілки, зелене «Будуй» */
+.pal .cmd{min-width:70px;height:54px;border-radius:18px;font-size:30px;background:linear-gradient(180deg,#4f8dfb,#1d5fe0);box-shadow:0 5px 0 #1641a8,inset 0 2px 0 rgba(255,255,255,.35)}
+.pal .cmd[data-c="P"]{background:linear-gradient(180deg,#b26cf5,#8b2fdc);box-shadow:0 5px 0 #6b21a8,inset 0 2px 0 rgba(255,255,255,.35);font-size:18px}
+.go{height:48px;border-radius:18px;font-size:20px;padding:0 22px;background:linear-gradient(180deg,#5ad65a,#1fa83a);box-shadow:0 5px 0 #157a2b,inset 0 2px 0 rgba(255,255,255,.35)}
+.go:active,.pal .cmd:active{transform:translateY(3px);box-shadow:none}
+.crane{transition:transform .3s ease}
+.conv{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;margin:6px 0 0;font-weight:800;font-size:13px;color:var(--soft)}
+.cb{display:inline-block;width:20px;height:20px;border-radius:5px;border:2px solid rgba(0,0,0,.25);vertical-align:middle}
+.cb.cR{background:#ef4444}.cb.cB{background:#3b82f6}.cb.cG{background:#22c55e}.cb.cY{background:#ffd23f}.cb.used{opacity:.25}
+.rule{margin-top:8px;font-weight:800;font-size:clamp(16px,2.6vh,20px);line-height:1.5;color:#1e3a6b;text-align:center}
+.prog{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;min-height:46px;padding:6px;border-radius:12px;background:#fff;border:2px solid #e5e7eb;width:100%}
+.prog.big{margin-top:8px}
+.prog .ph{font-weight:700;font-size:13px;color:var(--soft)}
+.prog em{font-style:normal;font-weight:800;font-size:12px;color:var(--soft);margin-left:4px}.prog em.over{color:#dc2626}
+.pc{min-width:38px;height:38px;border-radius:9px;border:2px solid #cbd5e1;background:#f8fafc;font-size:20px;font-weight:800;color:#1e3a6b;display:inline-grid;place-items:center;cursor:pointer;padding:0 4px}
+.pc.bad{background:#fee2e2;border-color:#ef4444}.pc.no{background:#fee2e2;border-color:#ef4444;animation:shake .4s}
+.pl{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;padding:3px 6px;border-radius:11px;background:#f3e8ff;border:2px solid #c084fc}
+.pl.open{border-style:dashed;background:#faf5ff}.pl b{font-size:15px;color:#7e22ce}.pl .cur{font-style:normal;color:#7e22ce;animation:blink 1s infinite}
+.rep{border:0;background:#7e22ce;color:#fff;font-weight:800;font-size:14px;border-radius:8px;padding:6px 8px;cursor:pointer}
+.pal,.pal2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px;width:100%}
+.cmd{min-width:58px;height:52px;border-radius:14px;border:0;background:#2563eb;color:#fff;font-size:24px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #1e40af;padding:0 12px}
+.cmd[data-c="P"]{background:#9333ea;box-shadow:0 4px 0 #6b21a8;font-size:17px}
+.cmd.sm{min-width:46px;height:42px;font-size:16px;background:#64748b;box-shadow:0 3px 0 #475569}
+.cmd:active{transform:translateY(2px);box-shadow:none}
+.go{height:42px;border:0;border-radius:14px;background:#16a34a;color:#fff;font-weight:800;font-size:17px;padding:0 16px;box-shadow:0 3px 0 #15803d;cursor:pointer}
+.opts.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opt.pic{padding:6px;background:#fff}.opt.pic .site{max-height:20vh}
+.opt.ord{text-align:left;position:relative}
+.opt.ord.ok::before{content:attr(data-n);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--good);color:#fff;font-size:14px;margin-right:8px}
+@keyframes blink{50%{opacity:0}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ══════ СТАРТ ══════ -->
+  <section id="start" class="screen on">
+    <div class="start-top">
+      <button class="iconbtn" type="button" onclick="exitPage()" title="Назад" aria-label="Назад">←</button>
+    </div>
+    <div class="abc-blocks">
+      <div class="ab" data-o="🏗️">←</div><div class="ab" data-o="🧱">⬇</div><div class="ab" data-o="🔁">→</div><div class="ab" data-o="🏠">🔁</div><div class="ab" data-o="⭐">▶</div>
+    </div>
+    <h1>Кран-будівельник</h1>
+    <p class="start-sub">програмуй кран і будуй за кресленням · 10 рівнів</p>
+    <p class="rhyme" id="startRhyme">Склади програму, натисни «Будуй» —<br>і кран збудує все, що ти задумав!</p>
+    <div class="done-card" id="startDone">
+      <span class="dc-ic">🏆</span>
+      <div><div class="dc-got" id="doneGot">Тренажер пройдено!</div>
+        <div class="dc-go" id="doneGo">Вирушай за новими досягненнями!</div></div>
+    </div>
+    <div class="start-hero">
+      <img src="../img/tr/kran.webp" alt="" onerror="this.closest('.start-hero').style.display='none'">
+    </div>
+    <div class="start-btns">
+      <button class="big-btn" type="button" onclick="goMap()">Грати ▶</button>
+    </div>
+    <div class="prog-card">
+      <span class="pc-ic">🌾</span>
+      <div class="pc-body">
+        <div class="pc-txt" id="startProgTxt">Пройдено 0 з 10 рівнів</div>
+        <div class="pc-bar"><span id="startProgFill"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════ КАРТА РІВНІВ ══════ -->
+  <section id="screen-map" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" type="button" onclick="goStart()" title="Назад" aria-label="Назад">←</button>
+      <div class="ttl"><b>Кран-будівельник</b><span id="hud-lv">Пройдено 0 з 10</span></div>
+    </div>
+    <div class="map-art" aria-hidden="true"><img src="../img/kran/crane.webp" alt=""><img class="site" src="../img/kran/site.webp" alt=""><img src="../img/kran/blocks.webp" alt=""></div>
+    <div class="map" id="map"></div>
+    <div class="map-note">Команди: ← → — кран їде, ⬇ — кладе блок, 🔁 — повторює кілька разів.<br>Склади програму й натисни «▶ Будуй». Будова має збігтися з кресленням.<br>3 з 5 з першої спроби — рівень пройдено!</div>
+  </section>
+
+  <!-- ══════ ГРА ══════ -->
+  <section id="screen-play" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" type="button" onclick="goMap()" title="Зупинити · до карти рівнів" aria-label="До карти рівнів">←</button>
+      <div class="ttl"><b id="p-title"></b><span id="p-eyebrow"></span></div>
+    </div>
+    <div class="pbar">
+      <span class="lab">Завдання <b id="p-num">1</b> з <span id="p-total">5</span></span>
+      <span class="score" id="p-score">✓ 0</span>
+    </div>
+    <div class="qbar"><i id="p-bar"></i></div>
+    <div class="hearts" id="p-hearts" aria-label="Сердечка"></div>
+    <div class="task kr-ic" id="p-task"></div>
+    <div class="board" id="p-board"></div>
+    <div class="opts" id="p-opts"></div>
+  </section>
+
+  <!-- ══════ РЕЗУЛЬТАТ ══════ -->
+  <section id="done" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" type="button" onclick="goMap()" title="До карти рівнів" aria-label="До карти рівнів">←</button>
+      <div class="ttl"><b id="d-title"></b><span id="d-sub"></span></div>
+    </div>
+    <div class="done-box">
+      <img class="done-pic" src="../img/kran/builder.webp" alt="" onerror="this.remove()">
+      <div class="big" id="d-num">0</div>
+      <div class="cap">завдань без помилки</div>
+      <div class="stars" id="d-stars"></div>
+      <div id="d-super"></div>
+      <p id="d-text"></p>
+    </div>
+    <button class="big-btn green" id="d-next" type="button">Наступний рівень ▶</button>
+    <button class="big-btn" id="d-again" type="button">↻ Спробувати ще раз</button>
+    <button class="big-btn ghost" id="d-map" type="button">До карти рівнів</button>
+  </section>
+
+</div>
+
+<script src="../sk-footer.js?v=14" data-base="../" data-back="self"></script>
+
+<script>
+/* ============================================================
+   КРАН-БУДІВЕЛЬНИК (2 клас, інформатика · алгоритми). 10 рівнів, ❤️.
+   Дитина програмує баштовий кран: ← → (кран їде), ⬇ (кладе блок), 🔁 повтори,
+   і будує за кресленням. Окрім складання програми: порядок дій, «знайди помилку»,
+   «що збудує кран?» і програма з умовою «якщо».
+   Кран починає над першим майданчиком; ⬇ кладе блок з конвеєра на вежу під краном.
+   10 рівнів; у рівні — QN(i) завдань, без таймера.
+   Рівень пройдено — 60% з першої спроби; кожна помилка забирає ❤️ (їх LIVES).
+   Прогрес: localStorage 'sk_game_kran' (простір sk_*, синхронізується
+   в heroes/{id}.progress). Нагорода — лише з адмінки.
+   Перевірка: node tools/klas2/verify-kran.js
+   ============================================================ */
+const LEVELS = [
+  {t:"Порядок будівництва",        s:"що спершу, що потім", kinds:["order"]},
+  {t:"Перший поверх",              s:"⬇ поклади блок",      kinds:["b1"]},
+  {t:"Їдь і клади",                s:"← → ⬇",               kinds:["b2"]},
+  {t:"Сходинки",                   s:"довга програма",      kinds:["b3"]},
+  {t:"Повтор",                     s:"🔁 висока вежа",      kinds:["b4"]},
+  {t:"Паркан",                     s:"🔁 з двох команд",    kinds:["b5"]},
+  {t:"Кольорові блоки",            s:"черга на конвеєрі",   kinds:["b6"]},
+  {t:"Знайди помилку",             s:"виправ програму",     kinds:["fix"]},
+  {t:"Що збудує кран?",            s:"виконай подумки",     kinds:["pred"]},
+  {t:"Якщо…",                      s:"умова: червоний чи синій", kinds:["cond"]},
+];
+const LIVES = 5;                                       // сердечок на рівень
+const QN = i => [4,4,5,5,5,5,5,6,6,6][i];              // завдань у рівні
+/* пройдено — 60% (3 з 4–5, 4 з 6, 5 з 7): раніше 80% з округленням угору вимагало 4 з 4 і 4 з 5,
+   і 3 з 5 давало 0 зірок (звіти 23.11 «не пропускає на наступний рівень, зірочки не врахувало»).
+   ★ — пройдено, ★★ — одна помилка, ★★★ — без помилок. */
+function need(i){ const n=QN(i); return [Math.ceil(n*0.6), n-1, n]; }
+function starCount(i, v){ const t=need(i); return v>=t[2]?3:v>=t[1]?2:v>=t[0]?1:0; }
+function starStr(k){ let s=""; for(let i=0;i<3;i++) s += `<span class="${i<k?"":"off"}" aria-hidden="true">★</span>`; return `<span role="img" aria-label="${k} з 3 зірок">${s}</span>`; }   /* QA 11.12, баг 12: читачі екрана чули «★★★» за будь-якої кількості */
+
+/* ==GEN== — чисті функції (їх перевіряє tools/klas2/verify-kran.js) */
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pick = a => a[rnd(0,a.length-1)];
+const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(p=>p[1]);
+const fmt = n => String(n);
+const MAXH = 8;                                         // найвища вежа
+const CMD = { L:"←", R:"→", D:"⬇" };
+/* програма: ["R","D",{rep:3, body:["D","R"]}] */
+const flat = p => p.flatMap(c => typeof c === "string" ? [c] : Array.from({length:c.rep}, () => flat(c.body)).flat());
+const cards = p => p.reduce((s, c) => s + (typeof c === "string" ? 1 : 1 + cards(c.body)), 0);
+const progText = p => p.map(c => typeof c === "string" ? CMD[c] : `🔁${c.rep}(${progText(c.body)})`).join(" ");
+/* виконати програму: C майданчиків, conv — черга кольорів (null — нескінченні жовті) */
+function sim(p, C, conv){
+  const st = Array.from({length:C}, () => []), trace = [];
+  let x = 0, k = 0;
+  for(const c of flat(p)){
+    if(c === "L"){ if(x === 0) return { err:"edge", st, x, trace }; x--; }
+    else if(c === "R"){ if(x === C - 1) return { err:"edge", st, x, trace }; x++; }
+    else { if(conv && k >= conv.length) return { err:"empty", st, x, trace };
+      if(st[x].length >= MAXH) return { err:"high", st, x, trace };
+      st[x].push(conv ? conv[k] : "Y"); k++; }
+    trace.push({ x, st: st.map(s => s.slice()), c });
+  }
+  return { err:"", st, x, trace, used:k };
+}
+const same = (a, b) => a.length === b.length && a.every((s, i) => s.join() === b[i].join());
+/* лінійна програма, що будує вежі заданої висоти зліва направо */
+function linearFor(h){
+  const p = []; let x = 0;
+  h.forEach((n, i) => { if(!n) return; while(x < i){ p.push("R"); x++; } for(let j = 0; j < n; j++) p.push("D"); });
+  return p;
+}
+const stacksOf = (h, col) => h.map(n => Array(n).fill(col || "Y"));
+/* порядок дій */
+const SEQS = [
+  ["Будуємо дім", ["🧱 Заливаємо фундамент","🏠 Зводимо стіни","🪟 Вставляємо вікна","🔺 Кладемо дах"]],
+  ["Ставимо паркан", ["📏 Розмічаємо місце","🪵 Вкопуємо стовпчики","🔨 Прибиваємо дошки","🎨 Фарбуємо паркан"]],
+  ["Робимо шпаківню", ["✏️ Креслимо деталі","🪚 Випилюємо дощечки","🔨 Збиваємо шпаківню","🌳 Вішаємо на дерево"]],
+  ["Пісочний замок", ["🪣 Набираємо пісок","💧 Зволожуємо водою","🏰 Ліпимо башти","🚩 Ставимо прапорець"]],
+  ["Будиночок з кубиків", ["🟫 Кладемо основу","🧱 Ставимо стіни","🚪 Робимо двері","🔺 Ставимо дах"]],
+  ["Місток через струмок", ["📐 Міряємо ширину","🪵 Кладемо колоди","🔩 Скріплюємо колоди","🚶 Переходимо місток"]],
+  ["Фарбуємо паркан", ["🧽 Чистимо дошки","🪣 Розмішуємо фарбу","🖌️ Фарбуємо пензлем","☀️ Чекаємо, поки висохне"]],
+];
+function build(kind){
+  let C, h, conv = null, max = 0, pal = ["L","R","D"], sol, task;
+  switch(kind){
+    case "b1": C = 3; h = [rnd(2, 4), 0, 0]; pal = ["D"]; task = "Склади програму: збудуй вежу, як на кресленні"; break;
+    case "b2": C = 4; do { h = [0,0,0,0].map(() => rnd(0, 1) ? rnd(1, 2) : 0); } while(h.filter(Boolean).length < 2 || !h.slice(1).some(Boolean)); task = "Кран їде ← →, кладе ⬇. Збудуй за кресленням"; break;
+    case "b3": C = 4; { const n = rnd(3, 4), up = rnd(0, 1); h = Array.from({length:C}, (_, i) => i < n ? (up ? i + 1 : n - i) : 0); }
+      task = "Збудуй сходинки, як на кресленні"; break;
+    case "b4": { C = 4; const c = rnd(0, 2), n = rnd(5, 8); h = [0,0,0,0]; h[c] = n; max = c + 2;
+      sol = [...Array(c).fill("R"), { rep:n, body:["D"] }]; task = `Висока вежа! Можна не більше ${max} карток — скористайся 🔁`; break; }
+    case "b5": { C = 6; const n = rnd(3, 5), k = rnd(1, 2); h = Array.from({length:C}, (_, i) => i < n ? k : 0); max = k + 2;
+      sol = [{ rep:n, body:[...Array(k).fill("D"), "R"] }]; task = `Паркан! Не більше ${max} карток: що повторюється?`; break; }
+    case "b6": { C = 3; const nb = rnd(4, 6), cols = ["R","B","G"]; conv = Array.from({length:nb}, () => pick(cols));
+      const p = []; let x = 0;
+      for(let i = 0; i < nb; i++){ const t = rnd(0, C - 1); while(x < t){ p.push("R"); x++; } while(x > t){ p.push("L"); x--; } p.push("D"); }
+      const r = sim(p, C, conv); sol = p; return { kind, mode:"build", C, conv, pal, max:0, goal:r.st, sol, task:"Блоки їдуть по черзі. Збудуй вежі тих самих кольорів", full:"Збудовано за кресленням!" }; }
+  }
+  sol = sol || linearFor(h);
+  return { kind, mode:"build", C, conv, pal: kind === "b4" || kind === "b5" ? ["L","R","D","P"] : pal, max, goal: stacksOf(h), sol, task, full:"Збудовано за кресленням!" };
+}
+/* «Знайди помилку»: правильна лінійна програма, одну команду замінено; виправити можна лише її */
+function fixable(p, goal, C){
+  const out = [];
+  p.forEach((c, i) => { for(const d of ["L","R","D"]) if(d !== c){ const q = p.slice(); q[i] = d; const r = sim(q, C, null); if(!r.err && same(r.st, goal)){ out.push(i); break; } } });
+  return out;
+}
+function genFix(){
+  for(let t = 0; t < 200; t++){
+    const C = 4, h = [0,0,0,0].map(() => rnd(0, 2)); if(h.filter(Boolean).length < 2) continue;
+    const good = linearFor(h); if(good.length < 4 || good.length > 8) continue;
+    const i = rnd(0, good.length - 1), bad = good.slice(); bad[i] = pick(["L","R","D"].filter(d => d !== good[i]));
+    const r = sim(bad, C, null); if(!r.err && same(r.st, stacksOf(h))) continue;
+    const f = fixable(bad, stacksOf(h), C); if(f.length !== 1 || f[0] !== i) continue;
+    return { kind:"fix", mode:"fix", C, goal:stacksOf(h), prog:bad, ans:i, right:good[i], task:"У програмі одна помилка. Торкнись хибної команди", full:`Помилка: ${CMD[bad[i]]} — треба ${CMD[good[i]]}` };
+  }
+}
+/* «Що збудує кран?» — програма з повтором, 3 картинки-відповіді */
+function randProg(){
+  const p = [], n = rnd(1, 3);
+  for(let i = 0; i < n; i++){ const r = rnd(0, 3);
+    if(r === 0) p.push("R"); else if(r === 1) p.push("D");
+    else p.push({ rep:rnd(2, 3), body: pick([["D"],["D","R"],["R","D"],["D","D","R"]]) }); }
+  return p;
+}
+function genPred(){
+  for(let t = 0; t < 300; t++){
+    const C = 4, p = randProg(), r = sim(p, C, null); if(r.err || r.used < 2) continue;
+    const opts = [r.st]; let g = 0;
+    while(opts.length < 3 && g++ < 60){ const q = JSON.parse(JSON.stringify(p)); const k = rnd(0, q.length - 1);
+      if(typeof q[k] === "string") q[k] = pick(["R","D"].filter(d => d !== q[k])); else q[k].rep += pick([-1, 1]);
+      if(typeof q[k] !== "string" && q[k].rep < 1) continue;
+      const s = sim(q, C, null); if(!s.err && s.used && !opts.some(o => same(o, s.st))) opts.push(s.st); }
+    if(opts.length < 3) continue;
+    const key = s => JSON.stringify(s);
+    return { kind:"pred", mode:"pick", C, prog:p, ans:key(r.st), choices:shuffle(opts.map(key)), pics:true, task:"Що збудує кран за цією програмою?", full:"Так! Кран виконав програму крок за кроком" };
+  }
+}
+/* «Якщо»: червоні — на лівий майданчик, сині — на правий */
+function genCond(){
+  for(let t = 0; t < 100; t++){
+    const n = rnd(4, 7), conv = Array.from({length:n}, () => pick(["R","B"])), flip = rnd(0, 1);
+    const rc = flip ? "B" : "R", nm = { R:"червоний", B:"синій" };
+    const left = conv.filter(c => c === rc), right = conv.filter(c => c !== rc);
+    if(!left.length || !right.length) continue;
+    const ok = [left, right], key = s => JSON.stringify(s);
+    const bad1 = [right, left], bad2 = [conv.slice(0, Math.ceil(n / 2)), conv.slice(Math.ceil(n / 2))], bad3 = [left.slice(1), right.concat([rc])];
+    const opts = [ok, bad1, bad2, bad3].map(key).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3);
+    if(opts.length < 3) continue;
+    return { kind:"cond", mode:"pick", C:2, conv, cond:rc, ans:key(ok), choices:shuffle(opts), pics:true,
+      task:`Кран бере блоки по черзі. ЯКЩО блок ${nm[rc]} — кладе ліворуч, ІНАКШЕ — праворуч. Що вийде?`, full:`${nm[rc] === "червоний" ? "Червоні" : "Сині"} — ліворуч, решта — праворуч` };
+  }
+}
+function gen(kind){
+  if(kind === "order"){ const [name, steps] = pick(SEQS);
+    return { kind, mode:"order", name, steps, shown:shuffle(steps.slice()), task:`${name}: торкайся кроків по порядку`, full:steps.map((s, i) => `${i + 1}. ${s}`).join("  ") }; }
+  if(kind === "fix") return genFix();
+  if(kind === "pred") return genPred();
+  if(kind === "cond") return genCond();
+  return build(kind);
+}
+/* ==/GEN== */
+
+/* стан гравця (дзеркалиться у localStorage) */
+const S = { unlocked:0, done:Array(10).fill(false), best:Array(10).fill(0) };
+const S0 = JSON.stringify(S);   // порожній стан
+let bootOwner = null;          // чий прогрес лежав на пристрої до входу
+try{ bootOwner = localStorage.getItem("sk_active_child"); }catch(e){}
+const LS_KEY = "sk_game_kran";
+const PRIZE_KEY = "sk_kran_prize_v1";
+function readInto(S){        // S — тимчасовий стан, не глобальний
+  try{
+    const o = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+    if(o && typeof o === "object"){
+      S.unlocked = Math.min(9, Math.max(0, o.unlocked|0));
+      S.done = Array.isArray(o.done) && o.done.length===10 ? o.done.map(Boolean) : Array(10).fill(false);
+      S.best = Array.isArray(o.best) && o.best.length===10 ? o.best.map(v=>v|0) : Array(10).fill(0);
+    }
+  }catch(e){}
+}
+/* Прогрес лише росте: пройдений рівень, рекорд і відчинені рівні не «відкочуються».
+   Раніше readLS() заміняв стан копією з localStorage, а save() (і на pagehide)
+   затирав localStorage станом сторінки. Застаріла копія — з хмари після
+   pullLocal (напр. Android перезавантажив вкладку) чи з іншої вкладки цієї ж
+   гри — стирала щойно пройдений рівень. Тепер обидва кроки зливають. */
+function mergeProg(a, b){
+  if(!b) return;
+  const n = a.done.length;
+  for(let i=0;i<n;i++){
+    if(b.done && b.done[i]) a.done[i] = true;
+    if(a.best && b.best){
+      const x = b.best[i], y = a.best[i];
+      if(x > y) a.best[i] = x;
+    }
+  }
+  if((b.unlocked|0) > a.unlocked) a.unlocked = b.unlocked|0;
+  for(let i=0;i<n-1;i++) if(a.done[i] && a.unlocked < i+1) a.unlocked = i+1;   // пройдений відчиняє наступний
+  if(b.month && typeof b.month === "object"){
+    a.month = a.month || {};
+    for(const k in b.month) if((b.month[k]|0) > (a.month[k]|0)) a.month[k] = b.month[k];
+  }
+}
+function parseLS(){
+  try{ if(localStorage.getItem(LS_KEY) == null) return null; }catch(e){ return null; }
+  const t = JSON.parse(S0); readInto(t); return t;
+}
+function readLS(){ mergeProg(S, parseLS()); }
+function save(){
+  mergeProg(S, parseLS());   // не затираємо новіший прогрес з іншої вкладки / з хмари
+  const cur = parseLS(); if(cur && JSON.stringify(cur) === JSON.stringify(S)) return;
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+  try{ if(window.SK && SK.pushLocal) SK.pushLocal().catch(()=>{}); }catch(e){}
+}
+function doneCount(){ return S.done.filter(Boolean).length; }
+
+const $ = id => document.getElementById(id);
+
+/* ---------- дошка ----------
+   картинка, слово з пропуском; після відповіді — слово повністю, подвоєні букви підсвічено */
+/* ---------- малюнки: майданчик, вежі, кран ---------- */
+const vx = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const COL = { Y:["#ffd23f","#c99a00"], R:["#ef4444","#a51d1d"], B:["#3b82f6","#1d4ed8"], G:["#22c55e","#15803d"] };
+/* блок — об'ємний, як іграшковий: градієнт + відблиск (макет 24.11) */
+const BLK_DEFS = Object.keys(COL).map(k => `<linearGradient id="krg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".18" stop-color="${COL[k][0]}"/><stop offset="1" stop-color="${COL[k][1]}"/></linearGradient>`).join("")
+  + `<pattern id="krStripe" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#ffd23f"/><rect width="4" height="8" fill="#1f2937"/></pattern>`
+  + `<linearGradient id="krSlot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d1d5db"/><stop offset="1" stop-color="#9ca3af"/></linearGradient>`;
+const blockSVG = (x, y, w, c) => `<rect x="${x}" y="${y}" width="${w}" height="26" rx="6" fill="url(#krg${c})" stroke="${COL[c][1]}" stroke-width="2"/>`
+  + `<rect x="${x + 5}" y="${y + 4}" width="${w - 10}" height="5" rx="2.5" fill="#fff" opacity=".45"/>`;
+/* рейка-ферма: жовта балка із зигзагом, сірі кріплення на кінцях */
+function railSVG(W){
+  let z = "";
+  for(let x = 14; x < W - 14; x += 12) z += `M${x} 17 L${x + 6} 8 L${x + 12} 17 `;
+  return `<rect x="10" y="7" width="${W - 20}" height="11" rx="2" fill="#ffd23f" stroke="#c98a00" stroke-width="1.6"/>`
+    + `<path d="${z}" fill="none" stroke="#c98a00" stroke-width="1.4"/>`
+    + `<rect x="2" y="2" width="10" height="21" rx="2.5" fill="#64748b" stroke="#334155" stroke-width="1.2"/>`
+    + `<rect x="${W - 12}" y="2" width="10" height="21" rx="2.5" fill="#64748b" stroke="#334155" stroke-width="1.2"/>`
+    + `<circle cx="7" cy="7" r="1.6" fill="#cbd5e1"/><circle cx="7" cy="18" r="1.6" fill="#cbd5e1"/>`
+    + `<circle cx="${W - 7}" cy="7" r="1.6" fill="#cbd5e1"/><circle cx="${W - 7}" cy="18" r="1.6" fill="#cbd5e1"/>`;
+}
+/* візок із гаком */
+const TROLLEY = `<rect x="-15" y="3" width="30" height="15" rx="5" fill="#ffd23f" stroke="#c98a00" stroke-width="2"/>`
+  + `<rect x="-11" y="5" width="22" height="3.5" rx="1.75" fill="#fff" opacity=".5"/>`
+  + `<circle cx="-7" cy="19" r="4.2" fill="#9ca3af" stroke="#374151" stroke-width="1.6"/><circle cx="7" cy="19" r="4.2" fill="#9ca3af" stroke="#374151" stroke-width="1.6"/>`
+  + `<line x1="-3" y1="22" x2="-2" y2="29" stroke="#374151" stroke-width="2"/><line x1="3" y1="22" x2="2" y2="29" stroke="#374151" stroke-width="2"/>`
+  + `<rect x="-6" y="29" width="12" height="8" rx="2" fill="url(#krStripe)" stroke="#1f2937" stroke-width="1.4"/>`
+  + `<path d="M0 37 v4 a4 4 0 1 1 -5 4" fill="none" stroke="#374151" stroke-width="2.4" stroke-linecap="round"/>`;
+/* st — вежі, C — майданчиків, cx — де кран (null — без крана), rows — висота поля в блоках */
+function siteSVG(st, C, cx, rows, opt){
+  opt = opt || {};
+  const cw = 46, bw = 38, W = C * cw + 12, top = cx == null ? 6 : 58, H = top + rows * 28 + 16;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="site${opt.small ? " sm" : ""}" role="img" aria-label="${vx(opt.label || "будова")}"><defs>${BLK_DEFS}</defs>`;
+  if(cx != null){
+    s += railSVG(W);                                                                         // рейка-ферма
+    const hx = 6 + cx * cw + cw / 2;
+    s += `<g class="crane" style="transform:translateX(${hx}px)">${TROLLEY}</g>`;
+  }
+  for(let i = 0; i < C; i++){
+    const x = 6 + i * cw + (cw - bw) / 2;
+    s += `<rect x="${x - 3}" y="${H - 13}" width="${bw + 6}" height="7" rx="3.5" fill="url(#krSlot)"/>`;     // майданчик
+    (st[i] || []).forEach((c, j) => { s += blockSVG(x, H - 14 - (j + 1) * 28, bw, c); });
+    if(opt.nums) s += `<text x="${x + bw / 2}" y="${H - 1}" text-anchor="middle" font-size="9" fill="#64748b">${i + 1}</text>`;
+  }
+  return s + `</svg>`;
+}
+const convHTML = (conv, used) => conv ? `<div class="conv"><span>Черга:</span>${conv.map((c, i) => `<i class="cb c${c}${i < (used || 0) ? " used" : ""}"></i>`).join("")}</div>` : "";
+const rowsFor = e => Math.max(3, ...((e.goal || []).map(s => s.length)), 4);
+function progHTML(p, mark){
+  return p.map((c, i) => typeof c === "string"
+    ? `<span class="pc${mark === i ? " bad" : ""}">${CMD[c]}</span>`
+    : `<span class="pl"><b>🔁${c.rep}</b>${progHTML(c.body)}</span>`).join("");
+}
+function boardHTML(e, solved){
+  if(e.mode === "order") return `<div class="pic"><div class="hint">${vx(e.name)}</div></div>`;
+  if(e.mode === "build"){
+    return `<div class="kr"><div class="bp"><small class="kr-bpl">Креслення</small>${siteSVG(e.goal, e.C, null, rowsFor(e), { small:true, label:"креслення" })}</div>`
+      + `<div class="ws"><div id="kr-site">${siteSVG(solved ? e.goal : e.C ? Array.from({length:e.C}, () => []) : [], e.C, solved ? null : 0, rowsFor(e), { label:"майданчик" })}</div></div></div>`
+      + `<div id="kr-conv">${convHTML(e.conv, 0)}</div>`;
+  }
+  if(e.mode === "fix") return `<div class="kr"><div class="bp"><small class="kr-bpl">Креслення</small>${siteSVG(e.goal, e.C, null, rowsFor(e), { small:true })}</div></div>`
+    + `<div class="prog big" id="kr-fix">${progHTML(e.prog, solved ? e.ans : -1)}</div>`;
+  if(e.kind === "pred") return `<div class="prog big">${progHTML(e.prog)}</div>`;
+  if(e.kind === "cond") return `${convHTML(e.conv, 0)}<div class="rule">ЯКЩО <i class="cb c${e.cond}"></i> — ліворуч ⬅<br>ІНАКШЕ — праворуч ➡</div>`;
+  return "";
+}
+
+/* ---------- гра ---------- */
+let L = 0, qi = 0, correct = 0, ex = null, exErr = false, busy = true;
+let Q = null;        // {ans, task}
+let run = 0;         // «покоління» гри — скасовує відкладені кроки після виходу
+let lives = LIVES;   // сердечка, що лишилися на рівні
+let lastKey = "";
+let P = [], inLoop = null, ordPos = 0;                  // програма дитини; повтор, у який зараз додаємо; крок порядку
+function later(fn, ms){ const id = run; setTimeout(() => { if(id === run) fn(); }, ms); }
+
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); window.scrollTo(0,0); }
+function curScreen(){ const s=document.querySelector(".screen.on"); return s?s.id:"start"; }
+function exitPage(){
+  if(window.skGoBackSmart) skGoBackSmart("tests.html"); else location.href="../index.html#tests";
+}
+function stopRound(){ run++; busy = true; }
+function goStart(){ refreshStart(); show("start"); }
+function goMap(){ stopRound(); drawMap(); show("screen-map"); }
+/* «Назад» у футері — на крок: гра/результат → карта → старт → вихід */
+function stepBack(){ const c=curScreen(); if(c==="screen-play"||c==="done") goMap(); else if(c==="screen-map") goStart(); else exitPage(); }
+
+function refreshStart(){
+  const n=doneCount();
+  $("startProgTxt").textContent = n>=10 ? "🎉 Усі 10 рівнів пройдено!" : ("Пройдено "+n+" з 10 рівнів");
+  $("startProgFill").style.width = Math.round(n/10*100)+"%";
+  if(window.skReportProgress) skReportProgress(n, 10);   // прогрес для картки в «Навчанні»
+  const p = window.SKPRIZE ? SKPRIZE.summary(PRIZE_KEY) : null;
+  $("startDone").classList.toggle("on", !!p);
+  $("startRhyme").style.display = p ? "none" : "";       // замість віршика — нагорода
+  if(!p) return;
+  const t=SKPRIZE.doneText(p, "«Кран-будівельник» пройдено — нагороду отримано!");
+  $("doneGot").textContent=t.got; $("doneGo").textContent=t.go;
+}
+
+/* ---------- карта рівнів ---------- */
+function drawMap(){
+  $("hud-lv").textContent = "Пройдено "+doneCount()+" з 10";
+  $("map").innerHTML = "";
+  LEVELS.forEach((lv,i) => {
+    const b = document.createElement("button");
+    const locked = i > S.unlocked;
+    const best = S.best[i]|0, k = starCount(i, best);
+    b.className = "lvl" + (S.done[i] ? " done" : "") + (locked ? " lock" : "");
+    const tag = locked ? "🔒 зачинено" : (best > 0 ? `рекорд ${best} з ${QN(i)}` : `${QN(i)} завдань`);
+    b.innerHTML =
+      `<span class="n">${S.done[i]?"✓ ":""}РІВЕНЬ ${i+1} · ${vx(lv.s)}</span>${vx(lv.t)}` +
+      (locked ? "" : `<span class="st">${starStr(k)}</span>`) +
+      `<span class="tag">${tag}</span>`;
+    b.disabled = locked;
+    b.onclick = () => startLevel(i);
+    $("map").appendChild(b);
+  });
+}
+
+/* ---------- запуск рівня ---------- */
+function startLevel(i){
+  if(window.SKTR) SKTR.start(LS_KEY, i, LEVELS[i] && (LEVELS[i].t || LEVELS[i].title));   // журнал спроб для звіту батькам
+  stopRound();
+  L = i; qi = 0; correct = 0; lastKey = "";
+  lives = LIVES;
+  drawHearts();
+  $("p-title").innerHTML = vx(LEVELS[i].t);
+  $("p-eyebrow").textContent = `Рівень ${i+1} з 10 · ${QN(i)} завдань`;
+  $("p-total").textContent = QN(i);
+  $("p-board").className = "board vh";
+  show("screen-play");
+  busy = false;
+  nextEx();
+}
+function updateHud(){
+  $("p-num").textContent = Math.min(qi+1, QN(L));
+  $("p-score").textContent = "✓ " + correct;
+  $("p-bar").style.width = (qi / QN(L) * 100).toFixed(1) + "%";
+}
+function drawHearts(lost){
+  let s = "";
+  for(let k=0;k<LIVES;k++) s += `<span class="${k<lives?"":"off"}${k===lives&&lost?" lost":""}">❤️</span>`;
+  $("p-hearts").innerHTML = s;
+}
+
+function nextEx(){
+  for(let t=0;t<20;t++){
+    ex = gen(pick(LEVELS[L].kinds));
+    const key = ex.kind+":"+JSON.stringify(ex.goal||ex.prog||ex.conv||ex.name);
+    if(key !== lastKey){ lastKey = key; break; }
+  }
+  exErr = false;
+  updateHud();
+  ask();
+}
+function setTask(t, cls){ $("p-task").innerHTML = `<span>${vx(t)}</span>`; $("p-task").className = "task kr-ic" + (cls ? " " + cls : "") + (t.length > 60 ? " long" : ""); }
+function ask(){
+  const e = ex;
+  $("p-board").innerHTML = boardHTML(e, false);
+  Q = { ans:e.ans, task:e.task };
+  setTask(e.task);
+  P = []; inLoop = null; ordPos = 0;
+  if(e.mode === "build") drawBuilder();
+  else if(e.mode === "order") drawOrder();
+  else if(e.mode === "fix") drawFix();
+  else drawPics();
+  busy = false;
+}
+/* ---------- помилка / успіх (спільне) ---------- */
+function fail(msg, given){
+  exErr = true; lives--;
+  if(window.SKTR) SKTR.wrong({ task:ex.task + (ex.mode === "build" ? " · креслення " + ex.goal.map(s => s.length).join("-") : "") }, { ans: ex.sol ? progText(ex.sol) : (ex.right ? CMD[ex.right] : "") }, given);
+  drawHearts(true);
+  if(lives === 0){ setTask("💔 Сердечка закінчилися — починаємо спочатку!", "no"); busy = true; later(() => startLevel(L), 2200); return false; }
+  setTask(msg, "no");
+  return true;
+}
+/* ---------- 1. порядок дій ---------- */
+function drawOrder(){
+  $("p-opts").className = "opts one"; $("p-opts").innerHTML = "";
+  ex.shown.forEach(s => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "opt word ord"; b.textContent = s;
+    b.onclick = () => {
+      if(busy || b.classList.contains("ok")) return;
+      if(s === ex.steps[ordPos]){ ordPos++; b.classList.add("ok"); b.dataset.n = ordPos;
+        if(ordPos === ex.steps.length){ busy = true; later(advance, 400); } }
+      else { busy = true; b.classList.add("no");
+        if(fail("Ні, спершу інший крок. Подумай, що робимо спочатку!", s)) later(() => { b.classList.remove("no"); setTask(ex.task); busy = false; }, 1300); }
+    };
+    $("p-opts").appendChild(b);
+  });
+}
+/* ---------- 2. конструктор програми ---------- */
+function drawBuilder(){
+  const e = ex, pal = e.pal;
+  $("p-opts").className = "opts one";
+  $("p-opts").innerHTML = `<div class="prog edit" id="kr-prog"></div>`
+    + `<div class="pal">${pal.map(c => `<button type="button" class="cmd" data-c="${c}">${c === "P" ? "🔁 повтор" : CMD[c]}</button>`).join("")}</div>`
+    + `<div class="pal2"><button type="button" class="cmd sm" id="kr-end" hidden>✓ кінець повтору</button><button type="button" class="cmd sm" id="kr-undo">⌫</button><button type="button" class="cmd sm" id="kr-clr">🗑</button><button type="button" class="go" id="kr-go">▶ Будуй</button></div>`;
+  $("p-opts").querySelectorAll("[data-c]").forEach(b => b.onclick = () => addCmd(b.dataset.c));
+  $("kr-end").onclick = () => { if(busy) return; inLoop = null; drawProg(); };
+  $("kr-undo").onclick = () => { if(busy) return; const t = inLoop ? inLoop.body : P; if(t.length) t.pop(); else if(inLoop){ P.pop(); inLoop = null; } drawProg(); };
+  $("kr-clr").onclick = () => { if(busy) return; P = []; inLoop = null; drawProg(); };
+  $("kr-go").onclick = runProg;
+  drawProg();
+}
+function addCmd(c){
+  if(busy) return;
+  if(c === "P"){ if(inLoop) return; inLoop = { rep:2, body:[] }; P.push(inLoop); }
+  else (inLoop ? inLoop.body : P).push(c);
+  drawProg();
+}
+function drawProg(){
+  const box = $("kr-prog"); if(!box) return;
+  const n = cards(P), lim = ex.max ? ` <em class="${n > ex.max ? "over" : ""}">${n} / ${ex.max} карток</em>` : "";
+  box.innerHTML = (P.length ? P.map((c, i) => typeof c === "string" ? `<button type="button" class="pc" data-i="${i}">${CMD[c]}</button>`
+      : `<span class="pl${c === inLoop ? " open" : ""}"><button type="button" class="rep" data-r="${i}" title="скільки разів">🔁×${c.rep}</button>`
+        + c.body.map((d, j) => `<button type="button" class="pc" data-i="${i}" data-j="${j}">${CMD[d]}</button>`).join("") + (c === inLoop ? `<i class="cur">▏</i>` : "") + `</span>`).join("")
+    : `<span class="ph">Торкайся команд унизу — вони стануть у програму</span>`) + lim;
+  box.querySelectorAll(".pc").forEach(b => b.onclick = () => { if(busy) return; const i = +b.dataset.i;
+    if(b.dataset.j != null) P[i].body.splice(+b.dataset.j, 1); else P.splice(i, 1); drawProg(); });
+  box.querySelectorAll(".rep").forEach(b => b.onclick = () => { if(busy) return; const l = P[+b.dataset.r]; l.rep = l.rep >= 9 ? 2 : l.rep + 1; drawProg(); });
+  const end = $("kr-end"); if(end) end.hidden = !inLoop;
+}
+function runProg(){
+  if(busy) return;
+  const e = ex;
+  if(!P.length){ setTask("Спершу склади програму з команд унизу"); return; }
+  if(P.some(c => typeof c !== "string" && !c.body.length)){ setTask("Повтор порожній — поклади в нього команди"); return; }
+  if(e.max && cards(P) > e.max){ setTask(`Забагато карток: можна не більше ${e.max}. Скористайся 🔁!`, "no"); return; }
+  busy = true; inLoop = null; drawProg();
+  const r = sim(P, e.C, e.conv), rows = rowsFor(e), steps = r.trace;
+  let k = 0;
+  setTask("Кран будує…");
+  const tick = () => {
+    if(k < steps.length){ const t = steps[k++];
+      $("kr-site").innerHTML = siteSVG(t.st, e.C, t.x, rows);
+      if(e.conv) $("kr-conv").innerHTML = convHTML(e.conv, t.st.reduce((s, a) => s + a.length, 0));
+      later(tick, 380); return; }
+    const ok = !r.err && same(r.st, e.goal), txt = progText(P);
+    if(ok){ later(advance, 300); return; }
+    const msg = r.err === "edge" ? "Ой! Кран доїхав до краю рейки — далі не можна. Виправ програму"
+      : r.err === "empty" ? "Блоки на конвеєрі скінчилися — у програмі забагато ⬇"
+      : r.err === "high" ? "Вежа зависока! Порівняй з кресленням"
+      : "Будова не така, як на кресленні. Порівняй і виправ програму";
+    if(fail(msg, txt)) later(() => { $("kr-site").innerHTML = siteSVG(Array.from({length:e.C}, () => []), e.C, 0, rows);
+      if(e.conv) $("kr-conv").innerHTML = convHTML(e.conv, 0); setTask(e.task); busy = false; }, 2000);
+  };
+  tick();
+}
+/* ---------- 3. знайди помилку ---------- */
+function drawFix(){
+  $("p-opts").className = "opts one"; $("p-opts").innerHTML = "";
+  $("kr-fix").querySelectorAll(".pc").forEach((s, i) => { s.setAttribute("role", "button"); s.tabIndex = 0;
+    s.onclick = () => { if(busy) return; busy = true;
+      if(i === ex.ans){ s.classList.add("bad"); later(advance, 300); }
+      else { s.classList.add("no"); if(fail("Ця команда правильна. Пройди програму крок за кроком!", CMD[ex.prog[i]] + " (№" + (i + 1) + ")")) later(() => { s.classList.remove("no"); setTask(ex.task); busy = false; }, 1400); } };
+  });
+}
+/* ---------- 4. картинки-відповіді ---------- */
+function drawPics(){
+  const e = ex, rows = Math.max(3, ...e.choices.map(k => Math.max(...JSON.parse(k).map(s => s.length))));
+  $("p-opts").className = "opts pics"; $("p-opts").innerHTML = "";
+  e.choices.forEach(k => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "opt pic";
+    b.innerHTML = siteSVG(JSON.parse(k), e.C, null, rows, { small:true, nums:e.kind === "cond" });
+    b.onclick = () => { if(busy) return; busy = true;
+      if(k === e.ans){ b.classList.add("ok"); later(advance, 300); }
+      else { b.classList.add("no"); if(fail("Ні. Виконай програму подумки — крок за кроком!", k)) later(() => { b.classList.remove("no"); setTask(e.task); busy = false; }, 1400); } };
+    $("p-opts").appendChild(b);
+  });
+}
+/* розв'язано */
+function advance(){
+  const e = ex;
+  if(e.mode === "fix") $("kr-fix").innerHTML = progHTML(e.prog.map((c, i) => i === e.ans ? e.right : c), e.ans);
+  setTask(e.full + " ✓");
+  if(!exErr) correct++;
+  qi++;
+  if(window.SKTR) SKTR.tick(correct, qi);
+  updateHud();
+  later(() => { if(qi >= QN(L)) endLevel(); else nextEx(); }, 1900);
+}
+
+/* ---------- кінець рівня ---------- */
+function endLevel(){
+  if(window.SKTR) SKTR.end(correct, QN(L));
+  busy = true;
+  const N = QN(L);
+  const isBest = correct > (S.best[L]|0);
+  if(isBest) S.best[L] = correct;
+  const pass = correct >= need(L)[0];
+  if(pass){
+    S.done[L] = true;
+    if(L === S.unlocked && L < 9) S.unlocked = L + 1;
+  }
+  save();
+  const n = doneCount();
+  if(window.skReportProgress) skReportProgress(n, 10);
+
+  const k = starCount(L, correct);
+  $("d-title").innerHTML = vx(LEVELS[L].t);
+  $("d-sub").textContent   = "Пройдено "+n+" з 10 рівнів";
+  $("d-num").innerHTML     = `${correct}<small> / ${N}</small>`;
+  $("d-stars").innerHTML   = starStr(k);
+  $("d-super").innerHTML   = correct === N ? `<span class="super">🏆 Жодної помилки!</span>` : "";
+
+  let line;
+  if(correct === N)   line = "Неймовірно! Ти справжній інженер-програміст.";
+  else if(k >= 2)     line = "Чудово! Ще трішки — і буде без жодної помилки.";
+  else if(pass)       line = isBest ? "Рівень пройдено!" : "Рівень пройдено! Спробуй побити свій рекорд.";   /* баг 12: не «побий рекорд» разом із «Новий рекорд!» */
+  else                line = `Треба ${need(L)[0]} з ${N}, щоб відчинити наступний рівень. Ще раз!`;
+  if(isBest && correct > 0 && correct < N) line += " Новий рекорд! 🎉";
+  $("d-text").textContent = line;
+
+  $("d-next").classList.toggle("hide", !(S.done[L] && L < 9));
+  show("done");
+  // усі 10 рівнів пройдено → нагорода з адмінки (поп-ап + предмет в інвентар), один раз
+  if(n >= 10){
+    if(window.SKPRIZE && !SKPRIZE.summary(PRIZE_KEY))
+      SKPRIZE.claim({key:PRIZE_KEY, href:"kran.html", title:"Усі рівні пройдено!", onClose:refreshStart});
+    else if(window.skFinishRecord) skFinishRecord();      // зарахувати запис у «Тестах»
+  }
+}
+
+/* ---------- кнопки ---------- */
+$("d-map").onclick   = goMap;
+$("d-again").onclick = () => startLevel(L);
+$("d-next").onclick  = () => startLevel(Math.min(L+1, 9));
+const hb=$("heroBackBtn"); if(hb) hb.addEventListener("click", stepBack);
+window.addEventListener("pagehide", save);
+
+/* прогрес Героя з хмари: якщо Герой грав на іншому пристрої — підтягуємо */
+function boot(){
+  readLS(); refreshStart();
+  let n = 0;
+  (function poll(){
+    if(window.SK && window.SK.ready){
+      SK.ready.then(async () => {
+        try{
+          if(!SK.isHeroSession || !SK.isHeroSession()) return;
+          // інший Герой на цьому пристрої (один телефон на двох) — його стан не зливаємо
+          const mine = bootOwner && bootOwner === (SK._heroUid && SK._heroUid());
+          await SK.pullLocal();
+          if(!mine) Object.assign(S, JSON.parse(S0));
+          // копія з хмари старша за ту, що була на пристрої, — зливаємо й повертаємо в базу
+          const cloud = parseLS();
+          readLS(); if(!cloud || JSON.stringify(cloud) !== JSON.stringify(S)) save(); refreshStart(); if(curScreen()==="screen-map") drawMap();
+        }catch(e){}
+      });
+      return;
+    }
+    if(++n <= 60) setTimeout(poll, 100);
+  })();
+}
+boot();
+window.addEventListener("load", refreshStart);   // sk-prize.js / sk-finish.js підключено нижче
+</script>
+<script type="module" src="../firebase-config.js"></script>
+<script src="../sk-items.js?v=36"></script>
+<script src="../sk-curriculum.js?v=10"></script>
+<script src="../sk-rewards.js?v=13"></script>
+<script src="../sk-prize.js?v=6"></script>
+<script src="../sk-finish.js?v=9"></script>
+<script src="../sk-trlog.js?v=3"></script>
+</body>
+</html>

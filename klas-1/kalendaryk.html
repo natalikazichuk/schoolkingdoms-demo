@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Подорож Календарика — острови часу</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
+<style>
+:root{
+  --ink:#2c2b3a;--soft:#6b6a7d;--paper:#fff9ef;--line:#ece3d2;--card:#fff;
+  --red:#ff6b6b;--orange:#ffa94d;--yellow:#ffd43b;--green:#51cf66;--teal:#22b8cf;
+  --blue:#4dabf7;--indigo:#748ffc;--purple:#cc5de8;--pink:#f783ac;
+  --good:#37b26f;--good-bg:#e4f7ec;--bad:#e06666;--bad-bg:#fbe7e7;
+  --shadow:0 6px 0 rgba(44,43,58,.13);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Nunito',system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%,rgba(255,212,59,.28),transparent 42%),
+    radial-gradient(circle at 88% 14%,rgba(77,171,247,.26),transparent 44%),
+    radial-gradient(circle at 78% 92%,rgba(204,93,232,.22),transparent 46%),
+    radial-gradient(circle at 8% 86%,rgba(81,207,102,.24),transparent 44%),
+    var(--paper);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  padding:14px;padding-bottom:calc(82px + env(safe-area-inset-bottom));
+}
+.wrap{width:100%;max-width:540px;flex:1;display:flex;flex-direction:column}
+h1,h2,h3,.disp{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;letter-spacing:.3px}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex;animation:pop .32s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ── дрібні кнопки ── */
+.iconbtn{width:44px;height:44px;border:2px solid var(--line);background:#fff;border-radius:14px;
+  font-size:20px;cursor:pointer;display:grid;place-items:center;flex:none;color:var(--ink)}
+.iconbtn.off{opacity:.4}
+.iconbtn:active{transform:translateY(2px)}
+.big-btn{border:none;border-radius:18px;padding:16px 20px;font-family:'Fredoka','Nunito',sans-serif;font-size:20px;
+  cursor:pointer;color:#fff;background:var(--green);box-shadow:0 6px 0 #37a052;width:100%}
+.big-btn:active{transform:translateY(3px);box-shadow:0 3px 0 #37a052}
+.big-btn.blue{background:var(--blue);box-shadow:0 6px 0 #2f8fd6}
+.big-btn.blue:active{box-shadow:0 3px 0 #2f8fd6}
+.big-btn.gray{background:#c9c2b4;box-shadow:0 6px 0 #a89f8d;color:#40382a}
+.big-btn.gray:active{box-shadow:0 3px 0 #a89f8d}
+.big-btn:disabled{filter:grayscale(.5);opacity:.65;cursor:not-allowed}
+
+/* ══════════════ START ══════════════ */
+#start{justify-content:center;text-align:center;gap:16px}
+.day-blocks{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:2px}
+.db{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;
+  font-family:'Fredoka','Nunito',sans-serif;font-size:22px;color:#fff;box-shadow:var(--shadow);transform:rotate(var(--r))}
+.db:nth-child(1){background:var(--red);--r:-8deg}.db:nth-child(2){background:var(--orange);--r:5deg}
+.db:nth-child(3){background:var(--green);--r:-4deg}.db:nth-child(4){background:var(--teal);--r:6deg}
+.db:nth-child(5){background:var(--blue);--r:-5deg}.db:nth-child(6){background:var(--purple);--r:4deg}
+.db:nth-child(7){background:var(--pink);--r:-6deg}
+#start h1{font-size:38px;margin:8px 0 0;line-height:1.05}
+.sub{color:var(--soft);font-weight:800;margin:0;font-size:16px}
+.rhyme{background:#fff;border:3px dashed var(--line);border-radius:18px;padding:14px 16px;
+  font-style:italic;color:var(--soft);font-weight:800;max-width:400px;margin:0 auto;line-height:1.5}
+.start-btns{display:flex;flex-direction:column;gap:10px;max-width:320px;margin:6px auto 0;width:100%}
+
+/* ── верхня панель ── */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.topbar .title{flex:1;min-width:0;font-family:'Fredoka','Nunito',sans-serif;font-size:20px;line-height:1.1}
+.topbar .title small{display:block;font-family:'Nunito';font-weight:800;font-size:12px;color:var(--soft)}
+.progress-line{flex:1;min-width:0}
+.bar{height:12px;background:#f0e7d6;border-radius:8px;overflow:hidden}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--teal));
+  border-radius:8px;transition:width .45s}
+.progress-line .pt{font-weight:800;font-size:12px;color:var(--soft);margin:3px 2px 0;display:block}
+
+/* вибір голосу */
+.voice-row{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--soft);
+  font-weight:800;margin:0 0 10px;padding:6px 10px;background:#fff;border:2px solid var(--line);border-radius:12px}
+.voice-row.hidden{display:none}
+.voice-row select{font:800 .82rem 'Nunito',sans-serif;color:var(--ink);border:none;background:transparent;flex:1;min-width:0}
+.voice-row select:focus{outline:2px solid var(--yellow)}
+
+/* ══════════════ LEARN — картка дня ══════════════ */
+#learn{gap:12px}
+.card-stage{flex:1;display:flex;flex-direction:column;justify-content:center}
+.day-card{background:var(--card);border-radius:28px;box-shadow:0 10px 0 rgba(44,43,58,.14);
+  border:4px solid #fff;overflow:hidden;position:relative;cursor:pointer;transition:transform .12s}
+.day-card:active{transform:scale(.985)}
+.dc-head{padding:18px 18px 14px;display:flex;align-items:center;justify-content:center;gap:12px;
+  color:#fff;background:var(--cardc,var(--blue))}
+.dc-num{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.25);
+  display:grid;place-items:center;font-family:'Fredoka','Nunito',sans-serif;font-size:30px;flex:none;
+  text-shadow:0 3px 0 rgba(0,0,0,.12)}
+.dc-name{font-family:'Fredoka','Nunito',sans-serif;font-size:38px;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.14)}
+.dc-pic{aspect-ratio:16/10;background:#f5eeda;display:grid;place-items:center;position:relative}
+.dc-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.dc-emoji{font-size:104px;line-height:1}
+.dc-info{padding:14px 14px 18px;text-align:center;background:#fff}
+.dc-kind{display:inline-block;font-family:'Fredoka','Nunito',sans-serif;font-size:17px;padding:5px 16px;border-radius:14px}
+.dc-kind.work{background:#eaf3ff;color:#2b74c9}
+.dc-kind.rest{background:#fdeef6;color:#c94596}
+.dc-note{color:var(--soft);font-weight:800;font-size:14px;margin-top:8px;display:block}
+.dc-speak{position:absolute;top:12px;right:12px;width:46px;height:46px;border-radius:50%;border:none;
+  background:rgba(255,255,255,.92);font-size:22px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.2);z-index:2}
+.dc-speak.on{background:var(--yellow);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+
+.nav-row{display:flex;align-items:center;gap:10px}
+.navb{flex:none;width:56px;height:56px;border-radius:18px;border:none;background:#fff;
+  border:2px solid var(--line);font-size:26px;cursor:pointer;box-shadow:var(--shadow);color:var(--ink)}
+.navb:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(44,43,58,.13)}
+.navb:disabled{opacity:.35;cursor:default}
+.nav-mid{flex:1;text-align:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;color:var(--soft);font-size:15px}
+.hearword{margin-top:2px}
+.hearword button{border:none;background:var(--yellow);color:var(--ink);font-family:'Fredoka','Nunito',sans-serif;
+  border-radius:14px;padding:12px;font-size:17px;width:100%;cursor:pointer;box-shadow:0 5px 0 #e0b90f}
+.hearword button:active{transform:translateY(3px);box-shadow:0 2px 0 #e0b90f}
+
+.done-banner{background:var(--good-bg);border:3px solid var(--good);border-radius:18px;
+  padding:14px;text-align:center;font-weight:800;color:var(--good);display:none}
+.done-banner.on{display:block}
+
+/* ── рядок вірша під карткою (для поточного дня) ── */
+.verse{background:#fff;border:3px solid var(--vc,var(--line));border-left-width:8px;border-radius:16px;
+  padding:13px 16px;margin-top:12px;text-align:center}
+.verse .vln{margin:0;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:17px;line-height:1.5;color:var(--ink)}
+
+/* ── вірш під карткою ── */
+.poem{background:#fff;border:3px dashed var(--line);border-radius:20px;padding:16px 16px 18px;margin-top:12px}
+.poem h3{text-align:center;font-size:19px;margin:0 0 8px}
+.poem .pl{color:var(--soft);font-weight:800;font-style:italic;line-height:1.5;text-align:center;font-size:15px;margin:0}
+.poem .stz{margin:9px 0 0;padding:6px 8px;border-radius:12px;transition:background .25s}
+.poem .stz.cur{background:var(--good-bg)}
+.poem .stz .pl b{font-style:normal;font-family:'Fredoka','Nunito',sans-serif;font-weight:700}
+.poem .names{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}
+.poem .names span{font-family:'Fredoka','Nunito',sans-serif;font-size:13px;color:#fff;padding:4px 11px;border-radius:11px;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.poem .final{margin-top:12px;text-align:center;font-family:'Fredoka','Nunito',sans-serif;color:var(--ink);font-size:15px;line-height:1.5}
+.poem .pbtn{margin-top:14px;background:var(--yellow);color:var(--ink);border:none;border-radius:14px;
+  padding:12px;font-family:'Fredoka','Nunito',sans-serif;font-size:16px;width:100%;cursor:pointer;box-shadow:0 5px 0 #e0b90f}
+.poem .pbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #e0b90f}
+.poem .pbtn.on{background:var(--green);color:#fff;box-shadow:0 5px 0 #37a052}
+
+/* ══════════════ GAMES HUB ══════════════ */
+#games{gap:12px}
+.games-lock{background:#fff;border:3px dashed var(--line);border-radius:20px;padding:22px 18px;
+  text-align:center;display:none}
+.games-lock.on{display:block}
+.games-lock .lk{font-size:44px}
+.games-lock h3{margin:8px 0 4px;font-size:22px}
+.games-list{display:flex;flex-direction:column;gap:12px}
+.games-list.locked{opacity:.45;pointer-events:none;filter:grayscale(.6)}
+.gtile{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid var(--line);
+  border-radius:20px;padding:14px;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s;position:relative}
+.gtile:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(44,43,58,.13)}
+.gtile .ic{width:60px;height:60px;border-radius:18px;flex:none;display:grid;place-items:center;
+  font-size:30px;color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.gtile .tx{flex:1;min-width:0}
+.gtile .tx b{font-family:'Fredoka','Nunito',sans-serif;font-size:19px;display:block;line-height:1.1}
+.gtile .tx span{color:var(--soft);font-size:13px;font-weight:800}
+.gtile .go{font-size:24px;color:var(--soft)}
+.gtile .stars{position:absolute;top:8px;right:12px;font-size:12px;letter-spacing:1px;color:var(--yellow)}
+
+/* ══════════════ PLAY ══════════════ */
+#play{gap:14px}
+.play-top{display:flex;align-items:center;gap:10px}
+.dots-row{display:flex;gap:5px;flex:1;flex-wrap:wrap}
+.dots-row i{flex:1;min-width:12px;height:11px;border-radius:4px;background:#ecdfca}
+.dots-row i.ok{background:var(--green)}.dots-row i.no{background:var(--bad)}
+.qbox{background:#fff;border:3px solid var(--line);border-radius:24px;box-shadow:var(--shadow);
+  padding:22px 18px;text-align:center;position:relative}
+.qlabel{color:var(--soft);font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.5px;margin:0 0 10px}
+.q-emoji{font-size:80px;line-height:1;margin:2px 0}
+.q-word{font-family:'Fredoka','Nunito',sans-serif;font-size:38px;margin:6px 0 2px;line-height:1.05}
+.q-speak{margin-top:10px;background:var(--blue);color:#fff;border:none;border-radius:14px;
+  padding:10px 18px;font-family:'Fredoka','Nunito',sans-serif;font-size:16px;cursor:pointer;box-shadow:0 4px 0 #2f8fd6}
+.q-speak:active{transform:translateY(3px);box-shadow:0 1px 0 #2f8fd6}
+.q-sub{color:var(--soft);font-weight:800;margin:14px 0 0;font-size:16px}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts.one{grid-template-columns:1fr}
+.opt{background:#fff;border:3px solid var(--line);border-radius:20px;padding:20px 12px;
+  font-family:'Fredoka','Nunito',sans-serif;font-size:26px;cursor:pointer;box-shadow:var(--shadow);transition:transform .1s;color:var(--ink)}
+.opt.small{font-size:20px}
+.opt:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(44,43,58,.13)}
+.opt.correct{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.opt:disabled{cursor:default}
+.opt .oe{font-size:34px;display:block;line-height:1}
+
+/* постав по порядку */
+.slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 6px}
+.slot{min-width:44px;height:56px;padding:0 6px;border-radius:14px;border:3px dashed var(--line);background:#faf4e6;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'Fredoka','Nunito',sans-serif;font-size:13px;color:var(--soft);line-height:1}
+.slot .sn{font-size:15px;color:#b9ad93}
+.slot.full{border-style:solid;border-color:var(--green);background:var(--good-bg);color:var(--good)}
+.slot.full .sn{color:var(--good)}
+.tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.tile.day{min-width:96px;height:auto;padding:12px 10px;border-radius:16px;border:none;background:var(--blue);color:#fff;
+  font-family:'Fredoka','Nunito',sans-serif;font-size:15px;cursor:pointer;box-shadow:0 5px 0 #2f8fd6;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tile.day .te{font-size:26px}
+.tile.day:active{transform:translateY(3px);box-shadow:0 2px 0 #2f8fd6}
+.tile.day.used{opacity:.25;pointer-events:none}
+.tile.day.shake{animation:shk .35s}
+@keyframes shk{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.feedback{border-radius:18px;padding:14px;text-align:center;font-weight:800;font-size:17px;display:none}
+.feedback.on{display:block}
+.feedback.good{background:var(--good-bg);color:var(--good)}
+.feedback.bad{background:var(--bad-bg);color:var(--bad)}
+
+/* результат */
+.result-card{background:#fff;border:3px solid var(--line);border-radius:26px;padding:26px 20px;
+  box-shadow:var(--shadow);text-align:center}
+.big-stars{font-size:52px;letter-spacing:8px}
+.big-stars .s{color:#e5dcc9}
+.big-stars .s.f{color:var(--yellow);animation:star .4s ease both}
+.big-stars .s.f:nth-child(2){animation-delay:.15s}.big-stars .s.f:nth-child(3){animation-delay:.3s}
+@keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.result-card h2{font-size:28px;margin:10px 0 4px}
+.btn-row{display:flex;gap:10px}
+.btn-row .big-btn{font-size:17px;padding:15px}
+
+.foot{text-align:center;color:var(--soft);font-size:12px;font-weight:800;padding:12px 0 2px}
+.no-voice .dc-speak,.no-voice .q-speak,.no-voice .hearword,.no-voice .voice-row{display:none!important}
+@media(max-width:380px){.dc-name{font-size:32px}.dc-emoji{font-size:88px}.tile.day{min-width:82px;font-size:13px}}
+
+
+/* «Нагороду отримано» — на старті замість віршика (sk-prize.js) */
+.done-card{display:none;align-items:center;gap:12px;max-width:440px;width:100%;margin:2px auto 0;text-align:left;
+  background:linear-gradient(180deg,#fffdf4,#fff6df);border:3px solid #f4c842;border-radius:20px;
+  padding:10px 14px;box-shadow:0 0 0 3px #fff9e6}
+.done-card.on{display:flex}
+.done-card .dc-ic{font-size:30px;flex:none}
+.done-card .dc-got{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:15px;color:#8a5e16;line-height:1.2}
+.done-card .dc-go{font-family:'Nunito',sans-serif;font-weight:800;font-size:12px;color:#6b6a7d;margin-top:3px;line-height:1.25}
+
+/* «Мій тиждень» */
+.wk-strip{display:flex;gap:4px;justify-content:center;align-items:stretch;margin:8px 0 4px;flex-wrap:nowrap}
+.wk-d{flex:1 1 0;min-width:0;max-width:46px;border-radius:10px;background:#fff;border:2px solid var(--line);padding:4px 0;text-align:center;display:flex;flex-direction:column;gap:2px}
+.wk-d b{font-size:14px}.wk-d i{font-style:normal;font-size:16px;min-height:18px}
+.wk-d.rest{background:#fdf0ff}.wk-d.past{opacity:.55}
+.wk-d.today{border-color:var(--yellow);background:#fff7d1;box-shadow:0 0 0 3px rgba(255,212,59,.45);opacity:1}
+.wk-loop{align-self:center;font-size:20px;color:var(--soft);font-weight:800}
+
+/* ══ ПОДОРОЖ КАЛЕНДАРИКА ══ */
+.kk-hero{display:flex;align-items:center;gap:10px;max-width:440px;margin:6px auto 4px}
+.kk-pet{font-size:64px;line-height:1;width:112px;height:112px;flex:none;border-radius:50%;background:#fff;border:3px solid var(--line);box-shadow:var(--shadow);object-fit:contain;padding:4px;display:grid;place-items:center;animation:hop 2.4s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.kk-say{position:relative;background:#fff;border:3px solid var(--line);border-radius:18px;padding:10px 12px;font-weight:800;font-size:15px;line-height:1.3;box-shadow:var(--shadow)}
+.album{max-width:440px;width:100%;margin:10px auto;background:#fff;border:3px solid var(--line);border-radius:18px;padding:10px;box-shadow:var(--shadow)}
+.al-h{font-weight:800;font-size:14px;color:var(--soft);margin-bottom:6px}
+.al-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.al-c{aspect-ratio:1;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;font-size:26px;color:#c9c2b2;font-weight:800}
+.al-c.got{border:2px solid var(--yellow);background:#fff7d1;color:inherit}.al-c.soon{font-size:16px}
+.islands{display:flex;flex-direction:column;gap:12px;width:100%;max-width:460px;margin:0 auto}
+.isl{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--line);border-radius:20px;padding:12px;box-shadow:var(--shadow);cursor:pointer}
+.isl.soon{opacity:.55;cursor:default}
+.isl-ic{font-size:44px;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#eaf6ff}
+.isl-tx{flex:1;min-width:0}.isl-tx b{display:block;font-family:'Fredoka','Nunito',sans-serif;font-size:19px}.isl-tx span{font-size:13px;color:var(--soft);font-weight:700}
+.isl-tx small{font-size:12px;color:var(--soft);font-weight:800}
+.isl-bar{height:8px;border-radius:5px;background:#eee;margin:6px 0 2px;overflow:hidden}.isl-bar i{display:block;height:100%;background:var(--green)}
+.isl .go{font-size:22px;color:var(--soft)}
+/* дерево */
+.leaf{display:inline-block;font-family:'Fredoka','Nunito',sans-serif;font-size:26px;font-weight:700;background:#eafbe7;border:3px solid var(--green);border-radius:30px 6px 30px 6px;padding:6px 16px;margin:4px 0;transition:transform .5s,opacity .5s}
+.leaf.fly{transform:scale(1.4);opacity:0}
+.tree{position:relative;max-width:440px;width:100%;margin:6px auto 0;border-radius:24px;padding:10px 10px 0;background:#f3fbf1;transition:background .6s}
+.tree[data-season=winter]{background:#eef7ff}.tree[data-season=spring]{background:#fff0f7}.tree[data-season=summer]{background:#fffbe0}.tree[data-season=autumn]{background:#fff3e6}
+.crown{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.br{border:0;border-radius:40px;padding:10px 6px;min-height:92px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.br .bi{font-size:28px}.br b{font-size:16px}.br .lv{font-size:12px;font-weight:800;color:#2c2b3a;min-height:14px}
+.br-winter{background:#cfe9ff}.br-spring{background:#ffd6ea}.br-summer{background:#fff0a6}.br-autumn{background:#ffd3a8}
+.br.ok{outline:4px solid var(--good)}
+.trunk{width:46px;height:44px;margin:0 auto;background:linear-gradient(90deg,#8d5a2b,#b07a45,#8d5a2b);border-radius:6px 6px 0 0}
+/* колесо */
+.wheel{position:relative;width:min(240px,70vw);margin:4px auto}
+.wh-svg{width:100%;height:auto;display:block}#whRot{transform-origin:0 0}
+.wh-ptr{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:24px;color:var(--red);z-index:2}
+/* свята */
+.stk{font-size:54px;line-height:1;transition:transform .5s,opacity .5s}.stk.fly{transform:scale(1.6);opacity:0}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:440px;margin:8px auto 0}
+.mc{border:2px solid rgba(0,0,0,.08);border-radius:12px;padding:6px 2px;min-height:58px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit;cursor:pointer}
+.mc b{font-size:14px}.mc span{font-size:18px;min-height:20px;display:flex;gap:2px;justify-content:center}.mc .mini{width:24px;height:24px;font-size:18px}
+.mc.s-winter{background:#e6f3ff}.mc.s-spring{background:#ffe9f3}.mc.s-summer{background:#fff8cc}.mc.s-autumn{background:#ffeedd}
+.mc.ok{outline:3px solid var(--good)}
+/* торт */
+.cake{font-size:60px;line-height:1}
+.hint{margin-top:8px;text-align:left;font-size:14px;line-height:1.4;font-weight:700;color:var(--soft)}.hint summary{cursor:pointer;color:var(--blue)}
+.kk-mini{width:96px;height:96px;object-fit:contain;display:block;margin:0 auto 4px}
+.new-pic{width:44px;height:44px;font-size:30px;vertical-align:middle}
+.newst{margin-top:10px;font-weight:800}.newst span{font-size:30px;vertical-align:middle}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* потяг */
+.trainrow{display:flex;align-items:center;gap:3px;justify-content:center;margin:8px 0;flex-wrap:nowrap;transition:transform 1.6s ease-in}
+.trainrow.go{transform:translateX(120%)}
+.loco{font-size:30px;flex:none}
+.wg{flex:1 1 0;min-width:0;max-width:44px;height:38px;border-radius:8px;border:2px dashed #c9c2b2;display:grid;place-items:center;font-weight:800;font-size:13px;background:#fff;position:relative}
+.wg.full{border:2px solid #3b82f6;background:#dbeafe}.wg.full.rest{border-color:#c026d3;background:#fae8ff}
+.wg.gap{border:3px solid var(--orange);background:#fff7d1;color:var(--orange);font-size:20px}
+.wg.full::after{content:'';position:absolute;bottom:-6px;left:18%;width:8px;height:8px;border-radius:50%;background:#334155;box-shadow:calc(100% + 6px) 0 0 #334155}
+.ring{position:relative;width:min(230px,66vw);aspect-ratio:1;margin:6px auto}
+.rd{position:absolute;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:#dbeafe;border:2px solid #3b82f6}
+.rd.rest{background:#fae8ff;border-color:#c026d3}.rd.cur{background:#fff7d1;border:3px solid var(--orange);transform:translate(-50%,-50%) scale(1.15)}
+.rc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px}
+.comic{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:6px 0}
+.fr{border-radius:8px;background:#dbeafe;border:2px solid #93c5fd;padding:3px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.fr b{font-size:11px}.fr span{font-size:20px}.fr.rest{background:#fae8ff;border-color:#e879f9}.fr.today{outline:3px solid var(--orange)}
+.cat-hint{font-size:13px;font-weight:800;color:var(--soft)}
+.q-sub.big{font-size:17px;color:var(--ink);font-weight:800}
+.drop{font-size:58px;line-height:1;animation:fall .8s ease-out}
+@keyframes fall{from{transform:translateY(-60px);opacity:0}to{transform:none;opacity:1}}
+.drop.in-work{transform:translate(-70px,90px) scale(.4);opacity:0;transition:.5s}.drop.in-rest{transform:translate(70px,90px) scale(.4);opacity:0;transition:.5s}
+.baskets{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:440px;margin:8px auto 0}
+.bk{border:3px solid var(--line);border-radius:20px;background:#fff;padding:10px 6px;font-size:40px;display:flex;flex-direction:column;align-items:center;cursor:pointer;font-family:inherit;box-shadow:var(--shadow)}
+.bk b{font-size:18px}.bk small{font-size:12px;color:var(--soft);font-weight:800}.bk[data-k=work]{background:#dbeafe}.bk[data-k=rest]{background:#fae8ff}.bk.ok{outline:4px solid var(--good)}
+/* драбина */
+.ladder{display:flex;flex-direction:column-reverse;gap:4px;align-items:flex-start;margin:6px auto;width:100%;max-width:300px}
+.ladder .st{margin-left:calc(var(--k) * 6%);padding:4px 12px;border-radius:8px;background:#e0f2fe;border:2px solid #38bdf8;font-weight:800;font-size:14px;min-width:90px}
+/* настільна гра */
+.board{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:4px;width:min(320px,88vw);aspect-ratio:1;margin:6px auto}
+.bc{border-radius:10px;border:2px solid rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px}
+.bc b{font-size:12px}.bc span{font-size:20px;display:flex;align-items:center;gap:2px;min-height:26px}.bc img{width:26px;height:26px;object-fit:contain}
+.bc.s-winter{background:#e6f3ff}.bc.s-spring{background:#ffe9f3}.bc.s-summer{background:#fff8cc}.bc.s-autumn{background:#ffeedd}
+.bmid{grid-row:2/4;grid-column:2/4;display:grid;place-items:center}
+.die{font-size:64px;line-height:1}.die.spin{animation:spin .5s}@keyframes spin{from{transform:rotate(-360deg) scale(.5)}to{transform:none}}
+.bstat{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-top:4px}
+
+/* ═════ РЕДИЗАЙН: небо, стрічки, острови, картки ═════ */
+:root{--sky1:#bfe3ff;--sky2:#eaf6ff;--grass:#8fd16a;--gbtn:#2fb344;--gbtn-d:#1f8a32;--card-r:24px}
+body{background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 45%,#f6fbff 75%,#e3f5d6 100%) fixed;}
+body::before{content:'';position:fixed;inset:auto 0 0 0;height:34vh;z-index:-1;pointer-events:none;
+  background:url(../img/kalendaryk/bg.webp) center bottom/cover no-repeat,radial-gradient(120% 60% at 20% 100%,#a6dc7f 0 55%,transparent 56%),radial-gradient(120% 70% at 85% 100%,#93d06b 0 50%,transparent 51%)}
+.ribbon{position:relative;display:inline-block;margin:4px auto 6px;padding:0 28px;text-align:center}
+.ribbon span{display:inline-block;background:linear-gradient(180deg,#fff7e3,#f3dfb2);border:3px solid #c8954e;border-radius:16px;padding:6px 18px;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;color:#8a4b14;box-shadow:0 4px 0 #b07a3a;font-size:20px;line-height:1.1}
+.ribbon::before,.ribbon::after{content:'🌿';position:absolute;top:50%;transform:translateY(-50%);font-size:22px}
+.ribbon::before{left:0;transform:translateY(-50%) scaleX(-1)}.ribbon::after{right:0}
+.ribbon.big span{font-size:30px;padding:8px 22px;color:#9a3d12}
+.ribbon.sm{display:block;text-transform:none;letter-spacing:0;margin:-4px auto 10px;color:#8a4b14}.ribbon.sm span{font-size:17px;padding:4px 16px;text-transform:uppercase;letter-spacing:.5px}
+#start{text-align:center}
+.kk-hero{justify-content:center;margin:0 auto 6px}
+.kk-pet{width:150px;height:150px;background:none;border:0;box-shadow:none;padding:0;border-radius:0;filter:drop-shadow(0 6px 6px rgba(0,0,0,.15))}
+.kk-pet.em{font-size:90px}
+.kk-say{border:3px solid #fff;font-size:15px;max-width:190px;border-radius:22px;text-align:center}
+.kk-say::before{content:'';position:absolute;left:-14px;top:50%;border:9px solid transparent;border-right-color:#fff;transform:translateY(-50%)}
+.pic{display:inline-grid;place-items:center}.pic img{width:100%;height:100%;object-fit:contain;display:block}.pic i{display:none;font-style:normal}.pic.noimg i{display:inline}
+.album{border:0;border-radius:var(--card-r);box-shadow:0 8px 20px rgba(60,90,140,.15)}
+.al-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}.al-top b{font-family:'Fredoka','Nunito',sans-serif;font-size:17px;white-space:nowrap}
+.al-ic{width:40px;height:40px;font-size:28px}
+.al-bar{flex:1;height:10px;border-radius:6px;background:#e6edf5;overflow:hidden}.al-bar i{display:block;height:100%;background:linear-gradient(90deg,#4ccf5c,#2fb344)}
+.al-n{font-weight:800;color:#2b6cb0}
+.al-grid{grid-template-columns:repeat(9,1fr);gap:4px}
+.al-c{border:2px solid #eee;border-radius:10px;background:#fbfbfb;font-size:18px}
+.al-c .pic{width:100%;height:100%;font-size:20px}.al-c.got{border-color:#ffd54a;background:#fff;padding:2px}.al-c .pic img{border-radius:8px}
+.al-c .lk{font-size:14px;filter:saturate(1.4)}
+@media(max-width:380px){.al-grid{grid-template-columns:repeat(5,1fr)}}
+.go-btn{display:block;width:100%;max-width:340px;margin:10px auto 0;border:0;border-radius:22px;padding:14px 18px;cursor:pointer;
+  background:linear-gradient(180deg,#4fd162,var(--gbtn));color:#fff;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:22px;
+  box-shadow:0 6px 0 var(--gbtn-d),0 10px 18px rgba(31,138,50,.25);text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.go-btn:active{transform:translateY(3px);box-shadow:0 3px 0 var(--gbtn-d)}
+.topbar .title{text-align:center}
+.iconbtn{border-radius:50%;background:#fff;border:0;box-shadow:0 3px 8px rgba(60,90,140,.2);color:#2b6cb0}
+.isl{border:0;border-radius:var(--card-r);padding:10px 12px;min-height:104px;box-shadow:0 8px 18px rgba(60,90,140,.18)}
+.isl-week{background:linear-gradient(135deg,#e3f3ff,#cbe8ff)}.isl-month{background:linear-gradient(135deg,#f6e6ff,#ffdcef)}.isl-year{background:linear-gradient(135deg,#dff1ff,#c6e5ff)}
+.isl .isl-ic{width:96px;height:80px;border-radius:0;background:none!important;font-size:50px;flex:none}
+.isl-tx b{font-size:22px;line-height:1.1;color:#1f3a68}
+.playb,.lockb{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:#fff;background:linear-gradient(180deg,#4fd162,var(--gbtn));box-shadow:0 4px 0 var(--gbtn-d)}
+.lockb{background:#cbd5e1;box-shadow:0 4px 0 #94a3b8}
+.qbox{border:0;border-radius:var(--card-r);box-shadow:0 8px 20px rgba(60,90,140,.15)}
+.leaf{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(180deg,#e9fbe3,#c9f0b8);border:3px solid #5cc35a;border-radius:999px;padding:6px 18px 6px 8px}
+.leaf b{font-size:28px;color:#1f6b2a}.leaf-pic{width:44px;height:44px;font-size:30px}
+.tree{background:transparent!important;padding:0}
+.crown{gap:10px}
+.br{border-radius:20px;min-height:84px;border:3px solid rgba(255,255,255,.7);box-shadow:0 5px 0 rgba(0,0,0,.08),0 8px 14px rgba(60,90,140,.12);position:relative}
+.br-winter{background:linear-gradient(180deg,#dcf0ff,#bfe2ff)}.br-spring{background:linear-gradient(180deg,#ffe3f0,#ffc9e1)}.br-summer{background:linear-gradient(180deg,#fff6c4,#ffe98a)}.br-autumn{background:linear-gradient(180deg,#ffe6cc,#ffcf9e)}
+.br.ok,.mc.ok,.bk.ok,.opt.correct{outline:none;border-color:#2fb344!important;box-shadow:0 0 0 3px #2fb344}
+.br.ok::after,.mc.ok::after,.opt.correct::after{content:'✓';position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;background:#2fb344;color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+.opt,.mc{position:relative}
+.trunk{display:none}
+.meadow{height:70px;margin-top:6px;border-radius:0 0 20px 20px;overflow:hidden;background:linear-gradient(180deg,transparent,#bfe7a3)}
+.meadow-pic{width:100%;height:100%;font-size:26px;letter-spacing:8px}
+.wheel{width:min(260px,72vw)}.wc{position:absolute;font-size:28px}.wc.c1{left:-6%;top:6%}.wc.c2{right:-6%;top:6%}.wc.c3{left:-6%;bottom:8%}.wc.c4{right:-6%;bottom:8%}
+.chalk{position:relative;background:#2f5d46;border:8px solid #b98149;border-radius:14px;padding:14px 10px 12px;margin:0 auto 6px;max-width:320px;box-shadow:0 6px 12px rgba(0,0,0,.18)}
+.chalk b{display:block;font-family:'Fredoka','Nunito',sans-serif;font-size:24px;line-height:1.15;color:#fffdf2;padding-right:56px;text-align:left}
+.chalk .stk{position:absolute;right:-10px;bottom:-12px;width:72px;height:72px;font-size:46px}.hol-pic{width:100%;height:100%;font-size:46px}
+.mc{border:0;border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.07)}
+.scene{position:relative;height:150px;border-radius:18px;overflow:hidden;display:grid;place-items:center;margin-bottom:6px}
+.scene.s-winter{background:linear-gradient(180deg,#d6ecff,#f2f9ff)}.scene.s-spring{background:linear-gradient(180deg,#ffe6f2,#f3ffe9)}.scene.s-summer{background:linear-gradient(180deg,#fff3b8,#e8f9d8)}.scene.s-autumn{background:linear-gradient(180deg,#ffe2c0,#fff4e3)}
+.scene-pic{position:absolute;inset:0;width:100%;height:100%}.scene-pic img{object-fit:cover}
+.calpage{position:relative;z-index:1;background:#fff;border-radius:14px;box-shadow:0 6px 14px rgba(0,0,0,.18);width:150px;padding:28px 8px 8px;overflow:hidden}
+.calpage::before{content:'';position:absolute;inset:0 0 auto 0;height:22px;background:#e53935}
+.calpage .rings{position:absolute;top:-6px;left:0;right:0;display:flex;justify-content:space-around}.calpage .rings i{width:10px;height:18px;border-radius:6px;background:#b71c1c}
+.calpage b{display:block;font-family:'Fredoka','Nunito',sans-serif;font-size:28px;color:#1f3a68}.calpage span{font-size:24px}
+.opt{border-radius:18px;box-shadow:0 4px 0 rgba(0,0,0,.07)}
+.feedback.on{display:flex;align-items:center;gap:10px;border-radius:999px;justify-content:center}
+.feedback.good{background:#e5f8de;color:#1f6b2a;border:2px solid #9fdf8b}.feedback.bad{background:#fdecea;color:#a12b2b;border:2px solid #f5b3ad}
+.fb-ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:#2fb344}.feedback.bad .fb-ic{background:#e05555}
+.dots-row i{border-radius:4px;width:auto;flex:1;height:10px}.dots-row{flex:1;display:flex;gap:4px}
+.result-card{border-radius:var(--card-r);box-shadow:0 8px 20px rgba(60,90,140,.15)}
+
+/* колесо знайомства */
+.gtile.done{background:linear-gradient(135deg,#e6f9ea,#c9f0d2);border:2px solid #2fb344}
+.gtile.done .tx b::after{content:' ✓';color:#1f8a35}
+.st-top{width:100%;margin-bottom:0}.st-top .title{flex:1}
+.flyday{position:fixed;z-index:50;width:44px;height:38px;border-radius:8px;border:2px solid #3b82f6;background:#dbeafe;display:grid;place-items:center;font-weight:800;font-size:13px;transition:transform .55s cubic-bezier(.3,1.3,.5,1);pointer-events:none}
+.wg.landed{animation:land .45s ease-out}@keyframes land{0%{transform:translateY(-14px) scale(1.15)}60%{transform:translateY(2px)}100%{transform:none}}
+.gtile.intro{background:linear-gradient(135deg,#fff8d6,#ffefb0);border:2px solid #ffd54a}
+.intro-wh{width:min(250px,70vw)}.intro-wh .wh-ptr{pointer-events:none}.intro-wh .wh-svg{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.intro-wh.drag .wh-svg{cursor:grabbing}.in-sec{cursor:pointer}#inRot{transform-origin:0 0}
+.in-prog{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-weight:800;color:var(--soft);font-size:14px}.in-prog .al-bar{flex:1;min-width:120px}
+.in-done{width:100%;margin-top:6px;color:#1f6b2a}.in-done .go-btn{font-size:18px;padding:10px}
+.in-card{display:flex;align-items:center;gap:12px;background:#fff;border-radius:var(--card-r);padding:12px;margin:10px auto 0;max-width:440px;text-align:left;box-shadow:0 8px 20px rgba(60,90,140,.15);animation:pop .35s ease-out}
+.in-card b{font-family:'Fredoka','Nunito',sans-serif;font-size:24px;color:#1f3a68}.in-card p{margin:2px 0;font-weight:700;font-size:15px;line-height:1.3}
+.in-card .q-speak{margin-left:auto;flex:none}
+.in-pic{width:64px;height:64px;flex:none;font-size:46px;display:grid;place-items:center}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- ══════ СТАРТ ══════ -->
+  <section id="start" class="screen on">
+    <div class="topbar st-top"><button class="iconbtn" onclick="leavePage()" title="Назад">←</button><div class="title"></div></div>
+    <div class="ribbon big"><span>Подорож<br>Календарика</span></div>
+    <div class="kk-hero"><img class="kk-pet" src="../img/kalendaryk/hero.webp?v=2" alt="Календарик" onerror="this.outerHTML='<span class=&quot;kk-pet em&quot;>🗓️</span>'"><div class="kk-say" id="kkSay">Привіт! Я — Календарик. Помандруймо островами часу?</div></div>
+    <div class="done-card" id="startDone">
+      <span class="dc-ic">🏆</span>
+      <div><div class="dc-got" id="doneGot">Острів пройдено!</div><div class="dc-go" id="doneGo"></div></div>
+    </div>
+    <div class="album" id="album"></div>
+    <div class="start-btns"><button class="go-btn" onclick="goMap()">🏝️ До островів ▶</button></div>
+  </section>
+  <!-- ══════ КАРТА ОСТРОВІВ ══════ -->
+  <section id="map" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" onclick="goStart()" title="Назад">←</button>
+      <div class="title"><div class="ribbon"><span>Острови часу</span></div><small>Календарні знання на тебе чекають!</small></div>
+      <button class="iconbtn sndbtn" onclick="toggleSound()" title="Звук">🔊</button>
+    </div>
+    <div class="islands" id="islands"></div>
+  </section>
+  <!-- ══════ ОСТРІВ: ІГРИ ══════ -->
+  <section id="games" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" onclick="goMap()" title="До островів">←</button>
+      <div class="title" id="islTitle">Острів</div>
+      <button class="iconbtn sndbtn" onclick="toggleSound()" title="Звук">🔊</button>
+    </div>
+    <div class="games-list" id="gamesList"></div>
+  </section>
+  <!-- ══════ ГРА ══════ -->
+  <section id="play" class="screen">
+    <div class="play-top">
+      <button class="iconbtn" onclick="goGames(curIsl)" title="До ігор">←</button>
+      <div class="dots-row" id="playDots"></div>
+      <button class="iconbtn sndbtn" onclick="toggleSound()" title="Звук">🔊</button>
+    </div>
+    <div id="playBody"></div>
+    <div class="feedback" id="playFb"></div>
+    <button class="go-btn" id="playNext" style="display:none" onclick="playAdvance()">Далі ▶</button>
+  </section>
+</div>
+
+<script src="../sk-footer.js?v=14" data-back="tests.html" data-base="../"></script>
+<script>
+/* ============================================================
+   ПОДОРОЖ КАЛЕНДАРИКА — тиждень, місяць, рік у грі (див. docs/PLAN-kalendar-gra.md).
+   Острови: Тижня (потяг, тиждень Котика, кошики), Місяців (дерево, колесо, свята, скільки днів), Року (драбина часу, настільна гра «Навколо року»).
+   Без сердечок і таймера; за гру 1–3 ★ і наліпка в альбом. Прогрес: localStorage 'sk_game_kalendaryk'.
+   Перевірка: node tools/klas1/verify-kalendaryk.js
+   ============================================================ */
+/* ==GEN== — чисті функції (їх перевіряє tools/klas1/verify-kalendaryk.js) */
+const MONTHS = ["січень","лютий","березень","квітень","травень","червень","липень","серпень","вересень","жовтень","листопад","грудень"];
+const M_SHORT = ["Січ","Лют","Бер","Кві","Тра","Чер","Лип","Сер","Вер","Жов","Лис","Гру"];
+const M_GEN = ["січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жовтня","листопада","грудня"];
+const M_DAYS = [31,28,31,30,31,30,31,31,30,31,30,31];          // лютий — 28 (у високосний — 29)
+const SEASONS = [ {id:"winter", name:"зима",  ic:"❄️", months:[11,0,1]}, {id:"spring", name:"весна", ic:"🌸", months:[2,3,4]},
+                  {id:"summer", name:"літо",  ic:"☀️", months:[5,6,7]},  {id:"autumn", name:"осінь", ic:"🍂", months:[8,9,10]} ];
+const seasonOf = m => SEASONS.find(s => s.months.includes(m));
+const cap = s => s[0].toUpperCase() + s.slice(1);
+/* свята з постійною датою або сталим місяцем: [назва, емодзі, місяць 0…11, коли] */
+const HOLIDAYS = [
+  ["Новий рік","🎆",0,"1 січня"], ["День Соборності України","🤝",0,"22 січня"], ["День захисту дітей","🧒",5,"1 червня"],
+  ["День Конституції","📜",5,"28 червня"], ["День Незалежності України","🇺🇦",7,"24 серпня"], ["Перший дзвоник","🔔",8,"1 вересня"],
+  ["День захисників і захисниць","🛡️",9,"1 жовтня"], ["День учителя","🍎",9,"першої неділі жовтня"], ["День матері","💐",4,"другої неділі травня"],
+  ["День вишиванки","👕",4,"третього четверга травня"], ["День святого Миколая","🎅",11,"6 грудня"], ["Різдво","🎄",11,"25 грудня"],
+];
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pickR = a => a[rnd(0, a.length - 1)];
+const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
+const addM = (m, k) => ((m + k) % 12 + 12) % 12;
+const pl = (n, f) => n + " " + (n % 10 === 1 && n % 100 !== 11 ? f[0] : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? f[1] : f[2]);
+/* 4. Чарівне дерево: місяць → гілка своєї пори року */
+function treeRounds(n){ return mix([...Array(12).keys()]).slice(0, n).map(m => ({ type:"tree", m, ans:seasonOf(m).id, say:MONTHS[m] })); }
+/* 5. Колесо року: барабан зупиняється на місяці → питання */
+function wheelRound(){
+  const m = rnd(0, 11), k0 = rnd(0, 4), k = k0 === 4 && seasonOf(m).id === "summer" ? 2 : k0,   // «до літа» — лише не влітку
+ opt3 = (ans, pool) => mix([ans, ...mix(pool.filter(x => x !== ans)).slice(0, 2)]);
+  if(k === 0){ const a = MONTHS[addM(m, 1)]; return { type:"wheel", m, q:"Який місяць буде далі?", ans:a, opts:opt3(a, MONTHS.filter(x => x !== MONTHS[m])) }; }
+  if(k === 1){ const a = MONTHS[addM(m, -1)]; return { type:"wheel", m, q:"Який місяць був перед ним?", ans:a, opts:opt3(a, MONTHS.filter(x => x !== MONTHS[m])) }; }
+  if(k === 2){ const a = seasonOf(m).name; return { type:"wheel", m, q:"Яка це пора року?", ans:a, opts:SEASONS.map(s => s.name) }; }
+  if(k === 3){ const a = String(m + 1); return { type:"wheel", m, q:"Який це місяць за рахунком у році?", ans:a, opts:opt3(a, [...Array(12).keys()].map(i => String(i + 1))) }; }
+  const gap = (5 - m + 12) % 12 || 12, a = pl(gap, ["місяць","місяці","місяців"]);         // до червня — першого місяця літа
+  return { type:"wheel", m, q:"Скільки місяців до літа (до червня)?", ans:a, opts:opt3(a, [...Array(12).keys()].map(i => pl(i + 1, ["місяць","місяці","місяців"]))) };
+}
+/* 6. Свята-наліпки: свято → місяць (12 клітинок) */
+function holidayRounds(n){ return mix(HOLIDAYS.slice()).slice(0, n).map(h => ({ type:"holiday", name:h[0], ic:h[1], ans:h[2], when:h[3] })); }
+/* 7. Скільки днів? */
+function daysRound(){
+  if(rnd(0, 5) === 0) return { type:"choice", q:"Який місяць найкоротший?", ans:"лютий", opts:mix(["лютий","квітень","червень"]) };
+  const m = rnd(0, 11), a = m === 1 ? "28 або 29" : String(M_DAYS[m]);
+  return { type:"days", m, q:`Скільки днів у місяці ${MONTHS[m]}?`, ans:a, opts:["28 або 29","30","31"] };
+}
+/* ── Острів Тижня ── */
+const DAYS = ["понеділок","вівторок","середа","четвер","п'ятниця","субота","неділя"];
+const D_SHORT = ["Пн","Вт","Ср","Чт","Пт","Сб","Нд"];
+const D_ACC = ["понеділок","вівторок","середу","четвер","п'ятницю","суботу","неділю"];   // «у …»
+const isRest = d => d >= 5;
+const addD = (d, k) => ((d + k) % 7 + 7) % 7;
+const opt3 = (ans, pool) => mix([ans, ...mix(pool.filter(x => x !== ans)).slice(0, 2)]);
+/* 1. Потяг «Тиждень» */
+function trainRounds(){
+  const r = [{ type:"order", vis:"train", label:"Потяг «Тиждень»", q:"Постав вагони по порядку — і потяг рушить!", items:DAYS.slice(), ok:"Ту-ту! Увесь тиждень по порядку! 🚂" }];
+  mix([0,1,2,3,4,5,6]).slice(0, 3).forEach(g => r.push({ type:"pick", vis:"train", gap:g, label:"Вагон загубився", q:"Якого вагона бракує?", ans:DAYS[g], opts:opt3(DAYS[g], DAYS), ok:`Так! Тут ${DAYS[g]} 🚃` }));
+  [6, rnd(0, 5)].forEach(d => r.push({ type:"pick", vis:"loop", from:d, label:"Потяг їде по колу", q:`Після дня «${DAYS[d]}» буде…`, ans:DAYS[addD(d, 1)], opts:opt3(DAYS[addD(d, 1)], DAYS.filter(x => x !== DAYS[d])), ok: d === 6 ? "Так! Після неділі — знову понеділок. Тиждень — як коло! 🔄" : `Так! Після «${DAYS[d]}» — ${DAYS[addD(d, 1)]}` }));
+  return r;
+}
+/* 2. Тиждень Котика: [день, емодзі, що робить] */
+const CAT = [["понеділок","🎒","іде до школи"],["вівторок","🎨","малює"],["середа","🏊","плаває в басейні"],["четвер","📚","іде до бібліотеки"],
+  ["п'ятниця","⚽","грає у футбол"],["субота","👵","їде до бабусі"],["неділя","🌳","гуляє в парку"]];
+function catRound(){
+  const k = rnd(0, 3), d = rnd(0, 6), acts = CAT.map(c => c[2]);
+  if(k === 0) return { type:"pick", vis:"cat", label:"Тиждень Котика", q:`У який день Котик ${CAT[d][2]}?`, ans:DAYS[d], opts:opt3(DAYS[d], DAYS), ok:`Так! У ${D_ACC[d]} ${CAT[d][1]}` };
+  if(k === 1) return { type:"pick", vis:"cat", label:"Тиждень Котика", q:`Що Котик робить у ${D_ACC[d]}?`, ans:CAT[d][2], opts:opt3(CAT[d][2], acts), ok:`Так! ${CAT[d][1]}` };
+  if(k === 2){ const p = addD(d, -1); return { type:"pick", vis:"cat", today:d, label:"Тиждень Котика", q:`Сьогодні ${DAYS[d]}. Що Котик робив учора?`, ans:CAT[p][2], opts:opt3(CAT[p][2], acts.filter(x => x !== CAT[d][2])), ok:`Так! Учора був ${DAYS[p]} ${CAT[p][1]}` }; }
+  const n = rnd(2, 3), t = addD(d, n);
+  return { type:"pick", vis:"cat", today:d, label:"Тиждень Котика", q:`Сьогодні ${DAYS[d]}. Що Котик робитиме через ${n} дні?`, ans:CAT[t][2], opts:opt3(CAT[t][2], acts.filter(x => x !== CAT[d][2])), ok:`Так! Через ${n} дні буде ${DAYS[t]} ${CAT[t][1]}` };
+}
+/* 3. Будній чи вихідний: [емодзі, що, коли] */
+const SORT = [["🎒","збираємо портфель","work"],["⏰","будильник о 7:00 до школи","work"],["🔔","шкільний дзвоник","work"],["📒","щоденник і домашнє завдання","work"],["🧮","урок математики","work"],
+  ["🎡","атракціони з родиною","rest"],["🧺","пікнік на цілий день","rest"],["🎬","кіно всією родиною","rest"],["😴","поспати довше","rest"],["🛝","цілий день у парку","rest"]];
+function sortRounds(n){ return mix(SORT.slice()).slice(0, n).map(x => ({ type:"sort", ic:x[0], name:x[1], ans:x[2] })); }
+/* ── Острів Року ── */
+const LADDER = ["секунда","хвилина","година","доба","тиждень","місяць","рік"];
+const FACTS = [["Скільки днів у тижні?","7",["5","7","10"],"📅"],["Скільки місяців у році?","12",["7","10","12"],"🗓️"],["Скільки годин у добі?","24",["12","24","60"],"🕛"],
+  ["Скільки хвилин у годині?","60",["24","60","100"],"⏰"],["Що довше: тиждень чи місяць?","місяць",["тиждень","місяць"],"⚖️"],["Що довше: доба чи година?","доба",["година","доба"],"⚖️"],
+  ["Скільки днів у році?","365 (у високосний — 366)",["30","100","365 (у високосний — 366)"],"🌍"],["Скільки пір року?","4",["2","4","12"],"🍂"],["Скільки вихідних у тижні?","2",["1","2","5"],"🏖"]];
+function ladderRounds(){
+  return [{ type:"order", vis:"ladder", label:"Драбина часу", q:"Постав на сходинки — від найкоротшого до найдовшого", items:LADDER.slice(), ok:"Так! Секунда — найкоротша, рік — найдовший 🪜" },
+    ...mix(FACTS.slice()).slice(0, 5).map(f => ({ type:"pick", vis:"fact", ic:f[3], label:"Драбина часу", q:f[0], ans:f[1], opts:mix(f[2].slice()), ok:`Так! ${f[1]}` }))];
+}
+/* Фінал «Навколо року»: питання з усіх островів */
+function boardQ(){
+  const k = rnd(0, 5), m = rnd(0, 11), d = rnd(0, 6);
+  if(k === 0) return { q:`Який місяць після місяця ${MONTHS[m]}?`, ans:MONTHS[addM(m, 1)], opts:opt3(MONTHS[addM(m, 1)], MONTHS.filter(x => x !== MONTHS[m])) };
+  if(k === 1) return { q:`${cap(MONTHS[m])} — яка це пора року?`, ans:seasonOf(m).name, opts:SEASONS.map(s => s.name) };
+  if(k === 2) return { q:`Який день після дня «${DAYS[d]}»?`, ans:DAYS[addD(d, 1)], opts:opt3(DAYS[addD(d, 1)], DAYS.filter(x => x !== DAYS[d])) };
+  if(k === 3) return { q:`Який день перед днем «${DAYS[d]}»?`, ans:DAYS[addD(d, -1)], opts:opt3(DAYS[addD(d, -1)], DAYS.filter(x => x !== DAYS[d])) };
+  if(k === 4){ const h = pickR(HOLIDAYS); return { q:`У якому місяці ${h[0]}?`, ans:MONTHS[h[2]], opts:opt3(MONTHS[h[2]], MONTHS) }; }
+  const a = m === 1 ? "28 або 29" : String(M_DAYS[m]); return { q:`Скільки днів у місяці ${MONTHS[m]}?`, ans:a, opts:["28 або 29","30","31"] };
+}
+const GAMES = [
+  { id:"train",   isl:"week",  ic:"🚂", t:"Потяг «Тиждень»",   s:"Вагони-дні по порядку і по колу",     sticker:"🚂", c:"red" },
+  { id:"cat",     isl:"week",  ic:"🐱", t:"Тиждень Котика",    s:"Що Котик робить щодня?",              sticker:"🐱", c:"orange" },
+  { id:"sort",    isl:"week",  ic:"🧺", t:"Будній чи вихідний", s:"Розклади справи в кошики",           sticker:"🧺", c:"purple" },
+  { id:"tree",    isl:"month", ic:"🌳", t:"Чарівне дерево",    s:"Повісь місяць на гілку його пори року", sticker:"🌳", c:"green" },
+  { id:"wheel",   isl:"month", ic:"🎡", t:"Колесо року",       s:"Крути барабан і відповідай",          sticker:"🎡", c:"orange" },
+  { id:"holiday", isl:"month", ic:"🎉", t:"Свята-наліпки",     s:"Приклей свято на його місяць",        sticker:"🎉", c:"pink" },
+  { id:"days",    isl:"month", ic:"🎂", t:"Скільки днів?",     s:"30 чи 31? І хитрий лютий",            sticker:"🎂", c:"blue" },
+  { id:"ladder",  isl:"year",  ic:"🪜", t:"Драбина часу",      s:"Від секунди до року",                 sticker:"🪜", c:"teal" },
+  { id:"board",   isl:"year",  ic:"🎲", t:"Навколо року",      s:"Настільна гра проти Котика",          sticker:"🎲", c:"indigo" },
+];
+function buildRounds(id){
+  if(id === "train") return trainRounds();
+  if(id === "cat") return Array.from({length:6}, catRound);
+  if(id === "sort") return sortRounds(8);
+  if(id === "ladder") return ladderRounds();
+  if(id === "board") return [{ type:"board" }];
+  if(id === "tree") return treeRounds(8);
+  if(id === "wheel") return Array.from({length:6}, wheelRound);
+  if(id === "holiday") return holidayRounds(6);
+  return Array.from({length:6}, daysRound);
+}
+/* ==/GEN== */
+
+/* ══════ СТАН ══════ */
+const KEY = 'sk_game_kalendaryk';
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} try{ if(window.SK && SK.pushLocal) SK.pushLocal().catch(()=>{}); }catch(e){} }
+let state = load();
+if(typeof state.stars !== 'object' || !state.stars) state.stars = {};
+if(typeof state.soundOn !== 'boolean') state.soundOn = true;
+if(typeof state.intro !== 'object' || !state.intro) state.intro = {};   // колесо знайомства: острів → [переглянуті сектори]
+const $ = id => document.getElementById(id);
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
+const doneCount = () => GAMES.filter(g => (state.stars[g.id] || 0) > 0).length;
+function report(){ if(window.skReportProgress) skReportProgress(doneCount(), GAMES.length); }
+const ISLANDS = [
+  { id:'week',  ic:'🚂', name:'Острів Тижня',   s:'потяг днів, тиждень Котика, кошики', bg:'#ffe9e3' },
+  { id:'month', ic:'🍂', name:'Острів Місяців', s:'дерево, колесо року, свята, торт днів', bg:'#fff1dd' },
+  { id:'year',  ic:'🌍', name:'Острів Року',    s:'драбина часу і гра «Навколо року»', bg:'#e3f2ff' },
+];
+/* картинка з img/kalendaryk/; поки файлу немає — емодзі */
+const PIC = (file, em, cls) => `<span class="pic ${cls || ''}"><img src="../img/kalendaryk/${file}.webp?v=1" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()"><i>${em}</i></span>`;
+const SEASON_PIC = { winter:'❄️', spring:'🌸', summer:'☀️', autumn:'🍂' };
+const gamesOf = isl => GAMES.filter(g => g.isl === isl);
+const islDone = isl => gamesOf(isl).filter(g => (state.stars[g.id] || 0) > 0).length;
+/* Острів Року відчиняється, коли пройдено всі ігри Тижня й Місяців */
+/* Острів Місяців — після знайомства з тижнем: переглянуте колесо Тижня або пройдена гра Тижня */
+const monthOpen = () => islDone('month') > 0 || islDone('week') > 0 || (state.intro.week || []).length >= introItems('week').length;
+const yearOpen = () => islDone('week') === gamesOf('week').length && islDone('month') === gamesOf('month').length;
+let curIsl = 'week';
+/* ══════ ЕКРАНИ ══════ */
+function leavePage(){
+  const b = document.getElementById('heroBackBtn'); if(b){ b.click(); return; }
+  let s = ''; try{ s = new URLSearchParams(location.search).get('skback') || ''; }catch(e){}
+  if(history.length > 1) history.back(); else location.href = '../' + (s || 'tests.html');
+}
+function goStart(){ renderAlbum(); if(window.skpRefresh) skpRefresh(); show('start'); }
+function goMap(){
+  $('islands').innerHTML = ISLANDS.map(i => {
+    const lock = (i.id === 'year' && !yearOpen()) || (i.id === 'month' && !monthOpen()), n = islDone(i.id), all = gamesOf(i.id).length;
+    return `<div class="isl isl-${i.id}${lock ? ' soon' : ''}" ${lock ? '' : `onclick="goGames('${i.id}')"`}>
+      ${PIC('isl-' + i.id, i.ic, 'isl-ic')}<div class="isl-tx"><b>${i.name.replace(' ', '<br>')}</b><span>${lock ? (i.id === 'month' ? '🔒 спершу познайомся з днями на Острові Тижня (колесо або будь-яка гра)' : '🔒 відчиниться, коли пройдеш острови Тижня й Місяців') : i.s}</span>
+      ${lock ? '' : `<div class="isl-bar"><i style="width:${Math.round(n / all * 100)}%"></i></div><small>${n} з ${all} ігор</small>`}</div>
+      ${lock ? '<div class="lockb">🔒</div>' : '<div class="playb">▶</div>'}</div>`;
+  }).join('');
+  show('map');
+}
+function goGames(isl){
+  curIsl = isl || curIsl;
+  const I = ISLANDS.find(x => x.id === curIsl);
+  $('islTitle').innerHTML = `${I.ic} ${I.name}<small>${I.s}</small>`;
+  const iv = (state.intro[curIsl] || []).length, iN = introItems(curIsl).length;
+  $('gamesList').innerHTML = `<div class="gtile intro" onclick="startIntro('${curIsl}')"><div class="ic" style="background:var(--yellow)">🎡</div><div class="tx"><b>Колесо знайомства</b><span>${iv >= iN ? '✓ усе переглянуто — можна ще раз' : `спершу познайомся: ${iv} з ${iN}`}</span></div><div class="go">▶</div></div>` + gamesOf(curIsl).map(g => {
+    const st = state.stars[g.id] || 0;
+    return `<div class="gtile${st ? ' done' : ''}" onclick="playGame('${g.id}')"><div class="ic" style="background:var(--${g.c})">${g.ic}</div>
+      <div class="tx"><b>${g.t}</b><span>${g.s}</span></div>${st ? `<span class="stars">${'★'.repeat(st)}</span>` : ''}<div class="go">▶</div></div>`;
+  }).join('');
+  show('games');
+}
+function renderAlbum(){
+  const n = doneCount();
+  $('album').innerHTML = `<div class="al-top">${PIC('album', '📒', 'al-ic')}<b>Альбом наліпок</b><div class="al-bar"><i style="width:${Math.round(n / GAMES.length * 100)}%"></i></div><span class="al-n">${n} з ${GAMES.length}</span></div><div class="al-grid">`
+    + GAMES.map(g => { const got = (state.stars[g.id] || 0) > 0; return `<div class="al-c${got ? ' got' : ''}" title="${g.t}">${got ? PIC('st-' + g.id, g.sticker) : '<span class="lk">🔒</span>'}</div>`; }).join('') + '</div>';
+}
+/* ══════ ГРА ══════ */
+let play = { game:null, queue:[], i:0, correct:0, total:0, locked:false, err:false };
+let treeLeaves = {};                                    // зібрані листочки на гілках
+let stuck = {};                                         // наліплені свята: місяць → [емодзі]
+function playGame(id){
+  play = { game:id, queue:buildRounds(id), i:0, correct:0, total:0, locked:false, err:false };
+  play.total = play.queue.length; treeLeaves = {}; stuck = {};
+  const gi = GAMES.findIndex(g => g.id === id); curIsl = GAMES[gi].isl;
+  if(window.SKTR) SKTR.start(KEY, gi, GAMES[gi].t);
+  show('play'); renderDots(); renderRound();
+}
+function renderDots(){ $('playDots').innerHTML = play.queue.map(r => `<i class="${r._r === 'ok' ? 'ok' : r._r === 'no' ? 'no' : ''}"></i>`).join(''); }
+function renderRound(){
+  play.locked = false; play.err = false;
+  $('playFb').className = 'feedback'; $('playNext').style.display = 'none';
+  const r = play.queue[play.i], b = $('playBody');
+  if(r.type === 'tree') return renderTree(b, r);
+  if(r.type === 'wheel') return renderWheel(b, r);
+  if(r.type === 'holiday') return renderHoliday(b, r);
+  if(r.type === 'order') return renderOrder(b, r);
+  if(r.type === 'pick') return renderPick(b, r);
+  if(r.type === 'sort') return renderSort(b, r);
+  if(r.type === 'board') return renderBoard(b, r);
+  return renderChoice(b, r);
+}
+/* правильно / неправильно — спільне */
+function good(txt){
+  const r = play.queue[play.i];
+  if(!play.err){ play.correct++; r._r = 'ok'; } else r._r = 'no';
+  play.locked = true; renderDots();
+  if(window.SKTR) SKTR.tick(play.correct, play.i + 1);
+  feedback(true, txt);
+  /* без кнопки «Далі»: наступне питання саме, коли дитина встигла прочитати похвалу */
+  const p = play, i = play.i;
+  clearTimeout(advT);
+  advT = setTimeout(() => { if(play === p && play.i === i && $('play').classList.contains('on')) playAdvance(); }, (document.querySelector('#playBody .trainrow') ? 2300 : 1400) + (play.err ? 500 : 0));
+}
+let advT = 0;
+function bad(txt, given){
+  const r = play.queue[play.i];
+  if(!play.err && window.SKTR) SKTR.wrong({ task:roundText(r) }, { ans:ansText(r) }, given);
+  play.err = true; feedback(false, txt);
+}
+const roundText = r => r.type === 'sort' ? `Будній чи вихідний: ${r.name}?` : r.type === 'tree' ? `На яку гілку (пору року) повісити «${MONTHS[r.m]}»?` : r.type === 'holiday' ? `Коли ${r.name}?` : r.type === 'wheel' ? `${cap(MONTHS[r.m])}: ${r.q}` : r.q;
+const ansText = r => r.type === 'tree' ? seasonOf(r.m).name : r.type === 'holiday' ? MONTHS[r.ans] : r.type === 'order' ? r.items.join(' → ') : r.type === 'sort' ? (r.ans === 'work' ? 'будні' : 'вихідні') : r.ans;
+/* ── 4. Чарівне дерево ── */
+function renderTree(b, r){
+  const cur = seasonOf(r.m);
+  b.innerHTML = `<div class="qbox"><p class="qlabel ribbon sm"><span>Чарівне дерево</span></p>
+    <div class="leaf" id="leaf">${PIC('m-' + r.m, SEASON_PIC[cur.id], 'leaf-pic')}<b>${cap(MONTHS[r.m])}</b></div><p class="q-sub">На яку гілку повісити цей листочок?</p>
+    <button class="q-speak" onclick="speak('${MONTHS[r.m]}')">🔊 Послухати</button></div>
+    <div class="tree" id="tree" data-season="${play.i ? play.lastSeason || '' : ''}">
+      <div class="crown">${SEASONS.map(s => `<button class="br br-${s.id}" data-s="${s.id}"><span class="bi">${s.ic}</span><b>${cap(s.name)}</b><span class="lv">${(treeLeaves[s.id] || []).map(m => M_SHORT[m]).join(' ')}</span></button>`).join('')}</div>
+      <div class="meadow">${PIC('meadow', '🌼🌷🌼', 'meadow-pic')}</div></div>`;
+  b.querySelectorAll('.br').forEach(x => x.onclick = () => {
+    if(play.locked) return;
+    if(x.dataset.s === cur.id){
+      (treeLeaves[cur.id] = treeLeaves[cur.id] || []).push(r.m); play.lastSeason = cur.id;
+      $('tree').dataset.season = cur.id; x.querySelector('.lv').textContent = treeLeaves[cur.id].map(m => M_SHORT[m]).join(' ');
+      x.classList.add('ok'); $('leaf').classList.add('fly');
+      good(`${cap(MONTHS[r.m])} — це ${cur.name}! ${cur.ic}`); speak(MONTHS[r.m] + ' — ' + cur.name);
+    } else { x.classList.add('shake'); setTimeout(() => x.classList.remove('shake'), 400);
+      bad(`Ні, ${MONTHS[r.m]} — не ${SEASONS.find(s => s.id === x.dataset.s).name}. Подумай, яка тоді погода.`, SEASONS.find(s => s.id === x.dataset.s).name); }
+  });
+  speak(MONTHS[r.m]);
+}
+/* ── 5. Колесо року ── */
+const SCOL = { winter:'#9fd3ff', spring:'#ffc2dd', summer:'#ffe066', autumn:'#ffb070' };
+function wheelSVG(){
+  let s = '<svg viewBox="-110 -110 220 220" class="wh-svg"><g id="whRot">';
+  for(let i = 0; i < 12; i++){
+    const a0 = (i * 30 - 90) * Math.PI / 180, a1 = ((i + 1) * 30 - 90) * Math.PI / 180, R = 100;
+    s += `<path d="M0 0 L${(R * Math.cos(a0)).toFixed(1)} ${(R * Math.sin(a0)).toFixed(1)} A${R} ${R} 0 0 1 ${(R * Math.cos(a1)).toFixed(1)} ${(R * Math.sin(a1)).toFixed(1)}Z" fill="${SCOL[seasonOf(i).id]}" stroke="#fff" stroke-width="2"/>`;
+    const am = (i * 30 + 15 - 90) * Math.PI / 180;
+    s += `<text x="${(68 * Math.cos(am)).toFixed(1)}" y="${(68 * Math.sin(am)).toFixed(1)}" transform="rotate(${i * 30 + 15} ${(68 * Math.cos(am)).toFixed(1)} ${(68 * Math.sin(am)).toFixed(1)})" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="800" fill="#2c2b3a">${M_SHORT[i]}</text>`;
+  }
+  return s + '</g><circle r="14" fill="#fff" stroke="#2c2b3a" stroke-width="3"/><text y="6" text-anchor="middle" font-size="18">☀️</text></svg>';
+}
+let whAngle = 0;
+/* ══════ КОЛЕСО ЗНАЙОМСТВА: крути або торкнись сектора — картка з поясненням ══════ */
+const UNIT_INFO = [
+  ["Секунда","⏱️","Найкоротша: скажи «раз» — і секунда минула."],
+  ["Хвилина","⏳","У хвилині 60 секунд. За хвилину можна помити руки."],
+  ["Година","🕐","У годині 60 хвилин. Урок у школі — трохи менше за годину."],
+  ["Доба","🌗","У добі 24 години: і день, і ніч разом."],
+  ["Тиждень","📅","У тижні 7 днів: 5 будніх і 2 вихідні."],
+  ["Місяць","🗓️","У місяці 28–31 день. Найкоротший — лютий."],
+  ["Рік","🌍","У році 12 місяців і 4 пори року — 365 днів (раз на 4 роки — 366)."]];
+const UNIT_COL = ['#d9f0ff','#c5e6ff','#b3dcff','#ffe9a8','#ffd6a5','#ffc2dd','#c9f0b8'];
+function introItems(isl){
+  if(isl === 'week') return DAYS.map((d, i) => ({ short:D_SHORT[i], col: isRest(i) ? '#ffc6ef' : '#bfe0ff', name:cap(d), pic:CAT[i][1],
+    lines:[`${i + 1}-й день тижня`, isRest(i) ? '🏖 Вихідний — відпочиваємо' : '🏫 Будній — ідемо до школи', `🐱 Котик у ${D_ACC[i]} ${CAT[i][2]}`],
+    say:`${cap(d)}. ${i + 1}-й день тижня. ${isRest(i) ? 'Вихідний.' : 'Будній день.'}` }));
+  if(isl === 'month') return MONTHS.map((m, i) => { const se = seasonOf(i), hol = HOLIDAYS.filter(h => h[2] === i);
+    return { short:M_SHORT[i], col:SCOL[se.id], name:cap(m), picFile:'m-' + i, pic:se.ic,
+      lines:[`${i + 1}-й місяць року · ${se.name} ${se.ic}`, i === 1 ? '28 днів (раз на 4 роки — 29)' : `${M_DAYS[i]} днів`, ...(hol.length ? [`🎉 ${hol.map(h => h[0]).join(', ')}`] : [])],
+      say:`${cap(m)}. ${se.name}. ${i === 1 ? '28 або 29 днів' : M_DAYS[i] + ' днів'}.${hol.length ? ' Свята: ' + hol.map(h => h[0]).join(', ') + '.' : ''}` }; });
+  return UNIT_INFO.map((u, i) => ({ short:u[0].slice(0, 3), col:UNIT_COL[i], name:u[0], pic:u[1], lines:[u[2]], say:`${u[0]}. ${u[2]}` }));
+}
+function introSVG(items){
+  const n = items.length, st = 360 / n, R = 100;
+  let s = '<svg viewBox="-110 -110 220 220" class="wh-svg"><g id="inRot">';
+  items.forEach((it, i) => {
+    const a0 = (i * st - 90) * Math.PI / 180, a1 = ((i + 1) * st - 90) * Math.PI / 180, am = ((i + .5) * st - 90) * Math.PI / 180, tx = 66 * Math.cos(am), ty = 66 * Math.sin(am);
+    s += `<path data-i="${i}" class="in-sec" d="M0 0 L${(R * Math.cos(a0)).toFixed(1)} ${(R * Math.sin(a0)).toFixed(1)} A${R} ${R} 0 0 1 ${(R * Math.cos(a1)).toFixed(1)} ${(R * Math.sin(a1)).toFixed(1)}Z" fill="${it.col}" stroke="#fff" stroke-width="2"/>`;
+    s += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" transform="rotate(${(i + .5) * st} ${tx.toFixed(1)} ${ty.toFixed(1)})" text-anchor="middle" dominant-baseline="middle" font-size="${n > 10 ? 13 : 14}" font-weight="800" fill="#2c2b3a" pointer-events="none">${it.short}</text>`;
+  });
+  return s + '</g><circle r="16" fill="#fff" stroke="#2c2b3a" stroke-width="3"/><text y="6" text-anchor="middle" font-size="18">🗓️</text></svg>';
+}
+let inAngle = 0, inIsl = 'week';
+function startIntro(isl){
+  inIsl = isl; inAngle = 0; curIsl = isl;
+  const items = introItems(isl), I = ISLANDS.find(x => x.id === isl);
+  show('play'); $('playDots').innerHTML = ''; $('playFb').className = 'feedback'; $('playNext').style.display = 'none';
+  $('playBody').innerHTML = `<div class="qbox"><p class="qlabel ribbon sm"><span>Колесо знайомства</span></p><p class="q-sub">${I.ic} ${I.name}: крути колесо пальцем, кнопкою або торкнись сектора</p>
+    <div class="wheel intro-wh"><div class="wh-ptr">▼</div>${introSVG(items)}</div>
+    <button class="go-btn" id="inSpin">🎡 Крутити</button><div class="in-prog" id="inProg"></div></div><div id="inCard"></div>`;
+  $('playBody').querySelectorAll('.in-sec').forEach(p => p.onclick = () => { if(!inDragged) turnTo(+p.dataset.i, false); });
+  dragWheel($('playBody').querySelector('.intro-wh'));
+  $('inSpin').onclick = () => { const seen = state.intro[inIsl] || [], rest = items.map((_, i) => i).filter(i => !seen.includes(i)); turnTo(pickR(rest.length ? rest : items.map((_, i) => i)), true); };
+  introProg();
+}
+let inTurn = 0, inDragged = false;
+function turnTo(i, spin){
+  const items = introItems(inIsl), st = 360 / items.length, target = -((i + .5) * st), g = $('inRot');
+  inAngle = inAngle - (((inAngle % 360) + 360) % 360) - (spin ? 720 : 0) + ((target % 360) + 360) % 360;
+  rollTo(i, spin ? 1.5 : .6);
+}
+/* докрутити колесо до кута inAngle (сектор i — під стрілкою) і показати картку */
+function rollTo(i, sec){
+  const g = $('inRot'), id = ++inTurn;
+  g.style.transition = `transform ${sec}s cubic-bezier(.2,.8,.2,1)`; g.style.transform = `rotate(${inAngle}deg)`;
+  $('inSpin').disabled = true;
+  setTimeout(() => { if(id !== inTurn || !$('inSpin')) return; $('inSpin').disabled = false; showIntroCard(i); }, sec * 1000 + 50);
+}
+/* крутити пальцем / мишкою: тягнемо — колесо йде за рукою; відпустили — котиться за інерцією й зупиняється на секторі */
+function dragWheel(box){
+  const svg = box.querySelector('svg'), g = $('inRot'), n = introItems(inIsl).length, st = 360 / n;
+  const ang = e => { const r = svg.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
+  let on = false, last = 0, moved = 0, hist = [];
+  svg.addEventListener('pointerdown', e => {
+    on = true; inDragged = false; moved = 0; last = ang(e); hist = [[performance.now(), inAngle]];
+    inTurn++; $('inSpin').disabled = false;
+    try{ const cur = new DOMMatrix(getComputedStyle(g).transform);   // зупиняємо колесо там, де воно зараз
+      const a = Math.atan2(cur.b, cur.a) * 180 / Math.PI; inAngle = inAngle - ((((inAngle - a) % 360) + 540) % 360 - 180); }catch(_){}
+    g.style.transition = 'none'; g.style.transform = `rotate(${inAngle}deg)`;
+  });
+  svg.addEventListener('pointermove', e => {
+    if(!on) return;
+    const a = ang(e); let d = a - last; if(d > 180) d -= 360; if(d < -180) d += 360; last = a;
+    inAngle += d; moved += Math.abs(d);
+    if(moved > 6 && !inDragged){ inDragged = true; box.classList.add('drag'); try{ svg.setPointerCapture(e.pointerId); }catch(_){} }
+    g.style.transform = `rotate(${inAngle}deg)`;
+    hist.push([performance.now(), inAngle]); if(hist.length > 6) hist.shift();
+  });
+  const up = () => {
+    if(!on) return; on = false; box.classList.remove('drag');
+    const settle = fling => { const goal = inAngle + fling;
+      const i = Math.floor((((-goal) % 360) + 360) % 360 / st) % n, target = -((i + .5) * st);
+      inAngle = goal + ((((target - goal) % 360) + 540) % 360 - 180);
+      rollTo(i, Math.min(1.8, .45 + Math.abs(fling) / 900)); };
+    if(!inDragged){ const id = inTurn; setTimeout(() => { if(id === inTurn) settle(0); }, 60); return; }   // дотик: сектор сам покаже картку, інакше — доводимо до найближчого
+    const [t0, a0] = hist[0], [t1, a1] = hist[hist.length - 1], v = t1 > t0 && performance.now() - t1 < 120 ? (a1 - a0) / (t1 - t0) : 0;   // градусів за мс (зупинив палець — без інерції)
+    const fling = Math.abs(v) < .05 ? 0 : Math.max(-1080, Math.min(1080, v * 400));
+    settle(fling);
+    setTimeout(() => { inDragged = false; }, 0);
+  };
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+}
+function showIntroCard(i){
+  const it = introItems(inIsl)[i], seen = state.intro[inIsl] = state.intro[inIsl] || [];
+  if(!seen.includes(i)){ seen.push(i); save(); }
+  $('inCard').innerHTML = `<div class="in-card">${it.picFile ? PIC(it.picFile, it.pic, 'in-pic') : `<span class="in-pic em">${it.pic}</span>`}<div><b>${it.name}</b>${it.lines.map(l => `<p>${l}</p>`).join('')}</div>
+    <button class="q-speak" onclick="speak(introItems(inIsl)[${i}].say)">🔊</button></div>`;
+  speak(it.say); introProg();
+}
+function introProg(){
+  const n = (state.intro[inIsl] || []).length, all = introItems(inIsl).length;
+  $('inProg').innerHTML = `<div class="al-bar"><i style="width:${Math.round(n / all * 100)}%"></i></div><span>Переглянуто ${n} з ${all}</span>`
+    + (n >= all ? `<div class="in-done">🎉 Ти познайомився з усім! <button class="go-btn" onclick="goGames('${inIsl}')">Тепер — у гру ▶</button></div>` : '');
+}
+function renderWheel(b, r){
+  b.innerHTML = `<div class="qbox"><p class="qlabel ribbon sm"><span>Колесо року</span></p><div class="wheel"><div class="wh-ptr">▼</div>${wheelSVG()}<span class="wc c1">🍂</span><span class="wc c2">❄️</span><span class="wc c3">🌻</span><span class="wc c4">🌸</span></div>
+    <div class="q-word" id="whMonth">&nbsp;</div><p class="q-sub" id="whQ">Крути колесо!</p>
+    <button class="big-btn" id="whSpin">🎡 Крутити</button></div><div class="opts" id="optWrap"></div>`;
+  const g = $('whRot'); g.style.transform = `rotate(${whAngle}deg)`;
+  $('whSpin').onclick = () => {
+    $('whSpin').disabled = true;
+    const target = -(r.m * 30 + 15); whAngle = whAngle - (whAngle % 360) - 720 + target;   // 2 оберти й зупинка на місяці
+    requestAnimationFrame(() => { g.style.transition = 'transform 1.6s cubic-bezier(.2,.8,.2,1)'; g.style.transform = `rotate(${whAngle}deg)`; });
+    setTimeout(() => { $('whSpin').style.display = 'none'; $('whMonth').textContent = cap(MONTHS[r.m]); $('whQ').textContent = r.q; speak(MONTHS[r.m] + '. ' + r.q); drawOpts(r); }, 1700);
+  };
+}
+/* варіанти-кнопки (колесо, скільки днів) */
+function drawOpts(r){
+  const w = $('optWrap'); w.className = 'opts' + (r.opts.length > 3 ? '' : ' one'); w.innerHTML = '';
+  r.opts.forEach(o => { const bt = document.createElement('button'); bt.className = 'opt small'; bt.textContent = o;
+    bt.onclick = () => { if(play.locked) return;
+      if(o === r.ans){ bt.classList.add('correct'); [...w.children].forEach(x => x.disabled = true); flyIn(r, bt); good(r.type === 'days' ? daysOk(r) : r.ok || `Так! ${cap(r.ans)} ✓`); }
+      else { bt.classList.add('wrong'); bt.disabled = true; bad(r.type === 'days' ? 'Ні. Порахуй на кулачках: кісточка — 31 день, ямка — 30 (лютий — 28 або 29).' : 'Ні, спробуй ще!', o); } };
+    w.appendChild(bt); });
+}
+/* правильна відповідь «залітає» в картинку: день — у вагон, і потяг рушає */
+function flyIn(r, bt){
+  const tr = document.querySelector('#playBody .trainrow'); if(!tr) return;
+  if(r.vis === 'train' && r.gap != null){
+    const g = tr.querySelector('.wg.gap'); if(!g) return;
+    const a = bt.getBoundingClientRect(), z = g.getBoundingClientRect();
+    const f = document.createElement('div'); f.className = 'flyday'; f.textContent = D_SHORT[r.gap];
+    f.style.left = (a.left + a.width / 2 - 22) + 'px'; f.style.top = (a.top + a.height / 2 - 19) + 'px';
+    document.body.appendChild(f);
+    requestAnimationFrame(() => { f.style.transform = `translate(${z.left + z.width / 2 - a.left - a.width / 2}px,${z.top + z.height / 2 - a.top - a.height / 2}px) scale(.9)`; });
+    setTimeout(() => { f.remove(); g.classList.remove('gap'); g.textContent = D_SHORT[r.gap]; g.classList.add('landed'); setTimeout(() => tr.classList.add('go'), 250); }, 560);
+  }
+}
+/* ── 6. Свята-наліпки ── */
+function renderHoliday(b, r){
+  b.innerHTML = `<div class="qbox"><p class="qlabel ribbon sm"><span>Свята-наліпки</span></p><div class="chalk"><b>${r.name}</b><div class="stk" id="stk">${PIC('h-' + HOLIDAYS.findIndex(h => h[0] === r.name), r.ic, 'hol-pic')}</div></div><p class="q-sub">У якому місяці це свято? Приклей наліпку!</p>
+    <button class="q-speak" onclick="speak('${r.name.replace(/'/g, "\\'")}')">🔊 Послухати</button></div>
+    <div class="mgrid">${MONTHS.map((m, i) => `<button class="mc s-${seasonOf(i).id}" data-m="${i}"><b>${cap(m)}</b><span>${(stuck[i] || []).map(h => PIC('h-' + h, HOLIDAYS[h][1], 'mini')).join('')}</span></button>`).join('')}</div>`;
+  b.querySelectorAll('.mc').forEach(x => x.onclick = () => {
+    if(play.locked) return; const m = +x.dataset.m;
+    if(m === r.ans){ const hi = HOLIDAYS.findIndex(h => h[0] === r.name); (stuck[m] = stuck[m] || []).push(hi); x.querySelector('span').innerHTML = stuck[m].map(h => PIC('h-' + h, HOLIDAYS[h][1], 'mini')).join(''); x.classList.add('ok'); $('stk').classList.add('fly');
+      good(`${r.name} — ${r.when}! ${r.ic}`); speak(r.name + ' — ' + r.when); }
+    else { x.classList.add('shake'); setTimeout(() => x.classList.remove('shake'), 400); bad(`Ні, не ${MONTHS[m]}. Підказка: це ${seasonOf(r.ans).name} ${seasonOf(r.ans).ic}`, MONTHS[m]); }
+  });
+  speak(r.name);
+}
+/* ── 7. Скільки днів? ── */
+const daysOk = r => r.m == null ? 'Так! Лютий — найкоротший: 28 днів, а раз на 4 роки — 29.' : `Так! У місяці ${MONTHS[r.m]} — ${r.m === 1 ? '28 днів (у високосний рік — 29)' : r.ans + ' днів'} 🎂`;
+function renderChoice(b, r){
+  const sid = r.m != null ? seasonOf(r.m).id : 'winter', cake = r.m != null ? `<div class="scene s-${sid}">${PIC('scene-' + sid, '', 'scene-pic')}<div class="calpage"><div class="rings"><i></i><i></i></div><b>${cap(MONTHS[r.m])}</b><span>${SEASON_PIC[sid]}</span></div></div>` : '<div class="cake">🗓️</div>';
+  b.innerHTML = `<div class="qbox"><p class="qlabel ribbon sm"><span>Скільки днів?</span></p>${cake}<p class="q-sub">${r.q}</p>
+    <details class="hint"><summary>🤜 Правило кулачків</summary>Стисни кулачки й рахуй місяці по кісточках і ямках між ними: кісточка — 31 день, ямка — 30. Лютий — у ямці, але в ньому 28 днів (раз на 4 роки — 29). Липень і серпень — обидва на кісточках.</details></div>
+    <div class="opts one" id="optWrap"></div>`;
+  drawOpts(r); if(r.m != null) speak(MONTHS[r.m]);
+}
+/* ── порядок: вагони потяга / сходинки драбини ── */
+function renderOrder(b, r){
+  const shown = mix(r.items.slice()); let placed = 0;
+  const slot = (i, txt) => r.vis === 'train' ? `<div class="wg${txt ? ' full' : ''}${txt && isRest(i) ? ' rest' : ''}${txt && i === placed - 1 ? ' landed' : ''}">${txt ? D_SHORT[i] : '·'}</div>` : `<div class="st" style="--k:${i}">${txt ? cap(txt) : '·'}</div>`;
+  const draw = () => { $('ordRow').innerHTML = (r.vis === 'train' ? '<div class="loco">🚂</div>' : '') + r.items.map((x, i) => slot(i, i < placed ? x : '')).join(''); };
+  b.innerHTML = `<div class="qbox"><p class="qlabel ribbon sm"><span>${r.label}</span></p><p class="q-sub">${r.q}</p>
+    <div class="${r.vis === 'train' ? 'trainrow' : 'ladder'}" id="ordRow"></div></div><div class="tiles" id="ordTiles"></div>`;
+  draw();
+  shown.forEach(x => { const t = document.createElement('button'); t.className = 'tile day'; t.textContent = cap(x);
+    t.onclick = () => { if(play.locked || t.classList.contains('used')) return;
+      if(x === r.items[placed]){ placed++; t.classList.add('used'); draw(); speak(x);
+        if(placed === r.items.length){ if(r.vis === 'train') $('ordRow').classList.add('go'); good(r.ok); } }
+      else { t.classList.add('shake'); setTimeout(() => t.classList.remove('shake'), 400); bad(r.vis === 'train' ? `Ні. Зараз потрібен ${placed + 1}-й вагон.` : 'Ні. Що коротше — те нижче на драбині.', x); } };
+    $('ordTiles').appendChild(t); });
+}
+/* ── питання з картинкою: потяг з пропуском, коло тижня, комікс Котика, факт ── */
+function visHTML(r){
+  if(r.vis === 'train') return `<div class="trainrow"><div class="loco">🚂</div>${D_SHORT.map((d, i) => `<div class="wg full${isRest(i) ? ' rest' : ''}${i === r.gap ? ' gap' : ''}">${i === r.gap ? '?' : d}</div>`).join('')}</div>`;
+  if(r.vis === 'loop') return `<div class="ring">${D_SHORT.map((d, i) => { const a = (i / 7) * 2 * Math.PI - Math.PI / 2; return `<div class="rd${i === r.from ? ' cur' : ''}${isRest(i) ? ' rest' : ''}" style="left:${50 + 40 * Math.cos(a)}%;top:${50 + 40 * Math.sin(a)}%">${d}</div>`; }).join('')}<div class="rc">🔄</div></div>`;
+  if(r.vis === 'cat') return `<div class="comic">${CAT.map((c, i) => `<div class="fr${i === r.today ? ' today' : ''}${isRest(i) ? ' rest' : ''}"><b>${D_SHORT[i]}</b><span>${c[1]}</span></div>`).join('')}</div><div class="cat-hint">🐱 Котик і його тиждень${r.today != null ? ' · ☀️ — сьогодні' : ''}</div>`;
+  return `<div class="cake">${r.ic || '❓'}</div>`;
+}
+function renderPick(b, r){
+  b.innerHTML = `<div class="qbox"><p class="qlabel ribbon sm"><span>${r.label}</span></p>${visHTML(r)}<p class="q-sub big">${r.q}</p></div><div class="opts one" id="optWrap"></div>`;
+  drawOpts(r); speak(r.q);
+}
+/* ── будній чи вихідний: справа «падає» — у який кошик? ── */
+function renderSort(b, r){
+  b.innerHTML = `<div class="qbox"><p class="qlabel ribbon sm"><span>Будній чи вихідний?</span></p><div class="drop" id="drop">${r.ic}</div><div class="q-word" style="font-size:22px">${cap(r.name)}</div>
+    <p class="q-sub">У який кошик?</p></div><div class="baskets"><button class="bk" data-k="work">🧺<b>Будні</b><small>Пн–Пт</small></button><button class="bk" data-k="rest">🧺<b>Вихідні</b><small>Сб, Нд</small></button></div>`;
+  b.querySelectorAll('.bk').forEach(x => x.onclick = () => { if(play.locked) return;
+    if(x.dataset.k === r.ans){ x.classList.add('ok'); $('drop').classList.add('in-' + r.ans); good(r.ans === 'work' ? 'Так! Це буває в будні 🏫' : 'Так! Це для вихідних 🏖'); }
+    else { x.classList.add('shake'); setTimeout(() => x.classList.remove('shake'), 400); bad('Ні. Подумай: це шкільний день чи день відпочинку?', x.dataset.k === 'work' ? 'будні' : 'вихідні'); } });
+  speak(r.name);
+}
+/* ── фінал: настільна гра «Навколо року» проти Котика ── */
+const RING = [[0,0],[0,1],[0,2],[0,3],[1,3],[2,3],[3,3],[3,2],[3,1],[3,0],[2,0],[1,0]];   // 12 клітинок по краю 4×4
+let BG = null;
+function renderBoard(b){
+  BG = { me:0, cat:0, hearts:3, turn:'me', q:null, roll:0 };
+  b.innerHTML = `<div class="qbox"><p class="qlabel ribbon sm"><span>Навколо року</span></p><p class="q-sub">Кинь кубик і відповідай. Хто першим обійде весь рік — переміг!</p>
+    <div class="board" id="board"></div><div class="bstat" id="bstat"></div></div><div id="bq"></div>`;
+  drawBoard(); boardTurn();
+}
+function drawBoard(){
+  const cells = RING.map(([r, c], i) => `<div class="bc s-${seasonOf(i).id}" style="grid-row:${r + 1};grid-column:${c + 1}"><b>${M_SHORT[i]}</b><span>${BG.me % 12 === i && BG.me < 12 ? '<img src="../img/kalendaryk/hero.webp?v=1" alt="я">' : ''}${BG.cat % 12 === i && BG.cat < 12 ? '🐱' : ''}</span></div>`).join('');
+  $('board').innerHTML = cells + `<div class="bmid"><div class="die" id="die">${BG.roll ? '⚀⚁⚂⚃⚄⚅'[BG.roll - 1] : '🎲'}</div></div>`;
+  $('bstat').innerHTML = `<span>Я: ${Math.min(BG.me, 12)}/12</span><span>${'❤️'.repeat(BG.hearts)}${'🤍'.repeat(3 - BG.hearts)}</span><span>🐱 ${Math.min(BG.cat, 12)}/12</span>`;
+}
+function boardTurn(){
+  $('bq').innerHTML = `<button class="big-btn" id="rollBtn">🎲 Кинути кубик</button>`;
+  $('rollBtn').onclick = () => {
+    BG.roll = rnd(1, 3); drawBoard(); $('die').classList.add('spin');
+    BG.q = boardQ(); speak(BG.q.q);
+    $('bq').innerHTML = `<p class="q-sub big">Випало ${BG.roll}! ${BG.q.q}</p><div class="opts one" id="bopts"></div>`;
+    BG.q.opts.forEach(o => { const t = document.createElement('button'); t.className = 'opt small'; t.textContent = o;
+      t.onclick = () => { if(BG.busy) return; BG.busy = true;
+        if(o === BG.q.ans){ t.classList.add('correct'); BG.me += BG.roll; feedback(true, `Так! Іду на ${BG.roll} ${BG.roll === 1 ? 'клітинку' : 'клітинки'} вперед`); }
+        else { t.classList.add('wrong'); BG.hearts--; feedback(false, `Ні: ${BG.q.ans}. Стою на місці 🤍`); if(window.SKTR) SKTR.wrong({ task:'Навколо року: ' + BG.q.q }, { ans:BG.q.ans }, o); }
+        drawBoard();
+        setTimeout(() => { BG.busy = false; $('playFb').className = 'feedback';
+          if(BG.me >= 12) return boardEnd(true);
+          if(BG.hearts <= 0) return boardEnd(false);
+          const c = rnd(1, 2); BG.cat += c; drawBoard(); feedback(true, `🐱 Котик кинув ${c} і пішов уперед`);
+          if(BG.cat >= 12) return setTimeout(() => boardEnd(false), 900);
+          setTimeout(() => { $('playFb').className = 'feedback'; boardTurn(); }, 1100); }, 1300); };
+      $('bopts').appendChild(t); });
+  };
+}
+function boardEnd(win){
+  const r = play.queue[0]; r._r = win ? 'ok' : 'no';
+  play.total = 3; play.correct = win ? BG.hearts : 0;
+  feedback(win, win ? '🎉 Ти обійшов увесь рік першим!' : (BG.hearts <= 0 ? 'Сердечка скінчилися…' : 'Котик прийшов першим…') + ' Спробуй ще!');
+  setTimeout(finishGame, 1200);
+}
+/* ── фідбек і кінець ── */
+function feedback(ok, txt){ const f = $('playFb'); f.className = 'feedback on ' + (ok ? 'good' : 'bad'); f.innerHTML = `<span class="fb-ic">${ok ? '✓' : '✗'}</span><span>${String(txt).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'})[c])}</span>`; }
+function playAdvance(){ if(play.i >= play.total - 1){ finishGame(); return; } play.i++; renderRound(); }
+function finishGame(){
+  if(window.SKTR) SKTR.end(play.correct, play.total);
+  const pct = play.total ? play.correct / play.total : 0, stars = pct >= 1 ? 3 : pct >= 0.66 ? 2 : pct > 0 ? 1 : 0;
+  const first = !(state.stars[play.game] > 0);
+  if(stars > (state.stars[play.game] || 0)){ state.stars[play.game] = stars; save(); }
+  report();
+  if(doneCount() === GAMES.length && window.skpClaim) setTimeout(() => skpClaim('Увесь альбом зібрано!'), 900);
+  const g = GAMES.find(x => x.id === play.game), msg = stars === 3 ? 'Ідеально! Усе правильно!' : stars === 2 ? 'Дуже добре!' : stars === 1 ? 'Гарний початок!' : 'Спробуй ще раз!';
+  $('playBody').innerHTML = `<div class="result-card"><img class="kk-mini" src="../img/kalendaryk/hero.webp?v=1" alt="" onerror="this.remove()"><div class="big-stars">${[1,2,3].map(k => `<span class="s${stars >= k ? ' f' : ''}">★</span>`).join('')}</div>
+    <h2>${play.game === 'board' ? (stars ? 'Перемога! 🏆' : 'Котик цього разу швидший!') : msg}</h2><p class="sub">${play.game === 'board' ? (stars ? `Сердечок лишилось: ${play.correct} з 3` : 'Спробуй ще раз — кубик буде щедрішим!') : `Правильно з першої спроби: ${play.correct} з ${play.total}`}</p>
+    ${first && stars ? `<div class="newst">Нова наліпка в альбомі: ${PIC('st-' + g.id, g.sticker, 'new-pic')}</div>` : ''}
+    <div class="btn-row" style="margin-top:16px"><button class="big-btn" onclick="playGame('${play.game}')">🔁 Ще раз</button><button class="big-btn blue" onclick="goGames(curIsl)">🏝️ До острова</button></div></div>`;
+  $('playFb').className = 'feedback'; $('playNext').style.display = 'none';
+  if(stars === 3) speak('Молодець! Ідеально!');
+}
+
+/* ══════════════ ЗВУК ══════════════ */
+let ukVoices=[], chosenVoice=null;
+function toggleSound(){
+  state.soundOn=!state.soundOn; save();
+  document.querySelectorAll('.sndbtn').forEach(b=>{
+    b.classList.toggle('off',!state.soundOn);
+    b.textContent=state.soundOn?'🔊':'🔇';
+  });
+  if(!state.soundOn && window.speechSynthesis) speechSynthesis.cancel();
+}
+function speak(text){
+  if(!state.soundOn||!('speechSynthesis'in window)||!text)return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='uk-UA'; u.rate=.92; u.pitch=1.05;
+    if(chosenVoice)u.voice=chosenVoice;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function rankVoices(){
+  const vs=(window.speechSynthesis?speechSynthesis.getVoices():[])||[];
+  const uk=vs.filter(v=>/uk|ukrain/i.test(v.lang)||/україн|ukrain/i.test(v.name));
+  const score=v=>(/natural|neural|online|premium|enhanced/i.test(v.name)?3:/google/i.test(v.name)?2:1);
+  uk.sort((a,b)=>score(b)-score(a));
+  ukVoices=uk;
+  const saved=localStorage.getItem('sk_learn_voice');
+  chosenVoice=uk.find(v=>v.name===saved)||uk[0]||null;
+  buildVoicePicker();
+  document.body.classList.toggle('no-voice', ukVoices.length===0 && !('speechSynthesis' in window));
+}
+function buildVoicePicker(){
+  const row=document.getElementById('voiceRow'), sel=document.getElementById('voiceSel');
+  if(!row||!sel)return;
+  if(ukVoices.length<2){ row.classList.add('hidden'); return; }
+  row.classList.remove('hidden');
+  sel.innerHTML=ukVoices.map(v=>'<option value="'+v.name+'">'+v.name.replace(/\s*\(.*?\)\s*$/,'')+'</option>').join('');
+  if(chosenVoice) sel.value=chosenVoice.name;
+  sel.onchange=()=>{ chosenVoice=ukVoices.find(v=>v.name===sel.value)||null;
+    if(chosenVoice) localStorage.setItem('sk_learn_voice',chosenVoice.name); };
+}
+rankVoices();
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged=rankVoices;
+
+/* ── старт ── */
+if(!state.soundOn) document.querySelectorAll('.sndbtn').forEach(b=>{b.classList.add('off');b.textContent='🔇';});
+renderAlbum();
+window.addEventListener('load', report);
+</script>
+<script type="module" src="../firebase-config.js"></script>
+<script>
+/* ── Нагорода з адмінки (sk-prize.js) — один раз, за повний альбом (усі 9 ігор хоча б на ★) ── */
+var SKP_KEY="sk_kalendaryk_prize_v1", SKP_HREF="kalendaryk.html";
+function skpRefresh(){
+  var p = window.SKPRIZE ? SKPRIZE.summary(SKP_KEY) : null, card=document.getElementById("startDone");
+  if(card) card.classList.toggle("on", !!p);
+  if(!p || !card) return;
+  var t=SKPRIZE.doneText(p, "Увесь альбом зібрано — нагороду отримано!");
+  document.getElementById("doneGot").textContent=t.got; document.getElementById("doneGo").textContent=t.go;
+}
+function skpClaim(title){
+  if(!window.SKPRIZE || SKPRIZE.summary(SKP_KEY)) return;
+  SKPRIZE.claim({key:SKP_KEY, href:SKP_HREF, title:title, onClose:skpRefresh});
+}
+window.addEventListener("load", skpRefresh);
+</script>
+<script src="../sk-items.js?v=36"></script>
+<script src="../sk-curriculum.js?v=10"></script>
+<script src="../sk-rewards.js?v=13"></script>
+<script src="../sk-prize.js?v=6"></script>
+<script src="../sk-finish.js?v=9"></script>
+<script src="../sk-trlog.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Клавіатура · 2 клас — тренажер друку</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
+<style>
+:root{
+  --ink:#2c2b3a;--soft:#6b6a7d;--paper:#fff9ef;--line:#ece3d2;--card:#fff;
+  --red:#ff6b6b;--orange:#ffa94d;--yellow:#ffd43b;--green:#51cf66;--teal:#22b8cf;
+  --blue:#4dabf7;--indigo:#748ffc;--purple:#cc5de8;--pink:#f783ac;
+  --good:#37b26f;--good-bg:#e4f7ec;--bad:#e06666;--bad-bg:#fbe7e7;
+
+  --coral:#ff7a5c;--primary:var(--blue);--success:var(--green);--learn:var(--teal);--nav:#16294f;
+  --e1:0 1px 3px rgba(44,43,58,.14);--e2:0 5px 16px rgba(44,43,58,.10);--e3:0 12px 28px rgba(44,43,58,.16);
+  --shadow:0 6px 0 rgba(44,43,58,.13);
+
+  /* ── ПАЛЬЧИКИ: кожен палець має свій колір (зони клавіатури) ── */
+  --f5:#cc5de8; --f5p:#f4e4fb;   /* мізинчик   */
+  --f4:#4dabf7; --f4p:#e2f0fd;   /* безіменний */
+  --f3:#40c057; --f3p:#e1f6e5;   /* середній   */
+  --f2:#ff922b; --f2p:#ffecd9;   /* вказівний  */
+  --f1:#868e96; --f1p:#eceff2;   /* великий (пробіл) */
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Nunito',system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%,rgba(255,212,59,.28),transparent 42%),
+    radial-gradient(circle at 88% 14%,rgba(77,171,247,.26),transparent 44%),
+    radial-gradient(circle at 78% 92%,rgba(204,93,232,.22),transparent 46%),
+    radial-gradient(circle at 8% 86%,rgba(81,207,102,.24),transparent 44%),
+    var(--paper);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  padding:14px;padding-bottom:calc(82px + env(safe-area-inset-bottom));
+}
+.wrap{width:100%;max-width:560px;flex:1;display:flex;flex-direction:column}
+h1,h2,h3,.disp{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;letter-spacing:.3px}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex;animation:pop .32s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ── дрібні кнопки ── */
+.iconbtn{width:44px;height:44px;border:2px solid var(--line);background:#fff;border-radius:14px;
+  font-size:20px;cursor:pointer;display:grid;place-items:center;flex:none;color:var(--ink)}
+.iconbtn.off{opacity:.4}
+.sndbtn svg{width:22px;height:22px;display:block}
+.iconbtn:active{transform:translateY(2px)}
+.big-btn{border:none;border-radius:18px;padding:16px 20px;font-family:'Fredoka','Nunito',sans-serif;font-size:20px;
+  cursor:pointer;color:#fff;background:var(--primary);box-shadow:0 6px 0 #2f8fd6;width:100%}
+.big-btn:active{transform:translateY(3px);box-shadow:0 3px 0 #2f8fd6}
+.big-btn.blue{background:var(--primary);box-shadow:0 6px 0 #2f8fd6}
+.big-btn.blue:active{box-shadow:0 3px 0 #2f8fd6}
+.big-btn.success{background:var(--success);box-shadow:0 6px 0 #37a052}
+.big-btn.success:active{box-shadow:0 3px 0 #37a052}
+.big-btn:disabled{filter:grayscale(.5);opacity:.65;cursor:not-allowed}
+
+/* ══════════════ START (єдиний для всіх тренажерів) ══════════════ */
+#start{justify-content:flex-start;text-align:center;gap:11px;padding-top:6px;position:relative}
+#start.screen{min-height:0}
+#start.screen.on{flex:0 0 auto;height:calc(100dvh - 96px - env(safe-area-inset-bottom));overflow-y:auto}
+.start-top{position:absolute;top:22px;left:0;width:auto;margin:0;z-index:5}
+.abc-blocks{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
+/* блоки на старті — як клавіші: кольори пальчиків */
+.ab{position:relative;width:64px;height:64px;border-radius:16px;display:grid;place-items:center;
+  font-family:'Comfortaa','Fredoka','Nunito',sans-serif;font-weight:700;font-size:30px;color:#fff;transform:rotate(var(--r));
+  box-shadow:0 6px 0 rgba(0,0,0,.14),inset 0 -5px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.28)}
+.ab::after{content:attr(data-o);position:absolute;right:-9px;bottom:-9px;font-size:23px;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.ab:nth-child(1){background:var(--f5);--r:-7deg}.ab:nth-child(2){background:var(--f4);--r:5deg}
+.ab:nth-child(3){background:var(--f3);--r:-4deg}.ab:nth-child(4){background:var(--f2);--r:6deg}
+.ab:nth-child(5){background:var(--coral);--r:-5deg}
+#start h1{font-family:'Comfortaa','Fredoka','Nunito',sans-serif;font-weight:700;font-size:38px;margin:8px 0 0;line-height:1.16;color:#1e3a6b}
+.sub{color:var(--soft);font-weight:800;margin:0;font-size:16px}
+.rhyme{background:#fff;border:3px dashed #cdd8ea;border-radius:20px;padding:13px 18px;
+  font-style:italic;color:#3a5a8c;font-weight:800;max-width:400px;margin:2px auto 0;box-shadow:var(--e1)}
+.start-hero{max-width:440px;width:100%;margin:0 auto;flex:1 1 auto;min-height:120px;
+  max-height:clamp(170px,34vh,340px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.start-hero img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+.start-btns{display:flex;flex-direction:column;gap:10px;max-width:440px;margin:2px auto 0;width:100%}
+.big-btn.blue.locked{background:#3d76bd;box-shadow:0 6px 0 #2d5990}
+.big-btn.blue.locked:active{box-shadow:0 3px 0 #2d5990}
+.done-card{display:none;align-items:center;gap:12px;max-width:440px;width:100%;margin:2px auto 0;
+  background:linear-gradient(180deg,#fffdf4,#fff6df);border:3px solid #f4c842;border-radius:20px;
+  padding:10px 14px;text-align:left;box-shadow:0 0 0 3px #fff9e6,var(--e2)}
+.done-card.on{display:flex}
+.done-card .dc-ic{font-size:30px;flex:none;animation:dctrophy 2.4s ease-in-out infinite}
+@keyframes dctrophy{0%,100%{transform:rotate(0)}45%{transform:rotate(-8deg) scale(1.08)}70%{transform:rotate(6deg)}}
+.done-card .dc-body{flex:1;min-width:0}
+.done-card .dc-got{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:15px;color:#8a5e16;line-height:1.2}
+.done-card .dc-go{font-weight:800;font-size:12px;color:var(--soft);margin-top:3px;line-height:1.25}
+.prog-card{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--line);
+  border-radius:20px;padding:12px 16px;max-width:440px;margin:2px auto 0;width:100%;box-shadow:var(--e2)}
+.prog-card .pc-ic{font-size:26px;flex:none}
+.prog-card .pc-body{flex:1;min-width:0;text-align:left}
+.prog-card .pc-txt{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;color:var(--ink);font-size:16px;margin-bottom:7px}
+.prog-card .pc-bar{height:12px;background:#efe6d3;border-radius:999px;overflow:hidden}
+.prog-card .pc-bar>span{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#51cf66,#94e08a);transition:width .5s ease}
+.prog-card .pc-star{font-size:22px;flex:none;filter:grayscale(1) opacity(.55);transition:filter .3s,transform .3s}
+.prog-card.done{border-color:#f4c842;box-shadow:0 0 0 3px #fff3c9,var(--e2)}
+.prog-card.done .pc-star{filter:none;animation:pcstar 1.2s ease-in-out infinite}
+@keyframes pcstar{0%,100%{transform:scale(1)}50%{transform:scale(1.18) rotate(8deg)}}
+
+/* ── верхня панель ── */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.topbar .title{flex:1;min-width:0;font-family:'Fredoka','Nunito',sans-serif;font-size:20px;line-height:1.1}
+.topbar .title small{display:block;font-family:'Nunito';font-weight:800;font-size:12px;color:var(--soft)}
+.progress-line{flex:1;min-width:0}
+.bar{height:12px;background:#f0e7d6;border-radius:8px;overflow:hidden}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--learn),#63d3e3);
+  border-radius:8px;transition:width .3s}
+.progress-line .pt{font-weight:800;font-size:12px;color:var(--soft);margin:3px 2px 0;display:block}
+
+/* ══════════════ КАРТА РІВНІВ ══════════════ */
+#levels{gap:10px}
+.lvl-list{display:flex;flex-direction:column;gap:10px}
+.gtile{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid var(--line);
+  border-radius:20px;padding:12px 14px;cursor:pointer;box-shadow:var(--e2);transition:transform .12s,box-shadow .12s;
+  text-align:left;width:100%;font:inherit;color:inherit}
+.gtile:active{transform:translateY(1px) scale(.99);box-shadow:var(--e1)}
+.gtile .ic{width:64px;height:58px;padding:0 4px;border-radius:16px;flex:none;display:grid;place-items:center;
+  font-family:'Comfortaa','Fredoka','Nunito',sans-serif;font-weight:700;font-size:20px;letter-spacing:1px;color:#fff;
+  background-color:var(--c,var(--blue));
+  background-image:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0) 45%),
+                  linear-gradient(0deg,rgba(0,0,0,.18),rgba(0,0,0,0) 42%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -5px 0 rgba(0,0,0,.18),0 4px 9px rgba(0,0,0,.20);
+  text-shadow:0 2px 3px rgba(0,0,0,.28);line-height:1.16}
+.gtile .ic.sm{font-size:15px;letter-spacing:0}
+.gtile .tx{flex:1;min-width:0}
+.gtile .tx b{font-family:'Fredoka','Nunito',sans-serif;font-size:18px;display:block;line-height:1.15}
+.gtile .tx span{color:var(--soft);font-size:13px;font-weight:800}
+.gtile .go{font-size:20px;color:var(--soft);flex:none;letter-spacing:1px}
+.gtile .go .s{color:#e5dcc9}.gtile .go .s.f{color:#f5b700}
+.gtile.done{border-color:#9ad8b4;background:#f4fcf7}
+.gtile.next{border-color:var(--coral);box-shadow:0 0 0 3px #ffe4dc,var(--e2)}
+.gtile.locked{opacity:.5;filter:grayscale(.6);cursor:not-allowed}
+.gtile.speed .ic{font-size:28px}
+.lvl-sep{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;color:var(--soft);font-size:14px;margin:6px 4px 0}
+
+/* ══════════════ ІНТРО РІВНЯ (як картка літери) ══════════════ */
+#intro{gap:10px}
+#intro.screen{min-height:0}
+#intro.screen.on{flex:0 0 auto;height:calc(100dvh - 96px - env(safe-area-inset-bottom))}
+.letter-card{background:var(--card);border-radius:28px;box-shadow:var(--e2);
+  border:4px solid #fff;overflow:hidden;position:relative;
+  display:flex;flex-direction:column;flex:1 1 auto;min-height:0;max-height:100%}
+.lc-head{padding:26px 18px 14px;display:flex;align-items:flex-end;justify-content:center;gap:10px;flex-wrap:wrap;
+  color:#fff;background:linear-gradient(180deg,#ff8a6b,#ff6f52);flex:none}
+@media (max-height:760px){ #intro .lc-head{padding:14px 14px 10px} }
+.lc-head .ttl{width:100%;text-align:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:15px;opacity:.95;margin-bottom:4px}
+.keycap{min-width:clamp(48px,8.5vh,66px);height:clamp(48px,8.5vh,66px);padding:0 10px;border-radius:16px;display:grid;place-items:center;
+  font-family:'Comfortaa','Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(26px,5vh,38px);line-height:1.16;color:#fff;
+  background:var(--c);border:3px solid rgba(255,255,255,.85);
+  box-shadow:0 5px 0 rgba(0,0,0,.18),inset 0 -4px 0 rgba(0,0,0,.12)}
+.keycap.word{font-size:clamp(18px,3.4vh,24px);font-family:'Nunito',sans-serif;font-weight:800}
+.intro-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.intro-tip{background:#f5eeda;border-radius:16px;padding:9px 12px;font-weight:800;font-size:clamp(13px,2.2vh,15px);color:#5b4a2a;line-height:1.35;text-align:center}
+.finger-list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.finger-list span{display:inline-flex;align-items:center;gap:5px;background:#fff;border:2px solid var(--line);
+  border-radius:999px;padding:3px 9px 3px 4px;font-weight:800;font-size:12px}
+.finger-list i{font-style:normal;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  color:#fff;font-family:'Comfortaa';font-weight:700;font-size:13px;background:var(--c)}
+.intro-go{flex:none;padding:0 14px 14px}
+.intro-go .big-btn{padding:13px 18px;font-size:19px}
+@media (max-height:760px){ #introHands{display:none} .intro-body{gap:8px;padding:10px 12px} }
+
+/* ══════════════ PLAY ══════════════ */
+#play{gap:8px}
+#play.screen{min-height:0}
+#play.screen.on{flex:0 0 auto;height:calc(100dvh - 96px - env(safe-area-inset-bottom))}
+.play-top{display:flex;align-items:center;gap:10px;flex:none}
+.round-label{text-align:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;color:var(--coral);font-size:14px;margin:-2px 0 0;flex:none}
+#typeArea{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px}
+.type-card{background:#fff;border-radius:24px;box-shadow:var(--e2);border:4px solid #fff;overflow:hidden;
+  display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.now-head{display:flex;align-items:center;justify-content:center;gap:14px;padding:8px 14px;
+  background:linear-gradient(180deg,#ff8a6b,#ff6f52);color:#fff;flex:none}
+.now-key{min-width:clamp(56px,10vh,80px);height:clamp(56px,10vh,80px);padding:0 10px;border-radius:18px;display:grid;place-items:center;
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:clamp(30px,6vh,46px);line-height:1.16;color:#fff;
+  background:var(--c,var(--f2));border:3px solid rgba(255,255,255,.9);box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.now-key.space{font-family:'Fredoka','Nunito',sans-serif;font-size:clamp(15px,2.6vh,19px);padding:0 14px}
+.now-key.shake{animation:optshake .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes optshake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.now-txt{text-align:left;min-width:0}
+.now-txt b{display:block;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(16px,2.8vh,20px);line-height:1.15}
+.now-txt span{display:block;font-weight:800;font-size:13px;opacity:.95;margin-top:2px}
+.strip{flex:1 1 auto;min-height:0;overflow-y:auto;padding:10px 10px 8px;display:flex;flex-wrap:wrap;
+  align-content:flex-start;justify-content:center;gap:8px 12px}
+.tw{display:inline-flex;gap:3px}
+.ch.pn{width:clamp(18px,3vh,24px)}
+.ch{width:clamp(26px,4.4vh,34px);height:clamp(32px,5.4vh,42px);border-radius:10px;display:grid;place-items:center;
+  /* Nunito: двоповерхова «а», як у букварі (у Comfortaa «а» кругла й схожа на «о») */
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:clamp(19px,3.3vh,25px);line-height:1.16;
+  background:#f5eeda;color:#9a8c6c;border:2px solid transparent}
+.ch.sp{width:clamp(24px,3.6vh,30px);font-size:12px;color:#c3b796;background:transparent;border:2px dashed #e3d8bd}
+.ch.cur{background:#fff;color:var(--ink);border-color:var(--coral);box-shadow:0 0 0 3px #ffe1d8;transform:translateY(-2px)}
+.ch.ok{background:var(--good-bg);color:var(--good)}
+.ch.fix{background:#fff3d6;color:#c77d00}
+.ch.sp.ok,.ch.sp.fix{border-style:solid;border-color:transparent}
+
+/* руки з пальчиками */
+.hands{flex:none;display:flex;justify-content:center}
+.hands svg{height:clamp(44px,8vh,70px);width:auto;display:block;overflow:visible}
+.hands .fg{transition:opacity .2s}
+.hands .fg.on{animation:fgbob .9s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes fgbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+/* ══ ЕКРАННА КЛАВІАТУРА (українська розкладка ЙЦУКЕН) ══ */
+.kb{flex:none;background:#2f3a55;border-radius:18px;padding:7px;display:flex;flex-direction:column;gap:4px;
+  box-shadow:0 6px 0 #1f2840,var(--e2);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.krow{display:grid;grid-template-columns:repeat(24,1fr);gap:3px}
+.key{grid-column:span 2;height:clamp(34px,6vh,50px);border:none;border-radius:9px;padding:0;cursor:pointer;
+  font-family:'Comfortaa','Fredoka','Nunito',sans-serif;font-weight:700;font-size:clamp(13px,2.5vh,20px);line-height:1.16;
+  color:#3a3950;background:var(--kp,#fff);box-shadow:0 3px 0 rgba(0,0,0,.35);position:relative;
+  display:grid;place-items:center;transition:background .12s,transform .06s}
+.key:active,.key.down{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.key.bump::after{content:"";position:absolute;bottom:5px;left:50%;width:30%;height:3px;margin-left:-15%;
+  border-radius:3px;background:currentColor;opacity:.55}
+.key.dim{opacity:.38}
+/* 2 клас: апостроф (ряд над літерами), Shift, крапка/кома */
+.krow.num .key{height:clamp(24px,4vh,34px)}
+.key.punct{font-family:'Nunito',sans-serif;font-weight:800;font-size:clamp(17px,3vh,24px)}
+.key.punct small{font-size:.7em;margin-left:3px;opacity:.75}
+.key.shift{font-family:'Nunito',sans-serif;font-size:clamp(15px,2.6vh,20px)}
+.key.shift.on{background:var(--kc);color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.35);transform:translateY(2px)}
+.kb.mini .krow.num .key{height:clamp(16px,2.6vh,22px)}
+.key.target{background:var(--kc);color:#fff;z-index:2;animation:kpulse 1s ease-in-out infinite;opacity:1}
+@keyframes kpulse{0%,100%{box-shadow:0 3px 0 rgba(0,0,0,.35),0 0 0 0 rgba(255,255,255,.75)}
+  50%{box-shadow:0 3px 0 rgba(0,0,0,.35),0 0 0 4px rgba(255,255,255,.75)}}
+.key.hit{background:var(--good)!important;color:#fff!important}
+.key.bad{background:var(--bad)!important;color:#fff!important}
+.key.space{grid-column:7 / span 12;font-family:'Nunito';font-size:12px;font-weight:800;color:#5b5a70}
+.kb.mini{pointer-events:none;padding:5px;gap:3px;border-radius:14px}
+.kb.mini .key{height:clamp(22px,3.8vh,32px);font-size:clamp(10px,1.8vh,14px);border-radius:6px}
+.kb.mini .key.target{animation:none;box-shadow:0 0 0 2px #fff,0 3px 0 rgba(0,0,0,.35)}
+
+.feedback{border-radius:14px;padding:6px 10px;text-align:center;font-weight:800;font-size:14px;display:none;flex:none}
+.feedback.on{display:block}
+.feedback.good{background:var(--good-bg);color:var(--good)}
+.feedback.bad{background:var(--bad-bg);color:var(--bad)}
+
+/* низькі екрани: ховаємо руки, стискаємо картку */
+@media (max-height:700px){
+  .hands{display:none}
+  .now-head{padding:6px 12px}
+}
+
+/* результат */
+#resultArea{display:none;flex:1 1 auto;min-height:0;overflow-y:auto;flex-direction:column;gap:14px}
+#resultArea.on{display:flex}
+.result-card{background:#fff;border:3px solid var(--line);border-radius:26px;padding:24px 18px;
+  box-shadow:var(--e2);text-align:center}
+.big-stars{font-size:52px;letter-spacing:8px}
+.big-stars .s{color:#e5dcc9}
+.big-stars .s.f{color:var(--yellow);animation:star .4s ease both}
+.big-stars .s.f:nth-child(2){animation-delay:.15s}.big-stars .s.f:nth-child(3){animation-delay:.3s}
+@keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.result-card h2{font-size:28px;margin:10px 0 4px}
+.done-note{color:var(--good);font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:15px;margin:8px 0 0}
+.retry-note{font-size:14px;margin-top:8px}
+.btn-row{display:flex;gap:10px}
+.btn-row .big-btn{font-size:17px;padding:15px 10px}
+
+/* ── СВЯТКОВА НАГОРОДА ── */
+.win-ov{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  padding:18px;background:rgba(28,27,42,.62);overflow:hidden}
+.win-ov.on{display:flex}
+.win-confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.win-card{position:relative;z-index:1;width:100%;max-width:400px;background:var(--paper);
+  border-radius:26px;padding:24px 20px 20px;text-align:center;box-shadow:var(--e3);
+  animation:winpop .42s cubic-bezier(.2,1.35,.4,1) both;max-height:100%;overflow-y:auto}
+@keyframes winpop{from{opacity:0;transform:scale(.82) translateY(18px)}to{opacity:1;transform:none}}
+.win-emoji{font-size:46px;line-height:1}
+.win-title{font-family:'Comfortaa','Fredoka','Nunito',sans-serif;font-weight:700;font-size:24px;color:var(--coral);margin:6px 0 2px;line-height:1.16}
+.win-sub{color:var(--ink);font-weight:800;font-size:15px;margin:0 0 14px}
+.win-got{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:17px;color:var(--coral);margin:0 0 12px;line-height:1.2}
+.win-why{display:block;margin-top:6px;font-family:'Nunito',sans-serif;font-weight:700;
+  font-size:11px;color:var(--soft);word-break:break-word}
+.win-stat{display:inline-flex;align-items:center;gap:8px;background:#eaf7ef;border:2px solid #9ad8b4;
+  color:#1f7a4d;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:16px;padding:7px 16px;border-radius:999px;margin:0 0 10px}
+.win-coins{display:inline-flex;align-items:center;gap:8px;background:#fff6df;border:2px solid #f4c842;
+  color:#8a5e16;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:20px;padding:8px 18px;border-radius:999px;margin-bottom:16px}
+.win-coins .skc.g{color:#a8770a}.win-coins .skc.s{color:#5d6878}   /* золоті/срібні на світлому тлі */
+.reward-item{position:relative;display:flex;align-items:center;gap:14px;text-align:left;background:#fff;
+  border:3px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--e2);margin-bottom:18px}
+.reward-new{position:absolute;top:-9px;left:12px;background:var(--coral);color:#fff;font-family:'Fredoka','Nunito',sans-serif;
+  font-weight:700;font-size:10px;letter-spacing:.5px;padding:2px 9px;border-radius:8px}
+.reward-item .pic{width:88px;height:88px;flex:none;border-radius:16px;display:grid;place-items:center;
+  font-size:46px;background:linear-gradient(160deg,#efe4ff,#d3bcff);box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
+.reward-item .pic img{width:100%;height:100%;object-fit:contain;padding:8px}
+.reward-item .rx{flex:1;min-width:0}
+.reward-item .rname{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:17px;color:var(--ink);margin-bottom:5px;line-height:1.15}
+.reward-item .rstat{display:inline-block;background:var(--good-bg);color:var(--good);font-weight:800;font-size:13px;padding:3px 10px;border-radius:8px}
+.reward-item .rmeta{color:var(--soft);font-weight:700;font-size:12px;margin-top:5px}
+.win-actions{display:flex;flex-direction:column;gap:8px}
+.win-close{background:none;border:none;color:var(--soft);font-family:'Nunito',sans-serif;font-weight:800;
+  font-size:15px;cursor:pointer;padding:6px}
+
+@media(max-width:440px){
+  .abc-blocks{gap:8px;margin:2px 0;padding-left:48px}
+  .ab{width:52px;height:52px;border-radius:14px;font-size:24px}
+  .ab::after{font-size:19px;right:-7px;bottom:-7px}
+  #start{gap:8px;padding-top:8px}
+  #start h1{font-size:30px}
+  .sub{font-size:14px}
+  .rhyme{padding:9px 14px;font-size:14px;border-radius:16px}
+  .start-btns{gap:8px}
+  #start .big-btn{padding:13px 18px;font-size:18px}
+  .prog-card{padding:10px 14px}
+  .prog-card .pc-txt{margin-bottom:5px}
+  .kb{padding:5px;border-radius:14px;gap:3px}
+  .krow{gap:2px}
+  .key{border-radius:7px}
+  .now-txt span{font-size:12px}
+}
+@media(max-width:380px){
+  .abc-blocks{gap:7px}
+  .ab{width:46px;height:46px;border-radius:13px;font-size:22px}
+  .ab::after{font-size:17px;right:-6px;bottom:-6px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ══════ START ══════ -->
+  <section id="start" class="screen on">
+    <div class="start-top">
+      <button class="iconbtn" onclick="stopAudio();location.href=(window.skBackUrl?skBackUrl('tests.html'):'../tests.html')" title="Назад до тестів" aria-label="Назад до тестів">←</button>
+    </div>
+    <div class="abc-blocks">
+      <div class="ab" data-o="⌨️">Ш</div><div class="ab" data-o="✋">К</div><div class="ab" data-o="🎯">О</div><div class="ab" data-o="⭐">Л</div><div class="ab" data-o="🚀">А</div>
+    </div>
+    <h1>Клавіатура · 2 клас</h1>
+    <p class="sub">Слова, велика літера, крапка й кома · 10 рівнів</p>
+    <p class="rhyme" id="startRhyme">Shift — для великої літери,<br>а крапка речення завершить!</p>
+
+    <div class="done-card" id="startDone">
+      <span class="dc-ic">🏆</span>
+      <div class="dc-body">
+        <div class="dc-got" id="doneGot">Тренажер пройдено!</div>
+        <div class="dc-go" id="doneGo">Вирушай за новими досягненнями!</div>
+      </div>
+    </div>
+
+    <div class="start-hero" id="startHero">
+      <img src="../img/tr/klaviatura.webp?v=1" alt="" onerror="this.closest('.start-hero').style.display='none'">
+    </div>
+
+    <div class="start-btns">
+      <button class="big-btn" id="startLearnBtn" onclick="goLevels()">⌨️ Вчитися друкувати ▶</button>
+      <button class="big-btn blue" id="startSpeedBtn" onclick="speedFromStart()">⏱ Швидкі пальчики</button>
+    </div>
+
+    <div class="prog-card" id="startProgCard">
+      <span class="pc-ic">⌨️</span>
+      <div class="pc-body">
+        <div class="pc-txt" id="startProgTxt">Пройдено 0 з 10 рівнів</div>
+        <div class="pc-bar"><span id="startProgFill" style="width:0%"></span></div>
+      </div>
+      <span class="pc-star" id="startProgStar">⭐</span>
+    </div>
+  </section>
+
+  <!-- ══════ КАРТА РІВНІВ ══════ -->
+  <section id="levels" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" onclick="goStart()" title="Назад" aria-label="Назад">←</button>
+      <div class="title">Рівні<small id="levelsSub">Пройдено 0 з 10</small></div>
+      <button class="iconbtn sndbtn" onclick="toggleSound()" title="Звук" aria-label="Звук"></button>
+    </div>
+    <div class="lvl-list" id="lvlList"></div>
+  </section>
+
+  <!-- ══════ ІНТРО РІВНЯ ══════ -->
+  <section id="intro" class="screen">
+    <div class="topbar" style="margin-bottom:0">
+      <button class="iconbtn" onclick="goLevels()" title="До рівнів" aria-label="До рівнів">←</button>
+      <div class="title" id="introTitle">Рівень 1<small id="introSub">Опорні клавіші</small></div>
+      <button class="iconbtn sndbtn" onclick="toggleSound()" title="Звук" aria-label="Звук"></button>
+    </div>
+    <div class="letter-card">
+      <div class="lc-head" id="introHead"></div>
+      <div class="intro-body">
+        <div class="intro-tip" id="introTip"></div>
+        <div class="finger-list" id="introFingers"></div>
+        <div class="hands" id="introHands"></div>
+        <div class="kb mini" id="introKb"></div>
+      </div>
+      <div class="intro-go"><button class="big-btn success" onclick="startLevel()">▶ Почати друкувати</button></div>
+    </div>
+  </section>
+
+  <!-- ══════ PLAY ══════ -->
+  <section id="play" class="screen">
+    <div class="play-top">
+      <button class="iconbtn" onclick="leavePlay()" title="До рівнів" aria-label="До рівнів">←</button>
+      <div class="progress-line">
+        <div class="bar"><span id="playBar" style="width:0%"></span></div>
+        <span class="pt" id="playPt">0 / 0</span>
+      </div>
+      <button class="iconbtn sndbtn" onclick="toggleSound()" title="Звук" aria-label="Звук"></button>
+    </div>
+    <div class="round-label" id="roundLabel">⭐ Рівень 1</div>
+
+    <div id="typeArea">
+      <div class="type-card">
+        <div class="now-head">
+          <div class="now-key" id="nowKey">а</div>
+          <div class="now-txt"><b id="nowTxt">Натисни «А»</b><span id="nowFinger">лівий вказівний пальчик</span></div>
+        </div>
+        <div class="strip" id="strip"></div>
+      </div>
+      <div class="hands" id="playHands"></div>
+      <div class="feedback" id="playFb"></div>
+      <div class="kb" id="playKb"></div>
+    </div>
+
+    <div id="resultArea"></div>
+  </section>
+
+</div>
+
+<!-- ══════ СВЯТКОВА НАГОРОДА ══════ -->
+<div class="win-ov" id="winOv" onclick="if(event.target===this)closeWin()">
+  <canvas class="win-confetti" id="winConfetti"></canvas>
+  <div class="win-card">
+    <div class="win-emoji">🎉</div>
+    <div class="win-title">Вітаємо!</div>
+    <div class="win-sub">Ти пройшов усі 10 рівнів!</div>
+    <div class="win-got" id="winGot" style="display:none"></div>
+    <div class="win-coins" id="winCoins" style="display:none">+0 <span>🪙</span> монет</div>
+    <div class="win-stat" id="winStat" style="display:none"></div>
+    <div id="winReward"></div>
+    <div class="win-actions">
+      <button class="big-btn success" onclick="claimAndPlay()">⏱ Швидкі пальчики</button>
+      <button class="win-close" onclick="closeWin()">Закрити</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ ПОВТОРНЕ ПРОХОДЖЕННЯ ══════ -->
+<div class="win-ov" id="againOv" onclick="if(event.target===this)closeAgain()">
+  <div class="win-card">
+    <div class="win-emoji">🌟</div>
+    <div class="win-title">Молодець!</div>
+    <div class="win-sub">Ти вже пройшов усі рівні. Перевір, які швидкі в тебе пальчики! ⏱</div>
+    <div class="win-actions">
+      <button class="big-btn success" onclick="againPlay()">⏱ Швидкі пальчики</button>
+      <button class="win-close" onclick="closeAgain()">Ще потренуватись</button>
+    </div>
+  </div>
+</div>
+
+<script src="../sk-footer.js?v=14" data-base="../" data-back="tests.html"></script>
+
+<script>
+/* ============================================================
+   КЛАВІАТУРА · 2 КЛАС — продовження klas-1/klaviatura.html (10 рівнів).
+   Літери діти вже знають; тут: розминка рядами, словникові слова 2 класу,
+   апостроф, велика літера (Shift), крапка, кома, речення й короткий текст.
+   Шаблон: doshkilya/vchymo-litery.html (канонічний).
+   Прогрес: localStorage 'sk_klaviatura2_v1' (простір sk_* — синхронізується per-Hero).
+
+   Друкувати можна:
+     • пальцем по екранній клавіатурі (телефон/планшет);
+     • на справжній клавіатурі — літеру визначаємо за ФІЗИЧНОЮ клавішею
+       (e.code), тож працює навіть з англійською розкладкою;
+       велика літера — Shift+літера (або CapsLock), кома — Shift+крапка.
+     • на екрані Shift «липкий»: спершу ⇧, потім літера.
+
+   Рівень зараховується з 2 ⭐ (точність від 85%). Наступний рівень
+   відкривається, коли попередній зараховано. За всі 10 рівнів — нагорода
+   (один раз), далі відкривається «Швидкі пальчики» (знаків за хвилину).
+
+   ОБКЛАДИНКА: img/tr/klaviatura.webp (спільна з 1 класом)
+   ============================================================ */
+
+/* ── РОЗКЛАДКА ЙЦУКЕН: ряди, як на справжній клавіатурі ── */
+const ROWS=[
+  'йцукенгшщзхї',
+  'фівапролджє',
+  'ячсмитьбю'
+];
+const ROW_START=[1,2,3];   // зсув ряду в «півклавішах» (сітка на 24 колонки)
+const LETTERS=ROWS.join('');
+/* Ідентифікатори «особливих» клавіш екранної клавіатури */
+const APO='ʼ';             // апостроф (U+02BC) — клавіша ліворуч від «1»
+const SHIFT_ID='⇧';        // у рядку known позначає обидва Shift
+/* Фізична клавіша → символ української розкладки (працює і з англ. розкладкою) */
+const CODE2UA={
+  KeyQ:'й',KeyW:'ц',KeyE:'у',KeyR:'к',KeyT:'е',KeyY:'н',KeyU:'г',KeyI:'ш',KeyO:'щ',KeyP:'з',BracketLeft:'х',BracketRight:'ї',
+  KeyA:'ф',KeyS:'і',KeyD:'в',KeyF:'а',KeyG:'п',KeyH:'р',KeyJ:'о',KeyK:'л',KeyL:'д',Semicolon:'ж',Quote:'є',
+  KeyZ:'я',KeyX:'ч',KeyC:'с',KeyV:'м',KeyB:'и',KeyN:'т',KeyM:'ь',Comma:'б',Period:'ю',
+  Slash:'.', Backquote:APO,
+  Space:' '
+};
+/* Який пальчик натискає клавішу: L/R — рука, 5 мізинчик … 2 вказівний, T — великий */
+const FINGER={
+  'й':'L5','ф':'L5','я':'L5',
+  'ц':'L4','і':'L4','ч':'L4',
+  'у':'L3','в':'L3','с':'L3',
+  'к':'L2','е':'L2','а':'L2','п':'L2','м':'L2','и':'L2',
+  'н':'R2','г':'R2','р':'R2','о':'R2','т':'R2','ь':'R2',
+  'ш':'R3','л':'R3','б':'R3',
+  'щ':'R4','д':'R4','ю':'R4',
+  'з':'R5','х':'R5','ї':'R5','ж':'R5','є':'R5',
+  'ʼ':'L5', '.':'R5', 'SL':'L5', 'SR':'R5',
+  ' ':'T'
+};
+const FNAME={'5':'мізинчик','4':'безіменний пальчик','3':'середній пальчик','2':'вказівний пальчик'};
+
+/* ── Велика літера й кома: потрібен Shift ── */
+function baseOf(c){ return c===',' ? '.' : c.toLowerCase(); }          // яку клавішу тиснути
+function needsShift(c){ return c===',' || c!==c.toLowerCase(); }
+function upperOf(k){ return k==='.' ? ',' : (k===APO||k===' ') ? k : k.toUpperCase(); }
+/* Shift натискаємо мізинчиком ІНШОЇ руки: літера ліворуч → правий Shift */
+function shiftKeyFor(c){ return FINGER[baseOf(c)] && FINGER[baseOf(c)].charAt(0)==='L' ? 'SR' : 'SL'; }
+
+function fingerOf(ch){ return FINGER[ch]||FINGER[baseOf(ch)]||'T'; }
+function fingerNum(ch){ const f=fingerOf(ch); return f==='T'?'1':f.charAt(1); }
+function fingerColor(ch){ return 'var(--f'+fingerNum(ch)+')'; }
+function fingerPale(ch){ return 'var(--f'+fingerNum(ch)+'p)'; }
+function fingerName(ch){
+  const f=fingerOf(ch);
+  if(f==='T') return 'великий пальчик';
+  return (f.charAt(0)==='L'?'лівий ':'правий ')+FNAME[f.charAt(1)];
+}
+/* Підказка для символу, що потребує Shift */
+function shiftHint(c){
+  const sk=shiftKeyFor(c);
+  return (sk==='SL'?'лівий':'правий')+' мізинчик тримає Shift, '+fingerName(baseOf(c))+' — '+
+         (c===','?'клавішу крапки':'«'+c+'»');
+}
+
+/* ══════ ТЕКСТИ ══════ */
+/* Слова 1 класу (лише літери основних клавіш) — для розминки рядами */
+const WORDS1=['мама','тато','баба','дід','кіт','пес','дім','ліс','сова','риба','жаба','їжак','юла','яблуко',
+  'щука','єнот','цап','хата','шапка','чай','зуб','гуска','небо','вовк','лев','сіль','вода','лава','пора',
+  'пара','лапа','дар','віра','лід','рід','рак','мак','сир','лимон','літо','зима','осінь','весна','сонце',
+  'хмара','дощ','сніг','книга','парта','школа','друг','мир','качка','півень','ведмідь','заєць',
+  'лисиця','білка','жук','мед','суп','каша','груша','слива','вишня','ялинка','юшка','щастя','поле','море'];
+/* Словникові слова 2 класу (без апострофа й Ґ) */
+const WORDS2=['адреса','апельсин','багато','вареники','вечеря','вулиця','завтра','календар','капуста',
+  'кілограм','кілометр','компот','малина','метро','молоко','морква','огірок','обід','пенал','помідор',
+  'понеділок','портфель','ранок','сніданок','телефон','тепер','учень','учитель','хокей','футбол',
+  'читати','ягода','береза','горобець','дятел','квітка','жовтий','червоний','зелений','коридор',
+  'мороз','урок','зошит','олівець','сорока','вітер','дерево','держава'];
+/* Слова з апострофом */
+const APO_WORDS=['мʼяч','пʼять','сімʼя','мʼята','мʼясо','пірʼя','вʼюн','пʼю','бʼю','свʼято',
+  'обʼява','мʼякий','памʼять','девʼять','вʼязати','мʼячик'];
+/* Імена й назви — з великої літери */
+const NAMES=['Оля','Іван','Марко','Олена','Петро','Софія','Тарас','Зоя','Яна','Богдан','Київ','Рівне',
+  'Львів','Дніпро','Харків','Одеса','Україна','Дунай','Карпати','Мурчик','Бровко'];
+/* Речення з крапкою */
+const DOTS=['Кіт спить.','Іде сніг.','Мама варить суп.','Тато читає книгу.','Сяє сонце.','Я люблю літо.',
+  'Оля малює.','Пес гавкає.','У лісі живе їжак.','Ми йдемо до школи.','Дме вітер.','Марко грає.'];
+/* Речення з комою */
+const COMMAS=['Кіт, пес і їжак.','Я маю зошит, пенал і олівець.','Мама, тато і я гуляємо.',
+  'Зима, весна, літо, осінь.','Тарас, Оля і Марко граються.','У саду груші, сливи і вишні.',
+  'На обід суп, каша і компот.'];
+/* Речення з апострофом */
+const APO_SENTS=['Оля має мʼяч.','У мене пʼять олівців.','Наша сімʼя дружна.','Сьогодні свʼято.'];
+/* Маленькі тексти для рівня 10 */
+const TEXTS=[
+  'Настала осінь. Листя жовте. Діти йдуть до школи.',
+  'Їжак живе в лісі. Він їсть яблука, гриби і жуків.',
+  'Тарас має пса. Пса звати Бровко. Вони граються в мʼяч.',
+  'Сяє сонце. Співають пташки. Марко і Оля гуляють у парку.',
+  'Прийшла зима. Падає сніг. Діти ліплять сніговика.'
+];
+
+/* ── 10 РІВНІВ ──
+   row   — розминка рядом (групи літер + слова);
+   words / sents — список, з якого береться count штук;
+   texts — один випадковий текст.
+   unlock — особливі клавіші, які відтепер «знайомі» (не тьмяні);
+   marks  — що підсвітити на міні-клавіатурі в інтро. */
+const LEVELS=[
+  {row:'фівапролджє', title:'Середній ряд', icon:'ФІВ', label:'Ф І В А П Р О Л Д Ж Є',
+   tip:'Згадаймо «дім» для рук: вказівні пальчики на А та О — там горбочки. Решта пальчиків лежать поруч на середньому ряду.'},
+  {row:'йцукенгшщзхї', title:'Верхній ряд', icon:'ЙЦУ', label:'Й Ц У К Е Н Г Ш Щ З Х Ї',
+   tip:'Пальчики тягнуться вгору й одразу повертаються додому на А та О.'},
+  {row:'ячсмитьбю', title:'Нижній ряд', icon:'ЯЧС', label:'Я Ч С М И Т Ь Б Ю',
+   tip:'Тепер униз! Після кожної літери пальчик повертається на свій «дім».'},
+  {words:WORDS2, count:8, title:'Слова 2 класу', icon:'Аа', label:'словникові слова',
+   tip:'Друкуємо словникові слова 2 класу. Не поспішай — головне без помилок.'},
+  {words:APO_WORDS, count:7, unlock:APO, marks:APO, title:'Апостроф', icon:'ʼ', label:'мʼяч, пʼять, сімʼя',
+   tip:'Апостроф живе ліворуч угорі, над Й — біля цифри 1. Натискай його лівим мізинчиком.'},
+  {words:NAMES, count:8, unlock:SHIFT_ID, marks:SHIFT_ID, title:'Велика літера', icon:'⇧', label:'імена й міста',
+   tip:'Імена й назви міст пишемо з великої літери. Затисни Shift мізинчиком ІНШОЇ руки й натисни літеру. Літера ліворуч — правий Shift, праворуч — лівий Shift. На екрані: спершу Shift, потім літера.'},
+  {sents:DOTS, count:4, unlock:'.', marks:'.', title:'Крапка', icon:'.', label:'речення з крапкою',
+   tip:'Крапка — праворуч унизу, одразу після Ю. Її натискає правий мізинчик. Речення починаємо з великої літери, а в кінці ставимо крапку.'},
+  {sents:COMMAS, count:3, marks:'.'+SHIFT_ID, title:'Кома', icon:',', label:'речення з комою',
+   tip:'Кома ховається на клавіші крапки. Затисни лівий Shift і натисни крапку правим мізинчиком — вийде кома.'},
+  {sents:DOTS.concat(COMMAS,APO_SENTS), count:4, title:'Речення', icon:'Аб.', label:'усе разом',
+   tip:'Велика літера, апостроф, кома й крапка — усе разом! Друкуй уважно.'},
+  {texts:TEXTS, title:'Маленький текст', icon:'📖', label:'кілька речень',
+   tip:'Надрукуй маленький текст із кількох речень. Ти вже справжній друкар!'}
+];
+const ALL=LEVELS.length;
+
+/* ── Назви літер і знаків для озвучки ── */
+const LETTER_SAY={
+ 'а':'а','б':'бе','в':'ве','г':'ге','д':'де','е':'е','є':'є','ж':'же','з':'зе','и':'и','і':'і','ї':'ї',
+ 'й':'йот','к':'ка','л':'ел','м':'ем','н':'ен','о':'о','п':'пе','р':'ер','с':'ес','т':'те','у':'у',
+ 'ф':'еф','х':'ха','ц':'це','ч':'че','ш':'ша','щ':'ща','ь':'мʼякий знак','ю':'ю','я':'я',' ':'пробіл',
+ '.':'крапка',',':'кома','ʼ':'апостроф'
+};
+function sayLetter(ch){
+  if(LETTER_SAY[ch]) return LETTER_SAY[ch];
+  const l=ch.toLowerCase();
+  return LETTER_SAY[l] ? 'велика '+LETTER_SAY[l] : ch;
+}
+
+/* ══════ СТАН ══════ */
+const SAVE_KEY='sk_klaviatura2_v1';
+const REWARD_KEY='sk_klaviatura2_reward_v1';  // «Вітаємо» за 10 рівнів показано
+const PRIZE_KEY='sk_klaviatura2_prize_v1';    // нагороду з адмінки забрано (що саме — JSON)
+const LEGACY_KEYS=[];                        // новий тренажер: дефісних ключів не було
+let state={passed:{},soundOn:true,best:0};   // passed: {номер рівня: найкращі зірки}
+let againShown=false, winShown=false, prizeShown=false, lostChecked=false;
+let userGesture=false;
+
+function load(){
+  try{ LEGACY_KEYS.forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY));
+       if(s){ state.passed=s.passed||{}; state.soundOn=s.soundOn!==false; state.best=s.best||0; } }catch(e){}
+}
+function save(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(state)); }catch(e){} }
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function isPassed(n){ return (state.passed[n]||0)>=2; }
+function passedCount(){ let c=0; for(let n=1;n<=ALL;n++) if(isPassed(n)) c++; return c; }
+function allPassed(){ return passedCount()>=ALL; }
+function isOpen(n){ return n===1 || isPassed(n-1); }
+function nextLevel(){ for(let n=1;n<=ALL;n++) if(!isPassed(n)) return n; return ALL; }
+const ALL_KEYS=LETTERS+APO+SHIFT_ID+'.';
+/* знайомі клавіші: усі літери (їх вивчили в 1 класі) + особливі, відкриті до рівня n */
+function knownKeys(n){ let s=LETTERS; for(let i=0;i<n && i<ALL;i++) s+=LEVELS[i].unlock||''; return s; }
+load();
+
+/* ══════ ЕКРАНИ ══════ */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo(0,0);
+}
+function goStart(){ stopRun(); stopAudio(); show('start'); refreshStart(); }
+function goLevels(){ stopRun(); stopAudio(); show('levels'); renderLevels(); }
+function leavePlay(){ goLevels(); }
+
+window.addEventListener('load',()=>{ if(window.skReportProgress) skReportProgress(passedCount(), ALL); });
+function refreshStart(){
+  if(window.skReportProgress) skReportProgress(passedCount(), ALL);
+  const n=passedCount(), done=n>=ALL;
+  document.getElementById('startProgTxt').textContent =
+    done ? '🎉 Усі рівні пройдено!' : ('Пройдено '+n+' з '+ALL+' рівнів');
+  const fill=document.getElementById('startProgFill');
+  if(fill) fill.style.width=Math.round(n/ALL*100)+'%';
+  const card=document.getElementById('startProgCard');
+  if(card) card.classList.toggle('done',done);
+  const sb=document.getElementById('startSpeedBtn');
+  sb.textContent = done ? ('⏱ Швидкі пальчики'+(state.best?' · рекорд '+state.best:'')) : '🔒 Швидкі пальчики';
+  sb.classList.toggle('locked',!done);
+  renderDoneCard();
+}
+function speedFromStart(){ if(allPassed()) startSpeed(); else goLevels(); }
+
+function prizeSummary(){
+  const raw=lsGet(PRIZE_KEY);
+  if(!raw) return null;
+  if(raw.charAt(0)!=='{') return {};
+  try{ return JSON.parse(raw)||{}; }catch(e){ return {}; }
+}
+function renderDoneCard(){
+  const card=document.getElementById('startDone'); if(!card) return;
+  const p=prizeSummary();
+  card.classList.toggle('on',!!p);
+  const rhyme=document.getElementById('startRhyme');
+  if(rhyme) rhyme.style.display = p ? 'none' : '';
+  const learnBtn=document.getElementById('startLearnBtn');
+  if(learnBtn) learnBtn.textContent = p ? '↻ Повторити рівні' : '⌨️ Вчитися друкувати ▶';
+  if(!p) return;
+  document.getElementById('doneGot').textContent = (p.names && p.names.length)
+    ? ('Ти отримав нагороду — '+p.names.join(', ')+'!')
+    : 'Тренажер пройдено — нагороду отримано!';
+  const bits=[];
+  if(p.coins) bits.push((window.SKIT&&SKIT.coinsText)?SKIT.coinsText(p.coins):p.coins+' 🪙');
+  if(p.stat && p.stat.value){
+    const ic=(String(p.stat.label||'').match(/[\u{1F300}-\u{1FAFF}☀-➿❤️]+/u)||[''])[0];
+    bits.push('+'+p.stat.value+' '+(ic||p.stat.label));
+  }
+  bits.push('Вирушай за новими досягненнями!');
+  document.getElementById('doneGo').textContent = bits.join(' · ');
+}
+
+/* ══════ КАРТА РІВНІВ ══════ */
+function levelIcon(n){ return LEVELS[n-1].icon; }
+function levelColor(n){
+  const L=LEVELS[n-1];
+  return L.row ? fingerColor(L.row.charAt(0)) : 'var(--coral)';
+}
+function starsHtml(k){ return [0,1,2].map(i=>'<span class="s'+(i<k?' f':'')+'">★</span>').join(''); }
+function renderLevels(){
+  const n=passedCount(), done=n>=ALL, nx=nextLevel();
+  document.getElementById('levelsSub').textContent = done
+    ? 'Усі 10 рівнів пройдено 🏆'
+    : ('Пройдено '+n+' з '+ALL+' · нагорода за всі 🎁');
+  let html='';
+  for(let i=1;i<=ALL;i++){
+    const open=isOpen(i), st=state.passed[i]||0, L=LEVELS[i-1];
+    const cls='gtile'+(isPassed(i)?' done':'')+(!open?' locked':'')+(open && !done && i===nx?' next':'');
+    const right = !open ? '🔒' : (st ? starsHtml(st) : '▶');
+    html+='<button class="'+cls+'" onclick="openLevel('+i+')"'+(open?'':' aria-disabled="true"')+'>'+
+      '<div class="ic'+(levelIcon(i).length>2?' sm':'')+'" style="--c:'+levelColor(i)+'">'+levelIcon(i)+'</div>'+
+      '<div class="tx"><b>Рівень '+i+' · '+L.title+'</b><span>'+L.label+'</span></div>'+
+      '<div class="go">'+right+'</div></button>';
+  }
+  html+='<div class="lvl-sep">Бонус</div>'+
+    '<button class="gtile speed'+(done?'':' locked')+'" onclick="if(allPassed())startSpeed()">'+
+      '<div class="ic" style="--c:var(--indigo)">⏱</div>'+
+      '<div class="tx"><b>Швидкі пальчики</b><span>'+(done?('Скільки знаків за хвилину?'+(state.best?' Рекорд: '+state.best:'')):'Відкриється після 10 рівнів')+'</span></div>'+
+      '<div class="go">'+(done?'▶':'🔒')+'</div></button>';
+  document.getElementById('lvlList').innerHTML=html;
+  /* Другий шанс по нагороду: усі рівні пройдено, а нагорода ще не збереглась
+     (дитина була офлайн під час попапа) — пробуємо знову. */
+  if(done && !lsGet(PRIZE_KEY)) setTimeout(openWin,500);
+  else if(done) checkLostPrize();
+}
+
+/* ══════ ІНТРО РІВНЯ ══════ */
+let curLevel=1;
+const SPECIAL_NAME={'ʼ':'апостроф','.':'крапка','⇧':'Shift'};
+function openLevel(n){
+  if(!isOpen(n)) return;
+  userGesture=true;
+  curLevel=n;
+  const L=LEVELS[n-1];
+  show('intro');
+  document.getElementById('introTitle').innerHTML='Рівень '+n+'<small>'+escH(L.title)+'</small>';
+  const head=document.getElementById('introHead');
+  const cap=(t,c,wide)=>'<span class="keycap'+(wide?' word':'')+'" style="--c:'+c+'">'+escH(t)+'</span>';
+  if(L.row){
+    head.innerHTML='<div class="ttl">Розминка</div>'+L.row.toUpperCase().split('').slice(0,6).map(ch=>cap(ch,fingerColor(ch.toLowerCase()))).join('')+
+      (L.row.length>6?cap('…','var(--soft)'):'');
+  } else if(L.marks){
+    const sample = L.words ? L.words.slice(0,2) : [];
+    head.innerHTML='<div class="ttl">Нова клавіша</div>'+
+      L.marks.split('').map(m=>cap(m===SHIFT_ID?'⇧ Shift':(m==='.'?(n===8?',':'.'):m),'var(--f5)',m===SHIFT_ID)).join('')+
+      sample.map(w=>cap(w,'var(--f2)',true)).join('');
+  } else {
+    const ex = L.words ? L.words.slice(0,3) : ['Аа','.',','];
+    head.innerHTML='<div class="ttl">'+escH(L.title)+'</div>'+ex.map(w=>cap(w,'var(--f2)',w.length>1)).join('');
+  }
+  document.getElementById('introTip').textContent=L.tip;
+  /* список пальчиків — лише для особливих клавіш */
+  const fl=document.getElementById('introFingers');
+  let rows=[];
+  if(L.marks){
+    L.marks.split('').forEach(m=>{
+      if(m===SHIFT_ID){
+        rows.push('<span><i style="--c:var(--f5)">⇧</i>лівий Shift — лівий мізинчик</span>');
+        rows.push('<span><i style="--c:var(--f5)">⇧</i>правий Shift — правий мізинчик</span>');
+      } else rows.push('<span><i style="--c:'+fingerColor(m)+'">'+(m==='.'&&n===8?',':m)+'</i>'+fingerName(m)+'</span>');
+    });
+  }
+  fl.innerHTML=rows.join('');
+  fl.style.display=rows.length?'':'none';
+  let fingers;
+  if(L.row) fingers=new Set(L.row.split('').map(fingerOf));
+  else if(L.marks) fingers=new Set(L.marks.split('').flatMap(m=>m===SHIFT_ID?['L5','R5']:[fingerOf(m)]));
+  else fingers=new Set(['L5','L4','L3','L2','R2','R3','R4','R5','T']);
+  document.getElementById('introHands').innerHTML=handsSVG(fingers);
+  buildKB(document.getElementById('introKb'),{
+    mini:true,
+    known:knownKeys(n),
+    marks:new Set(L.row ? L.row.split('') : (L.marks ? L.marks.split('').flatMap(m=>m===SHIFT_ID?['SL','SR']:[m]) : []))
+  });
+  if(state.soundOn) playAudio(null,'Рівень '+n+'. '+L.tip,null);
+}
+
+/* ══════ ЕКРАННА КЛАВІАТУРА ══════
+   Над літерами — апостроф (як клавіша біля «1»), у нижньому ряду —
+   ⇧ Shift з обох боків і крапка (з Shift — кома), як на справжній. */
+function buildKB(el,o){
+  o=o||{};
+  const known=o.known||ALL_KEYS;
+  const mk=(id,label,col,extra,aria)=>{
+    const isDim = id==='SL'||id==='SR' ? known.indexOf(SHIFT_ID)<0 : known.indexOf(id)<0;
+    const cls='key'+(extra||'')+((id==='а'||id==='о')?' bump':'')+(isDim?' dim':'')+(o.marks&&o.marks.has(id)?' target':'');
+    return '<button class="'+cls+'" data-k="'+id+'" style="grid-column:'+col+' / span 2;--kp:'+fingerPale(id)+';--kc:'+fingerColor(id)+'"'+
+      (o.mini?' tabindex="-1"':'')+' aria-label="'+aria+'">'+label+'</button>';
+  };
+  let html='<div class="krow num">'+mk(APO,APO,1,' punct','Апостроф')+'</div>';
+  ROWS.forEach((row,r)=>{
+    html+='<div class="krow">';
+    if(r===2) html+=mk('SL','⇧',1,' shift','Лівий Shift');
+    row.split('').forEach((ch,i)=>{
+      html+=mk(ch,ch.toUpperCase(),ROW_START[r]+i*2,'',ch.toUpperCase());
+    });
+    if(r===2){
+      html+=mk('.','.<small>,</small>',21,' punct','Крапка і кома');
+      html+=mk('SR','⇧',23,' shift','Правий Shift');
+    }
+    html+='</div>';
+  });
+  html+='<div class="krow"><button class="key space'+(o.marks&&o.marks.has(' ')?' target':'')+'" data-k=" " style="--kp:var(--f1p);--kc:var(--f1)"'+
+        (o.mini?' tabindex="-1"':'')+' aria-label="Пробіл">пробіл</button></div>';
+  el.innerHTML=html;
+  el.classList.toggle('mini',!!o.mini);
+  if(!o.mini){
+    el.querySelectorAll('.key').forEach(b=>{
+      /* pointerdown — миттєво, без затримки «кліку» на телефоні */
+      b.addEventListener('pointerdown',ev=>{ ev.preventDefault(); press(b.dataset.k,b,null); });
+    });
+  }
+}
+function keyEl(id){ return document.querySelector('#playKb .key[data-k="'+id+'"]'); }
+function flashKey(el,cls){
+  if(!el) return;
+  el.classList.add(cls,'down');
+  setTimeout(()=>el.classList.remove(cls,'down'),cls==='bad'?380:180);
+}
+
+/* ══════ РУКИ (SVG): підсвічуємо потрібний пальчик ══════ */
+function handsSVG(active){
+  /* одна рука: пальці 5(мізинчик) 4 3 2 + великий; права — дзеркальна */
+  function hand(side){
+    const fx=[20,42,64,86], fh=[26,34,38,34], ids=['5','4','3','2'];
+    let s='<rect x="16" y="40" width="92" height="36" rx="16" fill="#f3e3cc" stroke="#e2cba8" stroke-width="2"/>';
+    ids.forEach((d,i)=>{
+      const id=side+d, on=active.has(id);
+      s+='<rect class="fg'+(on?' on':'')+'" x="'+fx[i]+'" y="'+(46-fh[i])+'" width="18" height="'+(fh[i]+6)+'" rx="9" '+
+         'fill="var(--f'+d+')" opacity="'+(on?1:.28)+'" stroke="#fff" stroke-width="2"/>';
+    });
+    const ton=active.has('T');
+    s+='<rect class="fg'+(ton?' on':'')+'" x="104" y="46" width="17" height="30" rx="8.5" transform="rotate(-38 112 61)" '+
+       'fill="var(--f1)" opacity="'+(ton?1:.28)+'" stroke="#fff" stroke-width="2"/>';
+    return s;
+  }
+  return '<svg viewBox="0 0 270 80" aria-hidden="true">'+
+    '<g>'+hand('L')+'</g>'+
+    '<g transform="translate(270,0) scale(-1,1)">'+hand('R')+'</g></svg>';
+}
+
+/* ══════ ЗАВДАННЯ ══════ */
+function randInt(n){ return Math.floor(Math.random()*n); }
+function pick(a){ return a[randInt(a.length)]; }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=randInt(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; }
+function fitsKeys(w,keys){ for(const c of w) if(keys.indexOf(c)<0) return false; return true; }
+
+/* Рівні 1–3 (ряди): 6 груп по 3 літери (≈70% із ряду) + 3 слова з уже
+   розім'ятих рядів. Решта рівнів — слова / речення / текст. */
+function buildText(n){
+  const L=LEVELS[n-1];
+  if(L.texts) return pick(L.texts);
+  if(L.words || L.sents) return shuffle(L.words||L.sents).slice(0,L.count).join(' ');
+  let rowsSoFar=''; for(let i=0;i<n;i++) rowsSoFar+=LEVELS[i].row||'';
+  const neu=L.row;
+  const old=rowsSoFar.split('').filter(c=>neu.indexOf(c)<0).join('');
+  const groups=[];
+  for(let g=0;g<6;g++){
+    let s='';
+    for(let k=0;k<3;k++){
+      const fromNew = !old || Math.random()<0.7;
+      s+= fromNew ? pick(neu.split('')) : pick(old.split(''));
+    }
+    if(/^(.)\1\1$/.test(s)) s=s.slice(0,2)+pick(neu.split(''));   // без «ааа»
+    groups.push(s);
+  }
+  /* слова, де є хоч одна літера з нового ряду */
+  const pool=WORDS1.concat(WORDS2).filter(w=>fitsKeys(w,rowsSoFar) && [...w].some(c=>neu.indexOf(c)>=0));
+  shuffle(pool).slice(0,3).forEach(w=>groups.splice(1+randInt(groups.length),0,w));
+  return groups.join(' ');
+}
+
+/* ══════ ГРА ══════ */
+let run=null;   // {mode:'level'|'speed', n, text, pos, err, errAt:Set, shift, t0, timer, left}
+
+function startLevel(){
+  userGesture=true;
+  stopAudio();
+  run={mode:'level', n:curLevel, text:buildText(curLevel), pos:0, err:0, errAt:new Set(), shift:false, done:false};
+  openPlay();
+}
+function startSpeed(){
+  if(!allPassed()) return;
+  userGesture=true;
+  stopAudio();
+  const pool=WORDS1.concat(WORDS2,APO_WORDS);
+  const words=[]; while(words.length<60) words.push.apply(words,shuffle(pool));
+  run={mode:'speed', text:words.slice(0,60).join(' '), pos:0, err:0, errAt:new Set(), shift:false, done:false,
+       t0:0, left:60, timer:null};
+  openPlay();
+}
+function openPlay(){
+  show('play');
+  document.getElementById('typeArea').style.display='';
+  const ra=document.getElementById('resultArea'); ra.classList.remove('on'); ra.innerHTML='';
+  buildKB(document.getElementById('playKb'),{known: run.mode==='level' ? knownKeys(run.n) : ALL_KEYS});
+  renderStrip();
+  renderNow();
+}
+function stopRun(){
+  if(run && run.timer){ clearInterval(run.timer); run.timer=null; }
+}
+
+/* смужка завдання: слова/групи — фішки, пробіл — пунктирна фішка */
+function renderStrip(){
+  const st=document.getElementById('strip');
+  const t=run.text;
+  /* у «Швидких пальчиках» показуємо вікно навколо поточної позиції */
+  let from=0, to=t.length;
+  if(run.mode==='speed'){
+    from=t.lastIndexOf(' ',Math.max(0,run.pos-1)); from = from<0?0:from+1;
+    let words=0, i=from; while(i<t.length && words<6){ if(t[i]===' ') words++; i++; }
+    to=i;
+  }
+  let html='<span class="tw">';
+  for(let i=from;i<to;i++){
+    const c=t[i];
+    let cls='ch'+(c===' '?' sp':'')+(c==='.'||c===','||c===APO?' pn':'');
+    if(i<run.pos) cls+= run.errAt.has(i)?' fix':' ok';
+    else if(i===run.pos) cls+=' cur';
+    if(c===' '){ html+='</span><span class="'+cls+'" id="ch'+i+'">␣</span><span class="tw">'; }
+    else html+='<span class="'+cls+'" id="ch'+i+'">'+escH(c)+'</span>';
+  }
+  html+='</span>';
+  st.innerHTML=html;
+  const cur=document.getElementById('ch'+run.pos);
+  if(cur && cur.scrollIntoView) cur.scrollIntoView({block:'nearest'});
+}
+function renderNow(){
+  const t=run.text, ch=t[run.pos];
+  const base=baseOf(ch), sh=needsShift(ch);
+  const nk=document.getElementById('nowKey');
+  nk.classList.toggle('space',ch===' ');
+  nk.textContent = ch===' ' ? 'пробіл' : ch;
+  nk.style.setProperty('--c',fingerColor(base));
+  let txt, fin;
+  if(ch===' '){ txt='Натисни пробіл'; fin=fingerName(' '); }
+  else if(sh){
+    txt = run.shift ? ('Тепер «'+(ch===','?'.':ch)+'»') : (ch===','?'Shift + крапка = кома':'Shift + «'+ch+'»');
+    fin = run.shift ? fingerName(base) : shiftHint(ch);
+  } else {
+    txt = ch==='.' ? 'Натисни крапку' : ch===APO ? 'Натисни апостроф' : ('Натисни «'+ch+'»');
+    fin = fingerName(base);
+  }
+  document.getElementById('nowTxt').textContent=txt;
+  document.getElementById('nowFinger').textContent=fin;
+  const act=new Set([fingerOf(base)]);
+  if(sh && !run.shift) act.add(shiftKeyFor(ch)==='SL'?'L5':'R5');
+  document.getElementById('playHands').innerHTML=handsSVG(act);
+  document.querySelectorAll('#playKb .key.target').forEach(k=>k.classList.remove('target'));
+  document.querySelectorAll('#playKb .key.shift').forEach(k=>k.classList.toggle('on',!!run.shift));
+  const ke=keyEl(base); if(ke) ke.classList.add('target');
+  if(sh && !run.shift){ const se=keyEl(shiftKeyFor(ch)); if(se) se.classList.add('target'); }
+  /* прогрес і підпис */
+  const len=t.length;
+  if(run.mode==='speed'){
+    document.getElementById('playBar').style.width=Math.round((60-run.left)/60*100)+'%';
+    document.getElementById('playPt').textContent=correctChars()+' знаків';
+    document.getElementById('roundLabel').textContent='⏱ Швидкі пальчики · '+fmtTime(run.left);
+  } else {
+    document.getElementById('playBar').style.width=Math.round(run.pos/len*100)+'%';
+    document.getElementById('playPt').textContent=run.pos+' / '+len;
+    document.getElementById('roundLabel').textContent='⭐ Рівень '+run.n+' · '+LEVELS[run.n-1].title;
+  }
+  /* у рівнях зі словами — озвучуємо слово на його початку */
+  if(run.mode==='level' && !LEVELS[run.n-1].row && state.soundOn && !run.shift && (run.pos===0 || t[run.pos-1]===' ')){
+    const end=t.indexOf(' ',run.pos); const w=t.slice(run.pos,end<0?len:end).replace(/[.,]/g,'');
+    if(w) playAudio(null,w,null);
+  }
+}
+function correctChars(){ return run.pos; }
+function fmtTime(s){ return '0:'+String(s).padStart(2,'0'); }
+
+/* k — ідентифікатор клавіші: літера, ' ', '.', 'ʼ', 'SL'/'SR'.
+   phys — {shift} для справжньої клавіатури (Shift затиснуто разом із літерою);
+   на екрані Shift — «липкий»: тиснеш Shift, потім літеру. */
+function press(k,btn,phys){
+  if(!run || run.done) return;
+  userGesture=true;
+  const target=run.text[run.pos];
+  const el=btn||keyEl(k);
+  const fb=document.getElementById('playFb');
+  if(k==='SL'||k==='SR'){
+    run.shift=!run.shift;
+    if(run.shift) flashKey(el,'hit');
+    fb.className='feedback';
+    renderNow();
+    return;
+  }
+  if(run.mode==='speed' && !run.t0) startTimer();
+  const shifted = phys ? phys.shift : run.shift;
+  run.shift=false;
+  const ch = shifted ? upperOf(k) : k;
+  if(ch===target){
+    flashKey(el,'hit');
+    run.pos++;
+    fb.className='feedback';
+    if(run.pos>=run.text.length){ finishRun(); return; }
+    renderStrip(); renderNow();
+  } else {
+    run.err++;
+    run.errAt.add(run.pos);
+    flashKey(el,'bad');
+    const nk=document.getElementById('nowKey');
+    nk.classList.remove('shake'); void nk.offsetWidth; nk.classList.add('shake');
+    fb.className='feedback on bad';
+    let msg;
+    if(target===' ') msg='Ой! Тут пробіл — великим пальчиком 👍';
+    else if(k===baseOf(target) && needsShift(target) && !shifted)
+      msg = target===',' ? 'Тут кома! Затисни лівий Shift і натисни крапку' : ('Тут велика «'+target+'»! Затисни Shift — '+(shiftKeyFor(target)==='SL'?'лівий':'правий')+' мізинчик');
+    else if(k===baseOf(target) && shifted) msg='Тут маленька «'+target+'» — без Shift 🙂';
+    else msg='Ой! Шукай «'+(target===','?',':target)+'» — '+(needsShift(target)?shiftHint(target):fingerName(baseOf(target)));
+    fb.textContent=msg;
+    try{ if(navigator.vibrate) navigator.vibrate(25); }catch(e){}
+    if(run.mode==='level' && state.soundOn) playAudio(null,sayLetter(target),null);
+    renderStrip(); renderNow();
+  }
+}
+function startTimer(){
+  run.t0=Date.now();
+  run.timer=setInterval(()=>{
+    if(!run || run.mode!=='speed'){ return; }
+    run.left=Math.max(0,60-Math.floor((Date.now()-run.t0)/1000));
+    document.getElementById('roundLabel').textContent='⏱ Швидкі пальчики · '+fmtTime(run.left);
+    document.getElementById('playBar').style.width=Math.round((60-run.left)/60*100)+'%';
+    if(run.left<=0) finishRun();
+  },250);
+}
+
+/* фізична клавіатура: клавішу беремо з e.code (працює й з англ. розкладкою),
+   Shift — з e.shiftKey, CapsLock теж робить велику літеру */
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  const playOn=document.getElementById('play').classList.contains('on');
+  const introOn=document.getElementById('intro').classList.contains('on');
+  if(introOn && (e.key==='Enter'||e.code==='Space')){ e.preventDefault(); startLevel(); return; }
+  if(!playOn || !run || run.done) return;
+  if(e.key==='Shift'||e.code==='ShiftLeft'||e.code==='ShiftRight'||e.key==='CapsLock') return;
+  let k=CODE2UA[e.code], shift=e.shiftKey;
+  if(k===undefined && e.key && e.key.length===1){
+    const c=e.key;
+    if(c==="'"||c==='’'||c===APO) k=APO;
+    else if(c===','){ k='.'; shift=true; }
+    else if(c==='.') k='.';
+    else { k=c.toLowerCase(); shift = c!==k; }
+  }
+  if(k===undefined) return;
+  let caps=false; try{ caps=e.getModifierState && e.getModifierState('CapsLock'); }catch(_){}
+  if(caps && LETTERS.indexOf(k)>=0) shift=!shift;
+  e.preventDefault();
+  if(e.repeat) return;
+  press(k,null,{shift:shift});
+});
+
+/* ══════ РЕЗУЛЬТАТ ══════ */
+function finishRun(){
+  if(!run || run.done) return;
+  run.done=true; stopRun(); stopAudio();
+  document.getElementById('typeArea').style.display='none';
+  const ra=document.getElementById('resultArea');
+  ra.classList.add('on');
+  if(run.mode==='speed'){ finishSpeed(ra); return; }
+
+  const len=run.text.length;
+  const acc=len/(len+run.err);
+  const pct=Math.round(acc*100);
+  const stars = acc>=0.95?3 : acc>=0.85?2 : 1;
+  const pass = stars>=2;
+  const n=run.n;
+  const wasAll=allPassed();
+  if(pass && !(state.passed[n]>=stars)){ state.passed[n]=stars; save(); }
+  if(window.skReportProgress) skReportProgress(passedCount(), ALL);
+  const msg = stars===3?'Ідеально!':stars===2?'Гарна робота!':'Молодець, що спробував!';
+  const nextBtn = (pass && n<ALL)
+    ? '<button class="big-btn success" onclick="openLevel('+(n+1)+')">Рівень '+(n+1)+' ▶</button>' : '';
+  ra.innerHTML='<div class="result-card">'+
+      '<div class="big-stars">'+starsHtml(stars)+'</div>'+
+      '<h2>'+msg+'</h2>'+
+      '<p class="sub">Точність: <b>'+pct+'%</b> · помилок: <b>'+run.err+'</b></p>'+
+      (pass?'<p class="done-note">✓ Рівень зараховано</p>'
+           :'<p class="sub retry-note">Щоб пройти рівень, потрібно 2 ⭐ (точність від 85%). Спробуй ще раз 💪</p>')+
+    '</div>'+
+    (nextBtn?'<div>'+nextBtn+'</div>':'')+
+    '<div class="btn-row">'+
+      '<button class="big-btn blue" onclick="startLevel()">↻ Ще раз</button>'+
+      '<button class="big-btn" onclick="goLevels()">До рівнів →</button>'+
+    '</div>';
+  try{ if(navigator.vibrate) navigator.vibrate(stars>=3?[40,60,40]:30); }catch(e){}
+
+  /* нагорода: перше проходження всіх 10 рівнів → «Вітаємо» РІВНО ОДИН РАЗ */
+  if(allPassed()){
+    if(!winShown && !lsGet(REWARD_KEY)){ winShown=true; setTimeout(openWin,600); }
+    else if(wasAll && n===ALL && pass && !againShown){ againShown=true; setTimeout(openAgain,600); }
+  }
+}
+function finishSpeed(ra){
+  const cpm=run.pos;   // за 60 секунд = знаків за хвилину
+  const rec = cpm>(state.best||0);
+  if(rec){ state.best=cpm; save(); }
+  const msg = cpm>=60?'Блискавка! ⚡':cpm>=30?'Швидкі пальчики!':'Гарний початок!';
+  ra.innerHTML='<div class="result-card">'+
+      '<div style="font-size:52px;line-height:1">⏱</div>'+
+      '<h2>'+msg+'</h2>'+
+      '<p class="sub">За хвилину: <b>'+cpm+'</b> знаків · помилок: <b>'+run.err+'</b></p>'+
+      (rec?'<p class="done-note">🏅 Новий рекорд!</p>':'<p class="sub retry-note">Твій рекорд: '+state.best+'</p>')+
+    '</div>'+
+    '<div class="btn-row">'+
+      '<button class="big-btn blue" onclick="startSpeed()">↻ Ще раз</button>'+
+      '<button class="big-btn" onclick="goLevels()">До рівнів →</button>'+
+    '</div>';
+}
+
+/* ══════ СВЯТКОВА НАГОРОДА (за всі 10 рівнів) ══════ */
+let confettiRAF=null;
+async function openWin(){
+  if(prizeShown) return;
+  prizeShown=true;
+  /* Позначаємо показ одразу при відкритті — «Вітаємо» більше не з'явиться,
+     навіть якщо закрити через «Закрити». */
+  try{ localStorage.setItem(REWARD_KEY,'1'); }catch(e){}
+  try{ if(window.skFinishRecord) skFinishRecord(); }catch(e){}
+  fillWin({emoji:'🎉', title:'Вітаємо!', sub:'Ти пройшов усі 10 рівнів і друкуєш справжні речення!',
+           action:'⏱ Швидкі пальчики', onAction:'claimAndPlay()'});
+  document.getElementById('winOv').classList.add('on');
+  launchConfetti();
+  const res=await claimAndFill();
+  /* Замок — лише коли нагорода справді збереглась. Офлайн/відмова → спробуємо
+     наступного разу (renderLevels). */
+  if(res && !res.skipped && !res.failed){
+    try{ localStorage.setItem(PRIZE_KEY, JSON.stringify({
+      at:Date.now(), coins:res.coins||0,
+      names:(res.items||[]).map(function(i){return i.name;}),
+      stat:res.stat?{label:res.stat.label,value:res.stat.value}:null
+    })); }catch(e){}
+    refreshStart();
+  }
+}
+function fillWin(o){
+  const q=id=>document.getElementById(id);
+  const ov=q('winOv');
+  ov.querySelector('.win-emoji').textContent=o.emoji;
+  ov.querySelector('.win-title').textContent=o.title;
+  ov.querySelector('.win-sub').textContent=o.sub;
+  const btn=ov.querySelector('.win-actions .big-btn');
+  btn.textContent=o.action; btn.setAttribute('onclick',o.onAction);
+  const got=q('winGot'), coins=q('winCoins'), stat=q('winStat'), rew=q('winReward');
+  if(got){ got.style.display=o.got?'':'none'; got.textContent=o.got||''; }
+  if(coins) coins.style.display='none';
+  if(stat){ stat.style.display='none'; stat.textContent=''; }
+  if(rew) rew.innerHTML='';
+}
+const TR_HREF=(location.pathname.split('/').pop()||'').toLowerCase()||'klaviatura-2.html';
+async function claimAndFill(){
+  function bonusTxt(b){ return b>1.15?'+20%':(b>1?'+10%':(b<1?'−10%':'')); }
+  const coinsEl=document.getElementById('winCoins');
+  const gotEl=document.getElementById('winGot');
+  const statEl=document.getElementById('winStat');
+  const rewrap=document.getElementById('winReward');
+  let res=null;
+  try{ if(window.SKREWARD) res=await SKREWARD.claim(TR_HREF); }catch(e){ res=null; }
+  if(!res || res.skipped) return res||{skipped:true};
+  if(res.failed){
+    if(gotEl){ gotEl.style.display='';
+      gotEl.innerHTML='Нагорода не збереглась — заберемо її, щойно буде звʼязок 🎁'
+        +'<span class="win-why">'+escH(res.failed.join(' · '))+'</span>'; }
+    return res;
+  }
+  if(res.already){ if(gotEl){ gotEl.style.display=''; gotEl.textContent='Нагороду вже отримано 🎁'; } return res; }
+  if(res.coins>0 && coinsEl){ coinsEl.style.display=''; coinsEl.innerHTML='+ '+((window.SKIT&&SKIT.coinsHtml)?SKIT.coinsHtml(res.coins):(res.coins+' <span>🪙</span> монет')); }
+  if(res.stat && statEl){ statEl.style.display=''; statEl.textContent='✨ +'+res.stat.value+' до «'+res.stat.label+'»'; }
+  if(res.items && res.items.length){
+    if(gotEl){ gotEl.style.display=''; gotEl.textContent='Ти отримав: '+res.items.map(x=>x.name).join(', ')+'!'; }
+    if(rewrap) rewrap.innerHTML=res.items.map(function(it){
+      const b=bonusTxt(it.bonus);
+      return '<div class="reward-item"><span class="reward-new">НОВЕ</span>'
+        +'<div class="pic"><img src="'+escH(it.img)+'" alt="'+escH(it.name)+'" onerror="this.onerror=null;this.parentNode.textContent=\'🎁\'"></div>'
+        +'<div class="rx"><div class="rname">'+escH(it.name)+'</div>'
+        +(b?'<span class="rstat">✨ Бонус '+b+'</span>':'')
+        +'<div class="rmeta">Додано в інвентар героя</div></div></div>';
+    }).join('');
+  } else if((res.coins>0 || res.stat) && gotEl){
+    gotEl.style.display=''; gotEl.textContent='Ти отримав нагороду!';
+  }
+  return res;
+}
+async function checkLostPrize(){
+  if(lostChecked || !window.SKREWARD) return;
+  lostChecked=true;
+  let res=null;
+  try{ res=await SKREWARD.claim(TR_HREF); }catch(e){ res=null; }
+  if(!res || !res.restored || !res.items || !res.items.length) return;
+  fillWin({emoji:'🎁', title:'Ось твоя нагорода!', sub:'Вона не встигла зберегтись минулого разу.',
+           action:'⏱ Швидкі пальчики', onAction:'claimAndPlay()'});
+  const gotEl=document.getElementById('winGot'), rewrap=document.getElementById('winReward');
+  if(gotEl){ gotEl.style.display=''; gotEl.textContent='Ти отримав: '+res.items.map(x=>x.name).join(', ')+'!'; }
+  if(rewrap) rewrap.innerHTML=res.items.map(function(it){
+    return '<div class="reward-item"><span class="reward-new">НОВЕ</span>'
+      +'<div class="pic"><img src="'+escH(it.img)+'" alt="'+escH(it.name)+'" onerror="this.onerror=null;this.parentNode.textContent=\'🎁\'"></div>'
+      +'<div class="rx"><div class="rname">'+escH(it.name)+'</div>'
+      +'<div class="rmeta">Додано в інвентар героя</div></div></div>'; }).join('');
+  document.getElementById('winOv').classList.add('on');
+}
+function closeWin(){
+  document.getElementById('winOv').classList.remove('on');
+  if(confettiRAF){ cancelAnimationFrame(confettiRAF); confettiRAF=null; }
+}
+function claimAndPlay(){ closeWin(); startSpeed(); }
+
+function openAgain(){ const el=document.getElementById('againOv'); if(el) el.classList.add('on'); }
+function closeAgain(){ const el=document.getElementById('againOv'); if(el) el.classList.remove('on'); }
+function againPlay(){ closeAgain(); startSpeed(); }
+
+function launchConfetti(){
+  const cv=document.getElementById('winConfetti'); if(!cv) return;
+  const ctx=cv.getContext('2d'); const dpr=Math.min(window.devicePixelRatio||1,2);
+  const W=cv.clientWidth, H=cv.clientHeight;
+  cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  const cols=['#ff7a5c','#4dabf7','#51cf66','#ffd43b','#cc5de8','#22b8cf'];
+  const N=140, parts=[];
+  for(let i=0;i<N;i++){
+    parts.push({x:Math.random()*W, y:-20-Math.random()*H*0.5, w:6+Math.random()*7, h:8+Math.random()*8,
+      vy:2+Math.random()*3.5, vx:-1.5+Math.random()*3, rot:Math.random()*Math.PI, vr:-0.2+Math.random()*0.4,
+      c:cols[i%cols.length], sway:Math.random()*6.28});
+  }
+  const start=performance.now(); const DUR=2600;
+  function frame(t){
+    const el=t-start; ctx.clearRect(0,0,W,H);
+    parts.forEach(p=>{
+      p.sway+=0.05; p.x+=p.vx+Math.sin(p.sway)*0.6; p.y+=p.vy; p.rot+=p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle=p.c; ctx.globalAlpha=el>DUR-600?Math.max(0,(DUR-el)/600):1;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+    });
+    if(el<DUR){ confettiRAF=requestAnimationFrame(frame); }
+    else { ctx.clearRect(0,0,W,H); confettiRAF=null; }
+  }
+  if(confettiRAF) cancelAnimationFrame(confettiRAF);
+  confettiRAF=requestAnimationFrame(frame);
+}
+
+/* ══════ ДОПОМІЖНІ ══════ */
+function escH(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+/* ══════ АУДІО (синтез українським голосом) ══════ */
+let curAudio=null, ukVoices=[], chosenVoice=null;
+function playAudio(url, text, btnId){
+  if(!state.soundOn) return;
+  stopAudio();
+  if(url){
+    const a=new Audio(); let fell=false; a.src=url;
+    a.onerror=()=>{ if(!fell){fell=true; speakTTS(text);} };
+    curAudio=a;
+    const pr=a.play();
+    if(pr&&pr.catch) pr.catch(()=>{ if(!fell){fell=true; speakTTS(text);} });
+  } else speakTTS(text);
+}
+function speakTTS(text){
+  if(!('speechSynthesis' in window)||!text) return;
+  try{ speechSynthesis.cancel(); }catch(e){}
+  const u=new SpeechSynthesisUtterance(text);
+  if(chosenVoice){ u.voice=chosenVoice; u.lang=chosenVoice.lang; } else { u.lang='uk-UA'; }
+  u.rate=0.9; u.pitch=1.05;
+  try{ speechSynthesis.speak(u); }catch(e){}
+}
+function stopAudio(){
+  if(curAudio){ try{curAudio.pause();curAudio.currentTime=0;}catch(e){} curAudio=null; }
+  if('speechSynthesis' in window){ try{speechSynthesis.cancel();}catch(e){} }
+}
+const SND_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8 8 0 0 1 0 12"/></svg>';
+const SND_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>';
+function renderSndBtns(){
+  document.querySelectorAll('.sndbtn').forEach(b=>{ b.classList.toggle('off',!state.soundOn); b.innerHTML=state.soundOn?SND_ON:SND_OFF; });
+}
+function toggleSound(){ state.soundOn=!state.soundOn; save(); if(!state.soundOn) stopAudio(); renderSndBtns(); }
+function rankVoices(){
+  const vs=(window.speechSynthesis?speechSynthesis.getVoices():[])||[];
+  const uk=vs.filter(v=>/uk|ukrain/i.test(v.lang)||/україн|ukrain/i.test(v.name));
+  const score=v=>(/natural|neural|online|premium|enhanced/i.test(v.name)?3:/google/i.test(v.name)?2:1);
+  uk.sort((a,b)=>score(b)-score(a));
+  ukVoices=uk;
+  const saved=lsGet('sk_learn_voice');
+  chosenVoice=uk.find(v=>v.name===saved)||uk[0]||null;
+}
+rankVoices();
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged=rankVoices;
+
+/* ── старт ── */
+renderSndBtns();
+refreshStart();
+</script>
+
+<!-- Firebase для кнопки «Вийти» у спільному футері + нагороди -->
+<script src="../sk-avatar.js?v=21"></script>
+<script type="module" src="../firebase-config.js"></script>
+<script src="../sk-items.js?v=36"></script>
+<script src="../sk-curriculum.js?v=10"></script>
+<script src="../sk-rewards.js?v=13"></script>
+<script src="../sk-finish.js?v=9"></script>
+<!-- надійна озвучка синтезатором на телефоні (Android) -->
+<script src="../sk-voice.js?v=2"></script>
+</body>
+</html>

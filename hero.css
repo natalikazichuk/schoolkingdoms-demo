@@ -1,0 +1,1345 @@
+:root{
+  --chrome:#16294f; --chrome2:#1e3a6b; --chrome-line:#2f4f8a;
+  --gold:#f4c842; --gold2:#e0a42a; --gold-dk:#a9760f;
+  --banner:#2f6fc4; --banner2:#21539c;
+  --parch:#f4e8cd; --parch2:#ecdcb8; --parch-line:#d2b787; --parch-brd:#b8945a; --parch-ink:#5a4326;
+  --ink:#21304a; --muted:#6b7790; --line:#e4e9f2;
+  --hp:#e23b3b; --agi:#5b9bd5; --mp:#2f7fd1; --acc:#e08a2e; --good:#2e9e54;
+  --lock:#aab4c6; --lock-bg:#eef1f6;
+  /* ── ЄДИНА СХЕМА КАРТОК: суцільні кольори (без прозорості), навмисний контраст ── */
+  --card-bg:linear-gradient(180deg,#2a54a0,#173461);  /* яскравіший navy — картка «виступає» */
+  --card-bd:#f2c75c;        /* суцільне золото — контрастний контур */
+  --card-bd-soft:#b6893a;   /* приглушене золото для заблокованих */
+  --card-sh:0 8px 20px rgba(0,0,0,.5);
+  --inset-bg:#0f2a55;       /* внутрішні картки — темніший суцільний navy */
+  --inset-bd:#35589a;
+  --frame-bg:#0c1b3a;       /* зовнішні рамки — найтемніші, щоб картки виділялись */
+  --frame-bd:#26436f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+/* ЗАХИСТ ВІД «РОЗʼЇЗДУ»: жоден елемент не робить сторінку ширшою за екран.
+   Без цього випадкове переповнення на мить робило в'юпорт ширшим, браузер
+   збільшував масштаб, сітки ставали 4-колонковими, футер «зникав» і сторінка
+   застигала розтягнутою. clip (не hidden) не ламає sticky-футер і fixed-фон. */
+html,body{overflow-x:clip;max-width:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+  background:#0d2647}   /* QA 11.12, баг 17: без цього на телефоні під сторінкою видно білу смугу */
+body{
+  font-family:'Nunito',sans-serif;color:var(--ink);
+  /* ── ФОН: зоряне небо — у стилі index/auth/login/parent ── */
+  background:
+    radial-gradient(circle at 91% 11%, rgba(255,247,224,.55) 0%, rgba(255,233,184,.32) 2.4%, rgba(255,233,184,0) 7.5%),
+    radial-gradient(120% 90% at 50% 0%, #2d1b6b 0%, #1a1040 45%, #0d2647 100%);
+  background-attachment:fixed;
+  min-height:100vh;-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(82px + env(safe-area-inset-bottom))
+}
+/* мерехтливі зорі (два шари) — фіксовані за в'юпортом, під контентом і під фоновою картинкою */
+body::before,body::after{
+  content:"";position:fixed;inset:-50%;z-index:-2;pointer-events:none;
+  background-image:
+    radial-gradient(1.6px 1.6px at 40px 60px,#fff,transparent),
+    radial-gradient(1.4px 1.4px at 130px 170px,#fff,transparent),
+    radial-gradient(1px 1px at 210px 90px,#cfe3ff,transparent),
+    radial-gradient(1.3px 1.3px at 300px 230px,#fff,transparent),
+    radial-gradient(1px 1px at 360px 40px,#ffe9b8,transparent),
+    radial-gradient(1.5px 1.5px at 80px 300px,#fff,transparent),
+    radial-gradient(1px 1px at 250px 340px,#bfe0ef,transparent);
+  background-repeat:repeat;background-size:400px 400px;
+  animation:twinkle 4.5s ease-in-out infinite
+}
+body::after{background-size:300px 300px;background-position:90px 130px;
+  animation-duration:6.5s;animation-delay:1.6s;opacity:.7}
+@keyframes twinkle{0%,100%{opacity:.35}50%{opacity:.95}}
+/* власна фонова картинка Героя: hero-bg.webp поруч із hero.html.
+   якщо файлу немає — шар прозорий і крізь нього видно зоряне небо (фолбек)
+   WebP замість PNG: 3.0 МБ → 424 КБ. Сторінка Героя — найчастіша в дитини,
+   тож саме тут зайві мегабайти коштували найдорожче. */
+.bg-img{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  /* фонова картинка Героя без затемнення */
+  background:url('hero-bg.webp') center top/cover no-repeat}
+.disp{font-family:'Fredoka One','Nunito',cursive;font-weight:400}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer;border:none}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+
+/* ───── TOP BAR ───── */
+.topbar{
+  background:linear-gradient(180deg,var(--chrome2),var(--chrome));
+  border-bottom:3px solid var(--gold2);
+  display:flex;align-items:center;gap:16px;padding:8px 18px;color:#fff;
+  position:sticky;top:0;z-index:30;box-shadow:0 4px 18px rgba(0,0,0,.25)
+}
+.logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo .crest{font-size:1.8rem;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.logo .name{line-height:1}
+.logo .name b{font-family:'Fredoka One','Nunito',cursive;font-size:1.25rem;color:var(--gold);letter-spacing:.3px}
+.logo .name small{display:block;font-size:.6rem;color:#aac4e6;letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+
+/* ───── LAYOUT ───── */
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:920px){ .wrap{grid-template-columns:1fr} }
+
+/* ───── LEFT HERO PANEL ───── */
+.hero-panel{
+  background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);
+  border-radius:22px;padding:12px;backdrop-filter:blur(2px);
+  box-shadow:0 10px 30px rgba(20,40,80,.25);min-width:0
+}
+.grade-chip{
+  display:inline-block;margin-top:7px;background:linear-gradient(180deg,var(--gold),var(--gold2));
+  color:#5a3d05;font-weight:900;font-size:.82rem;padding:3px 16px;border-radius:20px;
+  border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.2)
+}
+
+/* portrait scene */
+.portrait{
+  position:relative;border-radius:16px;overflow:hidden;aspect-ratio:1/1.04;
+  border:2px solid rgba(255,255,255,.6);
+  background:#bfe3fb url(img/portrait-bg.webp?v=2) center/cover no-repeat;
+  /* мʼяке затемнення низу, щоб герой стояв «на землі» й виділявся */
+  box-shadow:inset 0 -60px 60px -30px rgba(0,0,0,.28)
+}
+.portrait .scene{display:none}  /* замінено фоном-зображенням замку */
+.portrait .figure{
+  position:absolute;left:50%;bottom:6%;transform:translateX(-50%);
+  font-size:6.4rem;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3));z-index:2
+}
+.portrait img.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:3;animation:heroBreath 4s ease-in-out infinite}
+/* герой-ілюстрація на повний зріст: стоїть у сцені (прозорий фон), не обрізається */
+.portrait img.photo.art{object-fit:contain;object-position:center bottom;box-sizing:border-box;padding:9% 22px 0;transform-origin:50% 100%}  /* запас зверху: шолом/спис не обрізаються, «дихання» росте від ніг */
+/* малюк (tot-*) — приблизно на чверть нижчий за школяра, стоїть на тій самій стежці */
+.portrait img.photo.art.ska-tot{padding-top:28%}
+/* мʼяка тінь під ногами — герой стоїть на стежці, а не «висить» над фоном */
+.portrait:has(img.photo.art)::after{content:"";position:absolute;left:50%;bottom:1%;width:46%;height:6%;transform:translateX(-50%);
+  border-radius:50%;background:radial-gradient(closest-side,rgba(70,45,15,.45),rgba(70,45,15,0));z-index:2;pointer-events:none}
+
+/* ── анімований аватар + кнопка фото ── */
+.portrait .aura{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);width:64%;height:64%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,209,102,.55),rgba(255,209,102,0));z-index:1;pointer-events:none;
+  animation:heroAura 3.2s ease-in-out infinite}
+.portrait .figure{animation:heroFloat 3.6s ease-in-out infinite}
+.portrait .figure.jump{animation:heroJump .6s ease}
+.portrait img.photo.jump{animation:heroPhotoJump .6s ease}
+@keyframes heroFloat{0%,100%{transform:translateX(-50%) translateY(0) rotate(-2deg)}50%{transform:translateX(-50%) translateY(-10px) rotate(2deg)}}
+@keyframes heroBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes heroAura{0%,100%{opacity:.45;transform:translateX(-50%) scale(.95)}50%{opacity:.9;transform:translateX(-50%) scale(1.07)}}
+@keyframes heroJump{0%{transform:translateX(-50%) translateY(0)}30%{transform:translateX(-50%) translateY(-28px) scale(1.06)}60%{transform:translateX(-50%) translateY(0)}80%{transform:translateX(-50%) translateY(-9px)}100%{transform:translateX(-50%) translateY(0)}}
+@keyframes heroPhotoJump{0%{transform:scale(1)}40%{transform:scale(1.09)}100%{transform:scale(1)}}
+.ava-cam{position:absolute;right:8px;bottom:8px;z-index:5;width:38px;height:38px;border-radius:50%;border:2px solid #fff;
+  background:rgba(0,0,0,.45);color:#fff;font-size:1.05rem;line-height:1;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:transform .15s,background .15s}
+.ava-cam:hover{transform:scale(1.08);background:rgba(0,0,0,.65)}
+.portrait{cursor:pointer}
+/* вибір фону: кнопка ліворуч унизу + рядок мініатюр над нею */
+.ava-bg{position:absolute;left:8px;bottom:8px;z-index:5;width:38px;height:38px;border-radius:50%;border:2px solid #fff;
+  background:rgba(0,0,0,.45);color:#fff;font-size:1.05rem;line-height:1;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:transform .15s,background .15s}
+.ava-bg:hover{transform:scale(1.08);background:rgba(0,0,0,.65)}
+.bg-pick{position:absolute;left:8px;bottom:54px;z-index:6;display:flex;gap:8px;padding:8px;border-radius:14px;
+  background:rgba(10,18,38,.82);border:2px solid rgba(242,199,92,.6);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.bg-pick[hidden]{display:none}
+.bg-pick button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;cursor:pointer;
+  color:#ffe9b8;font:800 .68rem/1.1 inherit}
+.bg-pick button span{display:block;width:58px;height:58px;border-radius:10px;background:center/cover no-repeat;
+  border:2px solid rgba(242,199,92,.4)}
+.bg-pick button.sel span{border-color:#FFE7A0;box-shadow:0 0 0 2px rgba(242,199,92,.7)}
+
+/* info rows */
+.info{margin-top:12px;display:flex;flex-direction:column;gap:9px;
+  background:linear-gradient(180deg,rgba(28,53,107,.82),rgba(20,38,77,.88));
+  border:1.5px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 13px;
+  box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.info-row{display:flex;align-items:center;gap:9px;color:#fff;font-weight:800;font-size:.9rem;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.info-row .ic{font-size:1.15rem;width:22px;text-align:center}
+.info-row .k{color:#dfeefb;font-weight:700}
+.info-row .v{margin-left:auto;font-weight:900}
+.xp-wrap{display:flex;flex-direction:column;gap:4px}
+.xp-line{display:flex;align-items:center;gap:9px;color:#fff;font-weight:800;font-size:.9rem;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.xp-bar{height:11px;background:rgba(0,0,0,.28);border-radius:7px;overflow:hidden;border:1px solid rgba(255,255,255,.4)}
+.xp-bar > span{display:block;height:100%;background:linear-gradient(90deg,#5fd0ff,#2f8fe0);border-radius:7px;transition:width .8s ease}
+
+/* parchment about */
+.parch{
+  background:linear-gradient(180deg,var(--parch),var(--parch2));
+  border:2px solid var(--parch-brd);border-radius:14px;padding:11px 13px;margin-top:12px;
+  color:var(--parch-ink);text-align:center;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)
+}
+.parch h3{font-family:'Fredoka One','Nunito',cursive;font-size:1rem;margin-bottom:4px;color:#6b4d1e}
+.parch p{font-size:.84rem;font-weight:700;line-height:1.45}
+
+/* achievements strip */
+.strip{
+  background:linear-gradient(180deg,#1c356b,#14264d);border:2px solid var(--gold2);
+  border-radius:14px;padding:10px;margin-top:12px;color:#fff
+}
+.strip h3{font-family:'Fredoka One','Nunito',cursive;font-size:.95rem;text-align:center;color:var(--gold);margin-bottom:8px}
+.strip-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.strip-cell{text-align:center}
+.strip-cell .ic{font-size:1.5rem;line-height:1}
+.strip-cell .num{font-family:'Fredoka One','Nunito',cursive;font-size:1.05rem;color:var(--gold);margin-top:2px}
+.strip-cell .lab{font-size:.58rem;color:#bcd0ee;line-height:1.15;margin-top:1px}
+
+/* ───── RIGHT CONTENT ───── */
+.content{background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);border-radius:22px;padding:16px;backdrop-filter:blur(2px);box-shadow:0 10px 30px rgba(20,40,80,.25);min-width:0}
+.sec-title{font-family:'Fredoka One','Nunito',cursive;font-size:1.3rem;text-align:center;color:#FBEFD0;margin:2px 0 12px;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+.sec-sub{font-size:.82rem;color:#c7d3ec;font-weight:700}
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1080px){ .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(max-width:560px){ .stat-grid{grid-template-columns:1fr} }
+/* night-sky картки (єдиний стиль зі смужкою тестів і бейджами) */
+.stat{
+  background:linear-gradient(180deg,#1c356b,#14264d);
+  border:1.5px solid rgba(255,255,255,.14);border-radius:16px;padding:13px;
+  box-shadow:0 6px 18px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:8px;color:#eaf1ff
+}
+.stat-head{display:flex;align-items:center;gap:10px}
+.stat-emoji{font-size:1.9rem;line-height:1}
+.stat-name{font-weight:900;font-size:.92rem;line-height:1.15;color:#fff}
+.stat-val{font-family:'Fredoka One','Nunito',cursive;font-size:1.35rem;line-height:1}
+.bar{height:9px;background:rgba(0,0,0,.32);border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,.12)}
+.bar > span{display:block;height:100%;border-radius:6px;transition:width .9s ease}
+.stat.hp .stat-val{color:#ff8a8a} .stat.hp .bar>span{background:var(--hp)}
+.stat.agi .stat-val{color:#8fc4f5} .stat.agi .bar>span{background:var(--agi)}
+.stat.mp .stat-val{color:#7fb6ff} .stat.mp .bar>span{background:var(--mp)}
+.stat.acc .stat-val{color:#f4b45f} .stat.acc .bar>span{background:var(--acc)}
+.stat .meta{font-size:.74rem;line-height:1.4;color:#c7d3ec}
+.stat .meta b{color:#fff}
+.stat .meta .lbl{color:#9fb0d0;font-weight:800;text-transform:uppercase;font-size:.62rem;letter-spacing:.4px;display:block;margin-top:5px}
+.stat .foot{font-size:.74rem;font-weight:800;color:#7fe0a0;margin-top:auto}
+.stat .foot.note{color:var(--mp)}
+
+/* ── кнопка «Тренуватись →» унизу активної картки ── */
+.stat .train{
+  margin-top:auto;                 /* притиснути до низу картки й вирівняти в усіх */
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  text-decoration:none;cursor:pointer;
+  font-family:'Fredoka One','Nunito',cursive;font-weight:400;font-size:.9rem;
+  padding:9px 12px;border-radius:12px;border:none;
+  background:linear-gradient(180deg,var(--gold),var(--gold2));color:#5a3d05;
+  box-shadow:0 3px 0 var(--gold-dk);
+  transition:transform .12s ease,filter .12s ease}
+.stat .train:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.stat .train:active{transform:translateY(2px);box-shadow:0 1px 0 var(--gold-dk)}
+.stat .train .arw{font-size:1.05rem;line-height:1}
+/* стан «поки готується» — не клікається, приглушений */
+.stat .train.soon{
+  background:rgba(255,255,255,.06);color:#9fb0d0;
+  box-shadow:none;border:1.5px dashed rgba(255,255,255,.22);
+  cursor:default;pointer-events:none}
+
+/* inactive + adventure row */
+.lower{display:grid;grid-template-columns:1fr;gap:14px;margin-top:18px}
+
+/* ── Моя команда: брати/сестри та друзі ── */
+.team-wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.team-wrap{grid-template-columns:1fr}}
+.team-block{background:linear-gradient(165deg,rgba(39,81,140,.5),rgba(16,40,82,.55));
+  border:2px solid rgba(242,199,92,.35);border-radius:16px;padding:12px 13px}
+.team-h{display:flex;align-items:center;gap:8px;font-family:'Fredoka One','Nunito',cursive;color:#FBEFD0;
+  font-size:1rem;margin-bottom:10px}
+.team-h .ic{font-size:1.15rem}
+.team-row{display:flex;gap:10px;flex-wrap:wrap}
+.team-card{display:flex;align-items:center;gap:9px;background:rgba(8,20,42,.42);
+  border:1.5px solid rgba(140,175,235,.28);border-radius:13px;padding:8px 11px;min-width:132px}
+.team-card .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;
+  background:rgba(255,255,255,.1);border:2px solid rgba(242,199,92,.5);overflow:hidden;flex-shrink:0}
+.team-card .tx{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.team-card .nm{color:#fff;font-weight:800;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:112px}
+.team-card .lv{color:#FFE7A0;font-weight:800;font-size:.78rem}
+.team-card.me{border-color:rgba(242,199,92,.75);background:rgba(47,132,81,.3)}
+.team-empty{color:#b9c8e0;font-weight:700;font-size:.84rem;font-style:italic;padding:4px 2px}
+.team-note{color:#9fb2cd;font-weight:700;font-size:.74rem;line-height:1.35;margin-top:9px}
+@media(max-width:920px){ .lower{grid-template-columns:1fr} }
+.locked-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+@media(max-width:680px){ .locked-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.lock-card{
+  background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.18);border-radius:14px;padding:11px 10px 9px;
+  position:relative;display:flex;flex-direction:column;gap:3px;opacity:.92;min-width:0;overflow:hidden
+}
+.lock-card .ic{font-size:1.45rem;filter:grayscale(.4);opacity:.85}
+.lock-card .nm{font-weight:900;font-size:.82rem;color:#dfe7f5;line-height:1.1;overflow-wrap:anywhere}
+.lock-card .lv{font-family:'Fredoka One','Nunito',cursive;font-size:1rem;color:#aab8d4}
+.lock-card .pad{position:absolute;right:9px;bottom:9px;font-size:.85rem;opacity:.6}
+.lock-note{
+  grid-column:1/-1;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);
+  border:1.5px dashed rgba(255,255,255,.22);border-radius:12px;padding:10px 12px;color:#c7d3ec;
+  font-size:.8rem;font-weight:700;margin-top:4px
+}
+.lock-note .ic{font-size:1.2rem}
+
+/* adventure card */
+.adventure{
+  background:linear-gradient(180deg,#2a4f86,#1a335f);border:2px solid var(--gold2);
+  border-radius:18px;padding:14px;color:#fff;text-align:center;
+  display:flex;flex-direction:column;gap:8px;justify-content:flex-end;min-height:200px;margin-top:12px;
+  background-image:linear-gradient(180deg,rgba(20,40,80,.15),rgba(20,40,80,.75)),
+    radial-gradient(120% 80% at 50% 0%,#7fb8e8 0%,#3a6aa8 40%,#1a335f 75%);
+  position:relative;overflow:hidden
+}
+.adventure .peaks{position:absolute;top:0;left:0;right:0;height:55%;opacity:.9}
+.adventure .compass{font-size:2.6rem;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4));z-index:1}
+.adventure h3{font-family:'Fredoka One','Nunito',cursive;font-size:1.5rem;color:var(--gold);z-index:1;text-shadow:0 2px 4px rgba(0,0,0,.4)}
+.adventure p{font-size:.84rem;font-weight:700;z-index:1;line-height:1.45}
+.adventure .go{
+  background:linear-gradient(180deg,var(--gold),var(--gold2));color:#5a3d05;font-weight:900;
+  font-size:1rem;padding:11px;border-radius:12px;border:2px solid #fff;z-index:1;
+  box-shadow:0 4px 12px rgba(0,0,0,.3);transition:.15s
+}
+.adventure .go:active{transform:scale(.97)}
+
+/* ───── BOTTOM NAV ───── */
+.botnav{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:linear-gradient(180deg,var(--chrome2),var(--chrome));
+  border-top:3px solid var(--gold2);display:flex;align-items:center;
+  gap:2px;padding:14px 8px calc(6px + env(safe-area-inset-bottom));overflow-x:auto;scrollbar-width:none
+}
+.botnav::-webkit-scrollbar{display:none}
+.botnav a,.botnav button{
+  display:flex;flex-direction:column;align-items:center;gap:2px;color:#cfe0f5;
+  background:none;font-weight:800;font-size:.66rem;padding:5px 12px;border-radius:12px;
+  white-space:nowrap;flex:1;min-width:52px;transition:.15s
+}
+.botnav .ic{font-size:1.2rem}
+.botnav a{position:relative}
+.botnav a.active{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#5a3d05;
+  box-shadow:0 3px 10px rgba(0,0,0,.3),0 0 16px -2px rgba(244,200,66,.75);transform:translateY(-2px) scale(1.05)}
+.botnav a.active::before{content:"👑";position:absolute;top:-9px;left:50%;transform:translateX(-50%);
+  font-size:.72rem;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.botnav a:hover:not(.active){background:rgba(255,255,255,.1);color:#fff}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+/* ── Посилання на Академію Героїв ── */
+.academy-link{display:flex;align-items:center;gap:14px;margin-top:16px;
+  background:linear-gradient(135deg,#2a4f86,#1a335f);border:2px solid var(--gold2);
+  border-radius:18px;padding:14px 16px;color:#fff;transition:transform .15s,box-shadow .15s}
+.academy-link:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.academy-link .ic{font-size:2rem;flex-shrink:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.academy-link .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.academy-link .tx b{font-family:'Fredoka One','Nunito',cursive;font-weight:400;font-size:1.12rem;color:var(--gold)}
+.academy-link .tx small{font-size:.8rem;font-weight:700;opacity:.9;line-height:1.35}
+.academy-link .go{font-size:1.1rem;color:var(--gold);flex-shrink:0}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   КОМПАКТНЕ РОЗКЛАДАННЯ (додано пізніше — перекриває правила вище).
+   Мета: усе вміщується на один екран без прокрутки, а ліва панель
+   вирівняна з правою колонкою — знизу зліва більше немає пустоти,
+   крізь яку проглядав фон (кубок).
+   ═══════════════════════════════════════════════════════════════ */
+
+/* однакова висота колонок → фон більше не проглядає знизу зліва */
+.wrap{padding:10px;gap:12px;align-items:stretch}
+
+/* ліва панель: гнучкий стовпчик; портрет заповнює вільну висоту,
+   тож панель по висоті = правій колонці (без внутрішньої пустоти) */
+.hero-panel{display:flex;flex-direction:column;padding:10px}
+.grade-chip{margin-top:5px;font-size:.78rem;padding:2px 14px}
+.portrait{flex:1 1 auto;aspect-ratio:auto;min-height:210px}
+.info{margin-top:10px;padding:10px 12px;gap:7px}
+.info-row,.xp-line{font-size:.86rem}
+.xp-bar{height:9px}
+
+/* права колонка — компактніша по вертикалі */
+.content{padding:12px;display:flex;flex-direction:column}
+.sec-title{font-size:1.12rem;margin:0 0 8px}
+.stat-grid{gap:10px}
+.stat{padding:10px;gap:6px}
+.stat-emoji{font-size:1.55rem}
+.stat-name{font-size:.86rem}
+.stat-val{font-size:1.18rem}
+.stat .meta{font-size:.72rem;line-height:1.3}
+.stat .meta .lbl{margin-top:3px}
+.stat .train{padding:7px 10px;font-size:.85rem}
+
+/* посилання на тести — менший верхній відступ (перекриває inline-стиль) */
+.academy-link{margin-top:8px !important}
+
+/* нижній блок: «Неактивні характеристики» + «Пригоди» */
+.lower{margin-top:10px;gap:12px}
+.locked-grid{gap:7px}
+.lock-card{padding:8px 9px 7px;gap:2px}
+.lock-card .ic{font-size:1.3rem}
+.lock-card .nm{font-size:.78rem}
+.lock-note{padding:8px 11px;margin-top:2px;font-size:.76rem}
+.adventure{min-height:0;padding:12px;gap:6px;justify-content:center}
+.adventure h3{font-size:1.25rem}
+.adventure p{font-size:.8rem;line-height:1.35}
+.adventure .compass{font-size:2.1rem}
+.adventure .go{padding:9px;font-size:.95rem}
+
+/* на вузьких екранах повертаємо звичайне «плинне» розкладання */
+@media(max-width:920px){
+  .wrap{align-items:start}
+  .portrait{flex:none;aspect-ratio:1/1.04}
+}
+
+/* нижнє меню — завжди притиснуте до низу екрана: коли контент коротший
+   за екран, під меню більше не проглядає фонова картинка (карта).
+   body тягнеться на всю висоту (min-height:100vh задано вище), а .botnav
+   з margin-top:auto їде донизу; при довшому контенті sticky тримає його. */
+body{display:flex;flex-direction:column}
+.botnav{margin-top:auto}
+
+
+/* ====== АКТИВНІ ХАРАКТЕРИСТИКИ: той самий розмір/форма, що й заблоковані картки, ======
+   ====== але «живі» (кольоровий акцент, повнокольорові емодзі, клікабельні). ====== */
+.active-grid{margin-bottom:2px}
+.lock-card.act{
+  opacity:1;background:linear-gradient(180deg,#1c356b,#14264d);
+  border-color:rgba(255,255,255,.2);text-decoration:none;
+  transition:transform .12s ease,filter .12s ease}
+.lock-card.act:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.lock-card.act:active{transform:translateY(1px)}
+.lock-card.act .ic{filter:none;opacity:1}
+.lock-card.act .nm{color:#fff}
+.lock-card.act .pad{opacity:.95;color:var(--gold)}
+.lock-card.act.hp  .lv{color:#ff8a8a}
+.lock-card.act.agi .lv{color:#8fc4f5}
+.lock-card.act.mp  .lv{color:#7fb6ff}
+.lock-card.act.acc .lv{color:#f4b45f}
+
+/* ====== ЗАДАНІ ЗАВДАННЯ — картка у стилі блоку «Пригоди» ====== */
+.tasks-card{
+  position:relative;overflow:hidden;margin-top:14px;
+  background:linear-gradient(180deg,#2a4f86,#1a335f);border:2px solid var(--gold2);
+  border-radius:18px;padding:16px;color:#fff;
+  background-image:linear-gradient(180deg,rgba(20,40,80,.15),rgba(20,40,80,.78)),
+    radial-gradient(120% 90% at 50% 0%,#7fb8e8 0%,#3a6aa8 42%,#1a335f 78%);
+  box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.tasks-card .peaks{position:absolute;top:0;left:0;right:0;height:52%;opacity:.9}
+.tasks-head{display:flex;align-items:center;gap:12px;position:relative;z-index:1;margin-bottom:12px}
+.tasks-ic{font-size:2.3rem;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+.tasks-tt h3{font-family:'Fredoka One','Nunito',cursive;font-size:1.4rem;color:var(--gold);
+  text-shadow:0 2px 4px rgba(0,0,0,.4);margin:0;line-height:1.1}
+.tasks-tt p{font-size:.84rem;font-weight:700;line-height:1.35;margin:3px 0 0;color:#eaf1ff}
+.tasks-list{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px}
+/* решта заданих завдань — під кнопкою «Ще N ▾» (видно лише перше) */
+.tasks-more{display:flex;flex-direction:column;gap:8px}
+.tasks-more[hidden]{display:none}
+.tasks-toggle{align-self:center;display:flex;align-items:center;gap:6px;padding:6px 16px;border-radius:99px;cursor:pointer;
+  font:800 .84rem/1 'Nunito',sans-serif;color:#eaf1ff;background:rgba(0,0,0,.25);border:1.5px solid rgba(242,199,92,.55);transition:background .15s}
+.tasks-toggle b{color:var(--gold);font-size:1rem;line-height:.8}
+.tasks-toggle:hover{background:rgba(242,199,92,.16)}
+.tasks-toggle:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tasks-empty{background:rgba(255,255,255,.08);border:1.5px dashed rgba(255,255,255,.28);
+  border-radius:12px;padding:12px;text-align:center;font-weight:800;color:#dfe7f5;font-size:.9rem}
+/* окреме завдання = рядок у стилі золотої кнопки «Вирушити» */
+.task-item{display:flex;align-items:center;gap:10px;text-decoration:none;
+  background:linear-gradient(180deg,var(--gold),var(--gold2));color:#5a3d05;
+  border:2px solid #fff;border-radius:12px;padding:11px 13px;font-weight:900;
+  box-shadow:0 4px 12px rgba(0,0,0,.3);transition:transform .12s ease,filter .12s ease}
+.task-item:hover{filter:brightness(1.05)}
+.task-item:active{transform:scale(.98)}
+.task-item .t-ic{font-size:1.3rem;line-height:1}
+.task-item .t-tx{flex:1;min-width:0}
+.task-item .t-tx b{display:block;font-size:.95rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-item .t-tx small{font-weight:800;opacity:.85;font-size:.75rem}
+.task-item .t-go{font-size:1.1rem}
+/* кнопка-посилання «виконати» (тест/тренажер) */
+.task-item .t-go-link{flex:none;text-decoration:none;font-weight:900;font-size:1rem;color:#5a3d05;line-height:1;
+  background:rgba(255,255,255,.55);border:1.5px solid rgba(90,61,5,.4);border-radius:9px;padding:7px 11px}
+.task-item .t-go-link:active{transform:scale(.95)}
+/* кнопка «Готово» — разова нагорода */
+.task-item .t-claim{flex:none;font-family:inherit;font-weight:900;font-size:.82rem;cursor:pointer;line-height:1;
+  color:#0f2e17;background:linear-gradient(180deg,#8ff0b0,#3fce74);border:1.5px solid #2aa257;border-radius:10px;padding:9px 12px}
+.task-item .t-claim:active{transform:scale(.96)}
+.task-item .t-claim[disabled]{opacity:.6;cursor:default}
+.task-item .t-done-badge{flex:none;font-weight:900;font-size:.8rem;color:#d4ecda;line-height:1;
+  background:rgba(63,206,116,.22);border:1.5px solid rgba(140,220,160,.55);border-radius:10px;padding:8px 11px}
+/* пасивний статус для тесту/тренажера (зараховується автоматично) */
+.task-item .t-auto{flex:none;font-weight:900;font-size:.78rem;color:#5a3d05;line-height:1;white-space:nowrap;
+  background:rgba(255,255,255,.38);border:1.5px solid rgba(90,61,5,.35);border-radius:10px;padding:8px 11px}
+/* чекбокс «виконано» (галочка) */
+.task-item .t-check{flex:none;width:28px;height:28px;padding:0;border-radius:8px;cursor:pointer;line-height:1;
+  font-weight:900;font-size:1rem;display:grid;place-items:center;color:#0f2e17;
+  background:rgba(255,255,255,.9);border:2px solid rgba(90,61,5,.5)}
+.task-item .t-check:active{transform:scale(.92)}
+.task-item .t-check.pending{background:linear-gradient(180deg,#ffe08a,#f0b73a);color:#5a3d05;border-color:#c98a1e}
+.task-item .t-check.approved{background:linear-gradient(180deg,#8ff0b0,#3fce74);color:#0f2e17;border-color:#2aa257;cursor:default}
+/* статус «на перевірці» */
+.task-item .t-pending{flex:none;font-weight:900;font-size:.78rem;color:#5a3d05;line-height:1;white-space:nowrap;
+  background:rgba(255,255,255,.5);border:1.5px solid rgba(200,138,30,.6);border-radius:10px;padding:8px 10px}
+.task-item.status-approved{background:rgba(255,255,255,.12);color:#d4ecda;border-color:rgba(140,220,160,.6);box-shadow:none}
+.task-item.status-approved .t-tx small{color:#bfe3c9}
+.task-item.done{background:rgba(255,255,255,.12);color:#d4ecda;border-color:rgba(140,220,160,.6);box-shadow:none}
+.task-item.done .t-tx small{color:#bfe3c9}
+
+/* кнопка «Усі завдання» → відкриває поп-ап з повним списком */
+.tasks-all-btn{flex:none;margin-left:auto;position:relative;z-index:1;font-family:inherit;
+  font-weight:900;font-size:.82rem;line-height:1;cursor:pointer;color:#5a3d05;white-space:nowrap;
+  background:linear-gradient(180deg,var(--gold),var(--gold2));border:1.5px solid #fff;
+  border-radius:10px;padding:8px 12px;box-shadow:0 3px 9px rgba(0,0,0,.28);transition:transform .12s ease,filter .12s ease}
+.tasks-all-btn:hover{filter:brightness(1.06)}
+.tasks-all-btn:active{transform:scale(.95)}
+.tasks-all-btn[hidden]{display:none}
+.tasks-all-btn #tasksAllCount{opacity:.8}
+
+/* поп-ап «Усі завдання» */
+.tasks-modal[hidden]{display:none}
+/* 📅 Квест тижня (поп-ап при вході) */
+.wp-sub{padding:12px 16px 0;color:#eaf1ff;font-weight:800;font-size:.95rem;line-height:1.35}
+.wp-list{flex:1;min-height:0;overflow-y:auto;padding:10px 16px;display:flex;flex-direction:column;gap:8px}
+.wp-it{display:flex;align-items:center;gap:12px;text-decoration:none;color:#16305f;background:#fbefd0;border-radius:14px;padding:10px 12px;
+  border-left:6px solid #e0a42a;box-shadow:0 4px 10px rgba(0,0,0,.25);transition:transform .12s}
+.wp-it:hover{transform:translateX(3px)}
+.wp-it.wp-repeat{border-left-color:#e5533d}.wp-it.wp-next{border-left-color:#7b4fd8}.wp-it.wp-read{border-left-color:#3cb062}
+.wp-ic{flex:none;font-size:1.5rem}
+.wp-tx{flex:1;min-width:0}.wp-tx b{display:block;font-size:1rem}.wp-tx small{display:block;font-weight:700;font-size:.8rem;color:#5a6f92}
+.wp-go{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#5a3d05;
+  background:linear-gradient(180deg,var(--gold),var(--gold2))}
+.wp-foot{padding:4px 16px 16px;text-align:center}
+/* 🏆 Квест тижня в «Заданих завданнях» */
+.quest-box{background:linear-gradient(180deg,rgba(255,224,138,.18),rgba(232,177,58,.08));border:2px solid var(--gold2);border-radius:16px;padding:10px;margin-bottom:10px}
+.quest-box.done{border-color:#3cb062}
+.quest-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.quest-ic{flex:none;font-size:1.6rem}
+.quest-tt{flex:1;min-width:0}.quest-tt b{display:block;color:var(--gold);font-size:1.05rem}.quest-tt small{display:block;color:#eaf1ff;font-weight:700;font-size:.78rem;line-height:1.25}
+.quest-n{flex:none;font-weight:900;color:#fff;background:rgba(0,0,0,.25);border-radius:999px;padding:3px 10px;font-size:.85rem}
+.quest-bar{height:8px;border-radius:999px;background:rgba(0,0,0,.3);overflow:hidden;margin-bottom:6px}
+.quest-bar i{display:block;height:100%;background:linear-gradient(90deg,#4cc26f,#8be06a)}
+.tasks-sep{margin:8px 2px 6px;font-weight:900;font-size:.8rem;color:#cfe0f5;text-transform:uppercase;letter-spacing:.04em}
+.wr-panel{text-align:center;padding-top:14px}
+.wr-big{font-size:3.4rem;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+.wr-h{margin:6px 16px 4px;font-family:'Fredoka One','Nunito',cursive;font-size:1.4rem;color:var(--gold)}
+.wr-p{margin:0 16px 10px;color:#eaf1ff;font-weight:800}
+.wr-gifts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:4px 16px 12px}
+.wr-g{display:flex;flex-direction:column;align-items:center;min-width:110px;background:#fbefd0;color:#16305f;border-radius:16px;padding:10px 14px;font-size:2rem;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.wr-g b{font-size:1.4rem;line-height:1.1}.wr-g small{font-size:.78rem;font-weight:800;color:#5a6f92}
+.wp-ok{cursor:pointer;font:900 1rem 'Nunito',sans-serif;color:#5a3d05;background:linear-gradient(180deg,var(--gold),var(--gold2));
+  border:2px solid #fff;border-radius:14px;padding:11px 22px}
+.tasks-modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.tasks-modal-bg{position:absolute;inset:0;background:rgba(6,14,30,.62);backdrop-filter:blur(2px)}
+.tasks-modal-panel{position:relative;z-index:1;width:min(560px,100%);max-height:82vh;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#2a4f86,#1a335f);border:2px solid var(--gold2);border-radius:18px;
+  box-shadow:0 18px 48px rgba(0,0,0,.5);overflow:hidden}
+.tasks-modal-head{display:flex;align-items:center;gap:12px;padding:14px 16px;
+  border-bottom:2px solid rgba(224,164,42,.4)}
+.tasks-modal-head h3{flex:1;margin:0;font-family:'Fredoka One','Nunito',cursive;font-size:1.25rem;color:var(--gold);
+  text-shadow:0 2px 4px rgba(0,0,0,.4);line-height:1.1}
+.tasks-modal-x{flex:none;width:34px;height:34px;padding:0;border-radius:9px;cursor:pointer;line-height:1;
+  font-weight:900;font-size:1rem;color:#5a3d05;display:grid;place-items:center;
+  background:linear-gradient(180deg,var(--gold),var(--gold2));border:1.5px solid #fff}
+.tasks-modal-x:active{transform:scale(.92)}
+.tasks-modal-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  display:flex;flex-direction:column;gap:8px;padding:14px 16px}
+body.modal-open{overflow:hidden}
+
+@media(max-width:560px){
+  .tasks-all-btn{font-size:.78rem;padding:7px 10px}
+  .tasks-modal-head h3{font-size:1.1rem}
+}
+
+@media(max-width:560px){
+  .tasks-card{padding:13px}
+  .tasks-ic{font-size:2rem}
+  .tasks-tt h3{font-size:1.2rem}
+  .tasks-tt p{font-size:.8rem}
+  /* На вузькому екрані контролі завдання (▶ і статус) не тиснуть назву в «К…»,
+     а переносяться окремим рядком; назва може бути у 2 рядки. */
+  .task-item{flex-wrap:wrap;row-gap:8px}
+  .task-item .t-tx{flex:1 1 58%;min-width:130px}
+  .task-item .t-tx b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .task-item .t-go-link,
+  .task-item .t-pending,
+  .task-item .t-done-badge,
+  .task-item .t-auto,
+  .task-item .t-claim{margin-left:auto}
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   ЄДИНИЙ ДИЗАЙН УСІХ БЛОКІВ (додано пізніше — перекриває правила вище).
+   Одна палітра navy+gold, суцільні кольори (без прозорості), контраст.
+   Секційні картки: --card-bg + 2px --card-bd + --card-sh, радіус 16.
+   Внутрішні картки: --inset-bg + --inset-bd, радіус 12–14.
+   Золоті лишаються лише активні кнопки-заклики (Вирушити, завдання).
+   ═══════════════════════════════════════════════════════════════ */
+
+/* --- секційні блоки --- */
+.info,
+.tasks-card,
+.academy-link,
+.adventure,
+.team-block,
+.strip{
+  background:var(--card-bg);
+  border:2px solid var(--card-bd);
+  border-radius:16px;
+  box-shadow:var(--card-sh)
+}
+/* прибираємо яскраві радіальні заливки — лишається спільний navy-фон;
+   силуети «гір» стають тихим декором, а не окремим кольором */
+.tasks-card,.adventure{background-image:none}
+.tasks-card .peaks,.adventure .peaks{opacity:.22}
+
+/* --- дрібні картки характеристик: та сама сітка/розмір, різна «яскравість» --- */
+.lock-card{
+  background:var(--inset-bg);
+  border:1.5px solid var(--card-bd-soft);
+  border-radius:14px;opacity:.9
+}
+.lock-card.act{
+  background:var(--card-bg);
+  border:1.5px solid var(--card-bd);
+  opacity:1
+}
+
+/* --- внутрішні елементи (порожні стани, картки команди, підказка) --- */
+.tasks-empty,
+.lock-note{
+  background:var(--inset-bg);
+  border:1.5px dashed var(--card-bd-soft);
+  color:#dfe7f5
+}
+.team-card{background:var(--inset-bg);border:1.5px solid var(--inset-bd)}
+.team-card.me{background:var(--inset-bg);border-color:var(--card-bd)}
+
+/* дрібне вирівнювання відступів між секціями — рівний ритм */
+.tasks-card,.academy-link{margin-top:14px}
+
+
+/* ── ЗОВНІШНІ РАМКИ без прозорості: суцільний темний navy, щоб картки виступали ── */
+.hero-panel,
+.content{
+  background:var(--frame-bg);
+  border:2px solid var(--frame-bd);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  box-shadow:0 8px 24px rgba(0,0,0,.45)
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   БАТЧ-ПРЕМІУМ: кольорові «монетки» активних характеристик.
+   Кожна картка отримує акцент свого стата (--c) — тінт фону,
+   бейдж іконки, контур і легке сяйво. rgba() (не color-mix) — щоб
+   стабільно працювало і на старших вебв'ю шкільних планшетів.
+   ═══════════════════════════════════════════════════════════════ */
+.lock-card.act.hp {--c:var(--hp); --c-soft:rgba(226,59,59,.20); --c-line:rgba(226,59,59,.55)}
+.lock-card.act.agi{--c:var(--agi);--c-soft:rgba(91,155,213,.22);--c-line:rgba(91,155,213,.55)}
+.lock-card.act.mp {--c:var(--mp); --c-soft:rgba(47,127,209,.22); --c-line:rgba(47,127,209,.55)}
+.lock-card.act.acc{--c:var(--acc);--c-soft:rgba(224,138,46,.22); --c-line:rgba(224,138,46,.55)}
+.lock-card.act{
+  position:relative;
+  background:linear-gradient(180deg,var(--c-soft,rgba(255,255,255,.05)),transparent 58%),var(--card-bg);
+  border:1.5px solid var(--c-line,var(--card-bd));
+  box-shadow:var(--card-sh),0 0 20px -9px var(--c,#5b9bd5)
+}
+.lock-card.act .ic{
+  width:40px;height:40px;display:grid;place-items:center;font-size:1.4rem;
+  border-radius:12px;filter:none;opacity:1;
+  background:var(--c-soft,rgba(255,255,255,.06));
+  border:1.5px solid var(--c-line,rgba(255,255,255,.16));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16)
+}
+.lock-card.act .lv{font-size:1.18rem}
+
+/* ── Смужка пройдених тестів у картці «Тести» ── */
+.tst-prog{display:flex;align-items:center;gap:9px;margin-top:8px}
+.tst-prog[hidden]{display:none}
+.tst-prog-track{flex:1;min-width:70px;height:9px;border-radius:999px;
+  background:rgba(0,0,0,.30);border:1px solid rgba(255,255,255,.16);overflow:hidden}
+.tst-prog-track>i{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--gold),var(--gold2));
+  box-shadow:0 0 10px -2px rgba(244,200,66,.7);transition:width .5s ease}
+.tst-prog>b{font-size:.74rem;font-weight:900;color:#ffe9b8;white-space:nowrap}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   РЕДИЗАЙН v7 — картки характеристик (колізейний стиль) + футер.
+   Фінальний блок: перекриває всі попередні .lock-card.act та .botnav
+   завдяки порядку в файлі. rgba()/градієнти — стабільно на старших
+   вебв'ю шкільних планшетів.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* акценти статів — ЛОКАЛЬНО для карток (глобальні --agi тощо не чіпаємо) */
+.lock-card.act.hp {--c:#ff5b5b; --c-soft:rgba(226,59,59,.22)}
+.lock-card.act.agi{--c:#57c766; --c-soft:rgba(60,170,80,.22)}
+.lock-card.act.mp {--c:#4f9bff; --c-soft:rgba(47,127,209,.24)}
+.lock-card.act.acc{--c:#f1b74a; --c-soft:rgba(224,138,46,.24)}
+
+.lock-card.act{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  grid-template-areas:
+    "icon name  arw"
+    "icon value arw";
+  align-items:center; column-gap:10px; row-gap:0;
+  padding:11px 11px; overflow:visible;
+  background:
+    linear-gradient(180deg,var(--c-soft),transparent 62%),
+    linear-gradient(180deg,#2a4f8f,#132c58);
+  border:2px solid var(--gold2); border-radius:16px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.10),
+    0 6px 16px rgba(0,0,0,.45),
+    0 0 22px -12px var(--c);
+}
+.lock-card.act:hover{filter:brightness(1.05);transform:translateY(-2px)}
+.lock-card.act:active{transform:translateY(0)}
+
+/* іконка-плитка в золотій рамці */
+.lock-card.act .ic{
+  grid-area:icon; align-self:center; justify-self:center;
+  width:50px; height:50px; display:grid; place-items:center;
+  font-size:1.6rem; line-height:1; filter:none; opacity:1;
+  border-radius:13px; border:2px solid var(--gold2);
+  background:linear-gradient(180deg,var(--c-soft),#0c2148);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.14),
+    inset 0 -3px 6px rgba(0,0,0,.35),
+    0 2px 6px rgba(0,0,0,.4);
+}
+
+/* кольоровий бейдж під плиткою (HP / AGI / MP / ACC) */
+.lock-card.act .bdg{
+  grid-area:icon; align-self:end; justify-self:center;
+  transform:translateY(45%); z-index:3;
+  font-family:'Nunito',sans-serif; font-weight:900; font-size:.6rem;
+  letter-spacing:.04em; color:#fff; padding:2px 8px; border-radius:7px;
+  background:var(--c); border:1.5px solid rgba(255,255,255,.55);
+  box-shadow:0 2px 5px rgba(0,0,0,.4);
+}
+
+/* назва + підпис */
+.lock-card.act .nm{
+  grid-area:name; align-self:end;
+  color:#fff; font-weight:900; font-size:.84rem; line-height:1.06;
+}
+.lock-card.act .nm small{
+  display:block; color:#a9bbdb; font-weight:800; font-size:.68rem; margin-top:1px;
+}
+
+/* велике значення стата */
+.lock-card.act .lv{
+  grid-area:value; align-self:start; margin-top:2px;
+  font-family:'Fredoka One','Nunito',cursive; font-size:1.7rem; line-height:1;
+  color:var(--c); text-shadow:0 2px 4px rgba(0,0,0,.35);
+}
+
+/* золоте коло зі стрілкою */
+.lock-card.act .pad{
+  grid-area:arw; position:static; right:auto; bottom:auto;
+  width:30px; height:30px; display:grid; place-items:center;
+  border-radius:50%; font-size:1rem; font-weight:900; color:#5a3d05; opacity:1;
+  background:linear-gradient(180deg,var(--gold),var(--gold2));
+  border:2px solid #fff6d8;
+  box-shadow:0 2px 6px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.5);
+}
+
+@media(max-width:680px){
+  .lock-card.act{column-gap:8px; padding:10px}
+  .lock-card.act .ic{width:44px; height:44px; font-size:1.35rem}
+  .lock-card.act .nm{font-size:.82rem; overflow-wrap:normal; word-break:normal}
+  .lock-card.act .nm small{display:none}   /* бейдж HP/AGI/MP/ACC уже дублює підпис */
+  .lock-card.act .lv{font-size:1.4rem}
+  .lock-card.act .pad{display:none}         /* уся картка клікабельна — стрілка зайва */
+}
+
+/* ═══ ФУТЕР — золота орнаментальна панель з ромбами-роздільниками ═══ */
+.botnav{
+  position:fixed; left:0; right:0; bottom:0; z-index:40;
+  display:flex; align-items:stretch; gap:0; padding:12px 8px calc(9px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#16305c,#0d1f3d);
+  border-top:4px solid var(--gold2);
+  box-shadow:
+    inset 0 3px 0 rgba(255,240,190,.35),
+    inset 0 -1px 0 rgba(244,200,66,.30),
+    0 -6px 18px rgba(0,0,0,.45);
+  overflow-x:auto; scrollbar-width:none;
+}
+.botnav a,.botnav button{
+  position:relative;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  flex:1; min-width:56px; padding:6px 10px 4px; border-radius:12px;
+  background:none; white-space:nowrap;
+  color:#efd9a0; font-weight:900; font-size:.6rem;
+  text-transform:uppercase; letter-spacing:.05em; transition:.15s;
+}
+.botnav .ic{font-size:1.4rem; line-height:1; filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.botnav .ic img{display:block; width:30px; height:30px; object-fit:contain}
+
+/* ромб-роздільник між пунктами (крім останнього) */
+.botnav > *:not(:last-child)::after{
+  content:"◈"; position:absolute; right:-3px; top:50%; transform:translateY(-50%);
+  color:var(--gold2); font-size:.72rem; opacity:.85;
+  text-shadow:0 1px 2px rgba(0,0,0,.55); pointer-events:none;
+}
+
+/* активний пункт — золота обрамлена плитка (без корони) */
+.botnav a.active{
+  background:linear-gradient(180deg,#fdeeb6,#f4c842); color:#5a3d05;
+  border:2px solid #fff6d8;
+  box-shadow:
+    0 3px 10px rgba(0,0,0,.35),
+    0 0 16px -3px rgba(244,200,66,.8),
+    inset 0 1px 0 rgba(255,255,255,.6);
+  transform:translateY(-2px);
+}
+.botnav a.active .ic{filter:none}
+.botnav a.active::before{content:none}
+
+.botnav a:hover:not(.active),.botnav button:hover{background:rgba(255,255,255,.08); color:#fff}
+
+/* ═══════════════════════════════════════════════════════════════
+   СПІЛЬНА КАРТКА ГЕРОЯ (той самий вигляд, що в інвентарі арени):
+   бойовий рівень + XP, шкали HP/MP під аватаром, сітка характеристик.
+   ═══════════════════════════════════════════════════════════════ */
+/* портрет — квадратний і фіксований, а «Пригоди» тягнуться донизу,
+   щоб ліва панель лишалась на всю висоту правої колонки */
+.hero-panel .portrait{flex:0 0 auto;aspect-ratio:1/1;min-height:0}
+.hero-panel .adventure{flex:1 1 auto}
+
+/* шкала XP (використовується в HUD героя) */
+.ek-xpbar{height:9px;border-radius:6px;background:rgba(0,0,0,.4);overflow:hidden}
+.ek-xpbar>i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#8fd0ff,#4d9bff)}
+
+/* HP / MP */
+.ek-bars{margin-top:10px;display:grid;gap:8px}
+.ek-bar{display:flex;align-items:center;gap:9px}
+.ek-bico{font-size:1.05rem;width:22px;text-align:center}
+.ek-track{flex:1;height:22px;border-radius:12px;background:rgba(0,0,0,.38);border:1.5px solid rgba(255,255,255,.14);overflow:hidden;position:relative}
+.ek-track>i{display:block;height:100%;border-radius:12px}
+.ek-bar.hp .ek-track>i{background:linear-gradient(180deg,#ff7a6b,#d23a2c)}
+.ek-bar.mp .ek-track>i{background:linear-gradient(180deg,#7fb2ff,#3f6fe0)}
+.ek-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.82rem;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+
+/* сітка характеристик (на місці «Активні характеристики») */
+.ek-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.ek-stat{background:linear-gradient(180deg,#22375f,#182b4d);border:1.5px solid rgba(224,164,42,.35);border-radius:13px;padding:9px 4px 8px;text-align:center;position:relative;overflow:hidden}
+.ek-stat .ek-si{font-size:1.15rem;line-height:1}
+.ek-stat .ek-sl{font-size:.6rem;font-weight:700;color:#c9d8f5;margin:3px 0 2px;line-height:1.12;min-height:2.1em;display:flex;align-items:center;justify-content:center}
+.ek-stat .ek-sv{font-size:1.05rem;font-weight:900;color:#fff}
+.ek-stat::after{content:"";position:absolute;left:12%;right:12%;bottom:4px;height:3px;border-radius:3px;background:var(--acc,#F2C75C)}
+.ek-stat.dmg{--acc:#f0603f}.ek-stat.dmg .ek-sv{color:#ff9c88}
+.ek-stat.arm{--acc:#4bd07a}.ek-stat.arm .ek-sv{color:#4bd07a}
+.ek-stat.acc{--acc:#F2C75C}.ek-stat.acc .ek-sv{color:#F2C75C}
+.ek-stat.mdmg{--acc:#c06be6}.ek-stat.mdmg .ek-sv{color:#e2b0ff}
+.ek-stat.mres{--acc:#9d7bf0}.ek-stat.mres .ek-sv{color:#c3b0ff}
+.ek-stat.agi{--acc:#F2C75C}.ek-stat.agi .ek-sv{color:#F2C75C}
+/* на телефоні 6 стовпців затісно — лишаємо 3 у ряд */
+@media(max-width:560px){
+  .ek-stats{grid-template-columns:repeat(3,1fr);gap:8px}
+  .ek-stat{padding:10px 5px 9px}
+  .ek-stat .ek-si{font-size:1.3rem}
+  .ek-stat .ek-sl{font-size:.66rem;min-height:2.2em}
+  .ek-stat .ek-sv{font-size:1.2rem}
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   РЕДИЗАЙН v10 — КАРТКА ГЕРОЯ В СТИЛІ ІГРОВОГО HUD.
+   Крилатий щит рівня + банер імені з короною + золота шкала XP,
+   портрет у різьбленій рамі, шкали Здоровʼя/Мани з медальйонами.
+   Блок останній у файлі — навмисно перекриває попередні правила.
+   Лише градієнти/rgba (без color-mix) — стабільно на старших
+   вебвʼю шкільних планшетів.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── верхній HUD: ОДИН обведений блок — щит рівня + імʼя + шкала XP ──
+   Стоїть НАД АВАТАРОМ і має ширину лівої колонки (grid-column:1/2),
+   тож не розтягується на всю сторінку. Усередині: щит ліворуч, а
+   праворуч — банер імені та шкала XP одне під одним. */
+/* двоколонкова сітка: HUD і панель — у лівій колонці одне під одним,
+   права колонка тягнеться на обидва рядки */
+@media(min-width:921px){
+  /* верхній рядок — рівно по HUD; уся зайва висота правої колонки йде в нижній рядок,
+     інакше між HUD і панеллю героя зʼявлявся порожній проміжок */
+  .wrap{grid-template-rows:auto 1fr}
+  .wrap > .hero-hud{grid-column:1;grid-row:1;align-self:start}
+  .wrap > .hero-panel{grid-column:1;grid-row:2}
+  .wrap > .content{grid-column:2;grid-row:1/3}
+}
+.hero-hud{
+  display:flex;align-items:center;gap:11px;margin:0 0 6px;
+  padding:12px 13px;border-radius:20px;
+  background:linear-gradient(180deg,#17356a,#0b1f44);
+  border:3px solid var(--gold2);
+  box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14)
+}
+/* імʼя та XP — разом, одне під одним, усередині тієї самої обводки */
+.hud-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.hud-main .hud-name,
+.hud-main .hud-xp{flex:none;min-width:0}
+
+/* трохи вільніше там, де колонка ширша за телефон */
+@media(min-width:561px){
+  .hero-hud{gap:13px;padding:13px 15px}
+  .hud-lvl{width:126px;height:84px}
+  .hud-lvl .wings{width:126px;top:14px}
+  .lvl-shield{width:60px;height:69px}
+  .lvl-shield b{width:46px;height:55px;font-size:1.62rem}
+  .lvl-lab{font-size:.57rem;padding:2px 11px}
+  .hud-name h1{font-size:clamp(1.15rem,1.6vw,1.5rem)}
+  .hud-xp .t{font-size:.72rem}
+  .hud-xp .ek-xpbar{height:11px}
+}
+
+/* крилатий щит рівня */
+.hud-lvl{position:relative;width:118px;height:80px;flex:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hud-lvl .wings{position:absolute;top:13px;left:0;width:118px;height:auto;z-index:0;
+  pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
+.lvl-shield{position:relative;z-index:1;width:56px;height:64px;display:grid;place-items:center;
+  clip-path:polygon(50% 0,100% 15%,100% 64%,50% 100%,0 64%,0 15%);
+  background:linear-gradient(180deg,#fff3c4,#d99f22);
+  filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.lvl-shield b{width:43px;height:51px;display:grid;place-items:center;
+  clip-path:polygon(50% 0,100% 15%,100% 64%,50% 100%,0 64%,0 15%);
+  background:linear-gradient(180deg,#2a54a0,#0b1f44);
+  font-family:'Fredoka One','Nunito',cursive;font-weight:400;font-size:1.5rem;line-height:1;color:#fff;
+  text-shadow:0 2px 4px rgba(0,0,0,.55)}
+.lvl-lab{position:relative;z-index:2;margin-top:-7px;
+  font-size:.54rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#5a3d05;
+  background:linear-gradient(180deg,#ffe9a8,var(--gold2));border:1.5px solid #fff6d8;
+  border-radius:999px;padding:2px 10px;box-shadow:0 2px 5px rgba(0,0,0,.45)}
+
+/* банер імені з короною */
+.hud-name{position:relative;min-width:0;display:flex;align-items:center;justify-content:center;
+  padding:11px 36px 11px 14px;border-radius:14px;color:#fff;
+  background:linear-gradient(180deg,#3d86dd,#17408a);
+  border:2px solid var(--gold);
+  box-shadow:0 5px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.hud-name h1{min-width:0;font-family:'Fredoka One','Nunito',cursive;font-weight:400;
+  font-size:clamp(1.05rem,4.4vw,1.55rem);line-height:1.1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 2px 4px rgba(0,0,0,.45)}
+.hud-crown{position:absolute;top:-15px;left:50%;transform:translateX(-50%);
+  font-size:1.35rem;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.hud-name .edit{position:absolute;right:7px;top:50%;transform:translateY(-50%);
+  width:27px;height:27px;display:grid;place-items:center;border-radius:9px;
+  background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);
+  color:#fff;font-size:.8rem;line-height:1;transition:background .15s,transform .12s}
+.hud-name .edit:hover{background:rgba(255,255,255,.36)}
+.hud-name .edit:active{transform:translateY(-50%) scale(.92)}
+
+/* золота шкала XP з короною справа */
+.hud-xp{display:flex;align-items:center;gap:9px;padding:6px 8px 6px 13px;border-radius:999px;
+  background:linear-gradient(180deg,#14305f,#0a1c3c);border:2px solid var(--gold2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.42)}
+.hud-xp-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.hud-xp .t{font-size:.68rem;font-weight:900;letter-spacing:.04em;color:#ffe9b8;margin:0}
+.hud-xp .ek-xpbar{height:10px;border-radius:999px;background:rgba(0,0,0,.5);
+  border:1px solid rgba(255,255,255,.16);overflow:hidden}
+.hud-xp .ek-xpbar>i{border-radius:999px;transition:width .6s ease;
+  background:linear-gradient(90deg,#ffe9a8,#f0b53a);box-shadow:0 0 10px -2px rgba(244,200,66,.9)}
+.hud-xp-ic{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;
+  font-size:.95rem;line-height:1;background:linear-gradient(180deg,#ffe9a8,var(--gold2));
+  border:2px solid #fff6d8;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+
+/* ── портрет у різьбленій золотій рамі ── */
+.portrait-frame{position:relative;flex:0 0 auto;padding:4px;border-radius:20px;
+  background:linear-gradient(160deg,#fff3c4,#f4c842 26%,#b8820f 52%,#f7d873 76%,#c9971f);
+  box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.35)}
+.portrait-frame::after{content:"";position:absolute;inset:2px;border-radius:18px;
+  border:1px solid rgba(90,61,5,.4);pointer-events:none}
+.hero-panel .portrait-frame{margin-top:0}
+.portrait-frame .portrait{border:none;border-radius:16px;aspect-ratio:1/1;min-height:0}
+.pf-gem{position:absolute;left:50%;transform:translateX(-50%);z-index:2;
+  width:19px;height:19px;display:grid;place-items:center;border-radius:50%;
+  font-size:.58rem;line-height:1;color:#17408a;
+  background:linear-gradient(180deg,#ffe9a8,var(--gold2));border:2px solid #fff6d8;
+  box-shadow:0 2px 5px rgba(0,0,0,.45)}
+.pf-gem.top{top:-9px}
+.pf-gem.bottom{bottom:-9px}
+
+/* ── Здоровʼя / Мана: медальйон + підпис + значення + шкала ── */
+.ek-bars{margin-top:14px;display:grid;gap:10px}
+.ek-bar{display:flex;align-items:center;gap:11px;padding:6px 14px 6px 6px;border-radius:999px;
+  background:linear-gradient(180deg,#14305f,#0a1c3c);border:2px solid var(--gold2);
+  box-shadow:0 5px 14px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.1)}
+.ek-bar .ek-bico{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;
+  font-size:1.15rem;line-height:1;border:2px solid var(--gold);
+  box-shadow:0 3px 8px rgba(0,0,0,.45),inset 0 -3px 7px rgba(0,0,0,.3)}
+.ek-bar.hp .ek-bico{background:radial-gradient(circle at 34% 28%,#ff8f9f,#b4172a)}
+.ek-bar.mp .ek-bico{background:radial-gradient(circle at 34% 28%,#9ad6ff,#1c4fb0)}
+.ek-bbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ek-brow{display:flex;align-items:baseline;gap:8px}
+.ek-blab{font-weight:900;font-size:.8rem;color:#ffe9b8;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.ek-bar .ek-val{position:static;display:block;margin-left:auto;text-shadow:0 1px 2px rgba(0,0,0,.55);
+  font-family:'Fredoka One','Nunito',cursive;font-weight:400;font-size:.95rem;color:#fff}
+.ek-bar .ek-track{flex:none;height:13px;border-radius:999px;background:rgba(0,0,0,.5);
+  border:1px solid rgba(255,255,255,.16);overflow:hidden}
+.ek-bar .ek-track>i{border-radius:999px;transition:width .6s ease}
+.ek-bar.hp .ek-track>i{background:linear-gradient(90deg,#ff7ea6,#e6234f)}
+.ek-bar.mp .ek-track>i{background:linear-gradient(90deg,#7fd0ff,#2a6ff0)}
+
+/* дуже вузькі екрани — щит трохи менший, банер не тисне */
+@media(max-width:400px){
+  .hud-lvl{width:104px;height:74px}
+  .hud-lvl .wings{width:104px;top:11px}
+  .lvl-shield{width:50px;height:58px}
+  .lvl-shield b{width:38px;height:45px;font-size:1.3rem}
+  .hud-name{padding:10px 32px 10px 11px}
+  /* довге імʼя на вузькому екрані переноситься, а не обрізається «Мар…» */
+  .hud-name h1{white-space:normal;overflow-wrap:anywhere;line-height:1.05;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .ek-bar .ek-bico{width:36px;height:36px;font-size:1.05rem}
+}
+
+/* заголовки секцій — золоті лінії обабіч, у тон рамі героя */
+.sec-title{display:flex;align-items:center;justify-content:center;gap:10px}
+.sec-title::before,.sec-title::after{content:"";height:2px;flex:1;max-width:64px;border-radius:2px;
+  background:linear-gradient(90deg,rgba(244,200,66,0),var(--gold2))}
+.sec-title::after{background:linear-gradient(90deg,var(--gold2),rgba(244,200,66,0))}
+
+/* ═══════════════════════════════════════════════════════════════
+   v11 — Здоровʼя/Мана стиснуті до значків з підписами поверх
+   портрета (верхній лівий кут), а портрет став вищим — більше
+   місця для героя.
+   ═══════════════════════════════════════════════════════════════ */
+.portrait-frame .portrait{aspect-ratio:4/5}
+.portrait-frame .ek-bars{position:absolute;top:12px;left:12px;z-index:6;margin:0;
+  display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.portrait-frame .ek-bar{gap:6px;padding:3px 10px 3px 3px;border-width:1.5px;
+  background:linear-gradient(180deg,rgba(20,48,95,.86),rgba(10,28,60,.86));
+  box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.portrait-frame .ek-bar .ek-bico{width:28px;height:28px;font-size:.85rem;border-width:1.5px}
+.portrait-frame .ek-bbody{flex:none;gap:0;line-height:1.05}
+.portrait-frame .ek-blab{font-size:.58rem;letter-spacing:.02em}
+.portrait-frame .ek-bar .ek-val{margin:0;font-size:.82rem}
+.portrait-frame .ek-bar .ek-track{display:none}
+@media(max-width:400px){
+  .portrait-frame .ek-bar .ek-bico{width:26px;height:26px;font-size:.8rem}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   v12 — Рейтинг (Сімʼя / Друзі) і «Мій прогрес» — дві картки поруч
+   під характеристиками; на вузькому екрані — одна під одною.
+   ═══════════════════════════════════════════════════════════════ */
+.rank-prog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:760px){ .rank-prog{grid-template-columns:1fr} }
+.rank-card,.prog-card{min-width:0;display:flex;flex-direction:column;gap:10px;padding:12px 13px;border-radius:18px;
+  background:linear-gradient(180deg,#17356a,#0b1f44);border:2px solid var(--gold2);
+  box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+.rp-head{display:flex;align-items:center;gap:8px;min-width:0}
+.rp-head h3{font-family:'Fredoka One','Nunito',cursive;font-weight:400;font-size:1.12rem;color:#FBEFD0;
+  text-shadow:0 2px 4px rgba(0,0,0,.45);white-space:nowrap}
+.rp-ic{font-size:1.35rem;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+
+/* вкладки Сімʼя / Друзі */
+.rank-tabs{margin-left:auto;display:flex;gap:3px;padding:3px;border-radius:999px;
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14)}
+.rank-tabs button{padding:4px 11px;border-radius:999px;background:transparent;color:#c9d6ee;
+  font-weight:900;font-size:.76rem;transition:background .15s,color .15s}
+.rank-tabs button.on{background:linear-gradient(180deg,#ffe9a8,var(--gold2));color:#5a3d05;
+  box-shadow:0 2px 5px rgba(0,0,0,.4)}
+
+.rank-list{list-style:none;display:flex;flex-direction:column;gap:5px}
+.rank-row{display:flex;align-items:center;gap:9px;padding:5px 10px 5px 6px;border-radius:12px;
+  background:rgba(8,20,42,.5);border:1.5px solid rgba(140,175,235,.2)}
+.rank-row.me{border-color:var(--gold);background:linear-gradient(90deg,rgba(244,200,66,.22),rgba(8,20,42,.5))}
+.rank-row .rk{flex:none;width:26px;text-align:center;font-family:'Fredoka One','Nunito',cursive;font-size:1rem;color:#c9d6ee}
+.rank-row .av{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:1.1rem;
+  background:rgba(255,255,255,.1);border:2px solid rgba(242,199,92,.5);overflow:hidden}
+.rank-row .nm{flex:1;min-width:0;color:#fff;font-weight:800;font-size:.9rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-row .nm em{font-style:normal;color:#FFE7A0;font-size:.74rem}
+.rank-row .sc{flex:none;font-family:'Fredoka One','Nunito',cursive;font-size:.95rem;color:#FFE7A0}
+.rank-empty{color:#b9c8e0;font-weight:700;font-size:.84rem;font-style:italic;padding:6px 2px}
+.rank-note{margin-top:auto;color:#9fb2cd;font-weight:700;font-size:.7rem;line-height:1.3}
+
+/* «Мій прогрес»: плитки боїв + смужки навчання */
+.prog-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.prog-tile{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;border-radius:14px;
+  background:var(--card-bg);border:2px solid var(--inset-bd);box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.prog-tile .pi{font-size:1.45rem;line-height:1.1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.prog-tile b{font-family:'Fredoka One','Nunito',cursive;font-weight:400;font-size:1.3rem;line-height:1.1;color:#fff}
+.prog-tile small{font-size:.66rem;font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:#c9d6ee}
+.prog-tile.win{border-color:var(--gold2)} .prog-tile.win b{color:#FFE7A0}
+.prog-tile.loss b{color:#ffb3b3}
+.prog-tile.draw b{color:#a8e6c0}
+
+.prog-line{display:flex;align-items:center;gap:9px}
+.prog-line[hidden]{display:none}
+.pl-ic{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;font-size:1rem;
+  background:linear-gradient(180deg,#ffe9a8,var(--gold2));border:2px solid #fff6d8;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.pl-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.pl-row{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;font-weight:800;color:#ffe9b8}
+.pl-row b{color:#fff;font-weight:900;white-space:nowrap}
+.pl-track{height:10px;border-radius:999px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.16);overflow:hidden}
+.pl-track>i{display:block;height:100%;width:0;border-radius:999px;transition:width .6s ease;
+  background:linear-gradient(90deg,#7fe0a0,#2e9e54)}
+.prog-arena{margin-top:auto;align-self:center;padding:7px 20px;border-radius:999px;font-weight:900;font-size:.86rem;
+  color:#5a3d05;background:linear-gradient(180deg,#ffe9a8,var(--gold2));border:2px solid #fff6d8;
+  box-shadow:0 3px 8px rgba(0,0,0,.45);transition:transform .12s}
+.prog-arena:active{transform:scale(.96)}
+@media(max-width:400px){
+  .rank-tabs button{padding:4px 9px}
+  .prog-tile b{font-size:1.15rem}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   v13 — «Активні характеристики» і Здоровʼя/Мана обʼєднано: вісім
+   плиток смугою ПІД портретом, 4 в ряд — значок, число, підпис.
+   ═══════════════════════════════════════════════════════════════ */
+.stat-badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0 0}
+.stat-badges .sb{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 3px 7px;
+  border-radius:14px;background:linear-gradient(180deg,#17356a,#0b1f44);border:1.5px solid var(--gold2);
+  box-shadow:0 4px 10px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.1)}
+.sb-ic{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;font-size:.95rem;line-height:1;
+  background:radial-gradient(circle at 34% 28%,var(--sb1,#3d6fc0),var(--sb2,#132d5c));
+  border:2px solid var(--gold);box-shadow:0 2px 6px rgba(0,0,0,.45),inset 0 -3px 6px rgba(0,0,0,.3)}
+/* намальовані медальйони (img/stats/*.webp) — свій обідок і фон уже в картинці */
+.sb-ic.sb-img{width:40px;height:40px;border:0;border-radius:0;background:none;box-shadow:none;
+  object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.stat-badges .sb b{font-family:'Fredoka One','Nunito',cursive;font-weight:400;font-size:1rem;line-height:1.1;color:var(--sbv,#fff)}
+.stat-badges .sb small{max-width:100%;font-size:.6rem;font-weight:800;line-height:1.1;color:#c9d6ee;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb.hp{--sb1:#ff8f9f;--sb2:#b4172a;--sbv:#ffb3bf}
+.sb.mp{--sb1:#9ad6ff;--sb2:#1c4fb0;--sbv:#9ad6ff}
+.sb.dmg{--sb1:#ff9c88;--sb2:#a8321b;--sbv:#ff9c88}
+.sb.arm{--sb1:#7fe0a0;--sb2:#1d7a42;--sbv:#7fe0a0}
+.sb.acc,.sb.agi{--sb1:#ffe9a8;--sb2:#b8820f;--sbv:#F2C75C}
+.sb.mdmg{--sb1:#e2b0ff;--sb2:#7a2fa8;--sbv:#e2b0ff}
+.sb.mres{--sb1:#c3b0ff;--sb2:#4d34a8;--sbv:#c3b0ff}
+@media(max-width:400px){
+  .sb-ic{width:28px;height:28px;font-size:.85rem}
+  .sb-ic.sb-img{width:34px;height:34px}
+  .stat-badges .sb b{font-size:.92rem}
+}
+
+/* v16 — рейтинг за двома напрямами: 🎓 Навчання (тести + завдання) і ⚔️ Арена */
+.rank-cats{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:12px;
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14)}
+.rank-cats button{padding:6px 8px;border-radius:9px;background:transparent;color:#c9d6ee;
+  font-weight:900;font-size:.82rem;transition:background .15s,color .15s}
+.rank-cats button.on{background:linear-gradient(180deg,#3d86dd,#17408a);color:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+
+/* v17 — «Мої здібності»: суперсили, що прокачати, теми предметів */
+.abil-card{margin-top:14px;display:flex;flex-direction:column;gap:10px;padding:12px 13px;border-radius:18px;
+  background:linear-gradient(180deg,#17356a,#0b1f44);border:2px solid var(--gold2);
+  box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+.abil-card[hidden]{display:none}
+.abil-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.ab-box{display:flex;flex-direction:column;gap:6px;padding:9px;border-radius:14px;background:rgba(8,20,42,.5);
+  border:1.5px solid rgba(140,175,235,.22)}
+.ab-box.pow{border-color:rgba(242,199,92,.55)}
+.ab-bh{font-weight:900;font-size:.86rem;color:#FBEFD0}
+.ab-chip{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:11px;background:rgba(255,255,255,.06);
+  color:#fff;font-size:.84rem;min-width:0}
+.ab-chip b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+.ab-st{flex:none;font-size:1.05rem;line-height:1}
+.ab-tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.ab-tx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800;color:#fff;font-size:.84rem}
+.ab-tx small{color:#c9d6ee;font-weight:700;font-size:.7rem}
+.ab-go{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;font-size:.85rem;
+  color:#5a3d05;background:linear-gradient(180deg,#ffe9a8,var(--gold2));border:2px solid #fff6d8;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.ab-stars{flex:none;color:#F2C75C;font-size:.86rem;letter-spacing:1px;white-space:nowrap}
+.ab-stars i{font-style:normal;color:rgba(255,255,255,.18)}
+.ab-empty{color:#c9d6ee;font-weight:700;font-size:.86rem;font-style:italic;padding:4px 2px}
+.abil-subjs{display:flex;flex-direction:column;gap:8px}
+.ab-subj{border-radius:14px;background:rgba(8,20,42,.5);border:1.5px solid rgba(140,175,235,.22);overflow:hidden}
+.ab-subj summary{display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;list-style:none}
+.ab-subj summary::-webkit-details-marker{display:none}
+.ab-subj summary::after{content:"▾";color:#f0d9a6;font-size:.8rem;transition:transform .2s}
+.ab-subj[open] summary::after{transform:rotate(180deg)}
+.ab-si{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:1.05rem;
+  background:linear-gradient(180deg,#ffe9a8,var(--gold2));border:2px solid #fff6d8}
+.ab-sn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.ab-sn b{color:#fff;font-weight:900;font-size:.92rem}
+.ab-sn small{color:#c9d6ee;font-weight:700;font-size:.72rem}
+.ab-topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;padding:0 10px 10px}
+.ab-topic{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:11px;min-width:0;
+  background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.08);transition:transform .12s,border-color .15s}
+.ab-topic[href]:hover{transform:translateY(-1px);border-color:rgba(242,199,92,.55)}
+.ab-topic.st-master{border-color:rgba(242,199,92,.7);background:linear-gradient(90deg,rgba(244,200,66,.18),rgba(255,255,255,.04))}
+.ab-topic.st-good{border-color:rgba(127,224,160,.45)}
+.ab-topic.st-new{opacity:.75}
+
+/* v20 — павутинка здібностей як на макеті: павутинка в центрі, довкола —
+   картки предметів (картинка з img/nav/, кольорова назва, характеристика, %).
+   Розміри — від ширини блоку (container query), тож телефон і десктоп однакові. */
+.ab-radar:empty{display:none}
+.ab-radar{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:1/1.1;
+  container-type:inline-size;border-radius:18px;overflow:hidden;
+  background:radial-gradient(circle at 50% 50%,rgba(90,140,230,.35),transparent 60%),linear-gradient(180deg,#1d3a78,#11295a);
+  border:2px solid var(--gold2);box-shadow:inset 0 0 30px rgba(0,0,0,.35)}
+.rd-web{position:absolute;left:50%;top:50%;width:46%;transform:translate(-50%,-50%);overflow:visible}
+.rd-ring{fill:rgba(255,255,255,.03);stroke:rgba(140,190,255,.35);stroke-width:1}
+.rd-axis{stroke:rgba(140,190,255,.45);stroke-width:1}
+.rd-tip{fill:#FFD766}
+.rd-shape{fill:#FFD766;fill-opacity:.45;stroke:#FFD766;stroke-width:2.5;stroke-linejoin:round;
+  filter:drop-shadow(0 0 6px rgba(255,215,102,.65))}
+.rd-dot{fill:#FFE066;stroke:#fff6d8;stroke-width:1.5}
+.rd-grow{animation:rdGrow 1s cubic-bezier(.2,1.4,.4,1) both}
+.rd-card{position:absolute;transform:translate(-50%,-50%);width:30%;display:flex;flex-direction:column;align-items:center;gap:.6cqw;text-align:center}
+.rd-pic{position:relative;width:62%;aspect-ratio:1;border-radius:22%;overflow:hidden;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--sc) 40%,#10224a);border:.6cqw solid #fff6d8;box-shadow:0 1cqw 2.4cqw rgba(0,0,0,.45)}
+.rd-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;transform:scale(1.2);transform-origin:center bottom}
+.rd-pic img.cover{object-position:center;transform:none;background:#fff}
+.rd-pic i{font-style:normal;font-size:7cqw;line-height:1}
+.rd-pic img+i{display:none}
+.rd-name{max-width:100%;padding:.8cqw 2.2cqw;border-radius:99px;font-weight:900;font-size:3.1cqw;line-height:1.12;color:#1d2550;
+  overflow-wrap:anywhere;
+  background:color-mix(in srgb,var(--sc) 35%,#fff);border:.4cqw solid #fff;box-shadow:0 .6cqw 1.4cqw rgba(0,0,0,.35)}
+.rd-stat{font-weight:800;font-size:2.7cqw;color:#e8eeff}
+.rd-pct{min-width:48%;padding:.5cqw 2cqw;border-radius:99px;font-family:'Fredoka One','Nunito',cursive;font-size:3.6cqw;color:#1d2550;
+  background:color-mix(in srgb,var(--sc) 45%,#fff);border:.4cqw solid #fff;box-shadow:0 .6cqw 1.4cqw rgba(0,0,0,.35)}
+.ab-radar.many{aspect-ratio:1/1.32}
+.ab-radar.many .rd-web{width:42%}
+.ab-radar.many .rd-card{width:27%}
+.ab-radar.many .rd-pic{width:56%}
+@keyframes rdGrow{from{transform:scale(.1);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* v24 — перемикач класів над павутинкою: випадаючий список */
+.ab-grades{align-self:center;display:flex;align-items:center;gap:8px;font-weight:900;font-size:.9rem;color:#FBEFD0}
+.ab-grades[hidden]{display:none}
+.ab-grades select{appearance:none;-webkit-appearance:none;min-width:150px;padding:7px 36px 7px 14px;border-radius:99px;cursor:pointer;
+  font:900 .9rem/1.2 'Nunito',sans-serif;color:#5a3d05;border:2px solid #fff6d8;box-shadow:0 2px 6px rgba(0,0,0,.4);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235a3d05' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center/12px 8px,
+    linear-gradient(180deg,#ffe9a8,var(--gold2))}
+.ab-grades select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ab-grades option{color:#1d2550;background:#fff}
+
+/* Рейтинг — у лівій панелі під аватаром; «Задані завдання» — першими у правій колонці */
+.hero-panel .rank-card,.hero-panel .prog-card{margin-top:14px}
+.content > .abil-card:first-child,
+.content > .abil-card[hidden] + .tasks-card,
+.content > .tasks-card:first-child{margin-top:0}
+
+/* Павутинка: предмет — кнопка, тап відкриває поп-ап з темами (#abilModal) */
+button.rd-card{padding:0;margin:0;background:none;border:0;color:inherit;font:inherit;cursor:pointer;transition:transform .15s}
+button.rd-card:hover{transform:translate(-50%,-50%) scale(1.05)}
+button.rd-card:active{transform:translate(-50%,-50%) scale(.96)}
+button.rd-card:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:14px}
+.ab-modal-sub{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 0;
+  color:#dfe7f5;font-weight:800;font-size:.84rem}
+.ab-modal-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 16px}
+
+/* v23 — «Мої здібності» за новим макетом: значки предметів з прозорим фоном
+   (img/abil/), кольорові таблички, окремі панелі «Мої суперсили» / «Що прокачати» */
+.ab-title{align-self:center;display:flex;align-items:center;gap:10px;max-width:100%;padding:5px 22px 5px 8px;border-radius:99px;
+  background:linear-gradient(180deg,#183a78,#0b1f44);border:2px solid var(--gold2);
+  box-shadow:0 4px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+.ab-title img{width:44px;height:auto;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.ab-title h3{margin:0;font-family:'Nunito',sans-serif;font-weight:900;font-size:1.5rem;line-height:1.1;color:#fff;
+  text-shadow:0 2px 3px rgba(0,0,0,.5)}
+.ab-title h3 span{color:#FFD766}
+
+.ab-radar{background:radial-gradient(circle at 50% 50%,rgba(90,140,230,.28),transparent 55%),linear-gradient(180deg,#143066,#0b1f48)}
+.ab-radar::before{content:"✦   ✦\A\A\A✦     ✦";white-space:pre;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:58%;text-align:center;color:#FFE9A0;font-size:4cqw;line-height:1.5;letter-spacing:10cqw;opacity:.75;pointer-events:none;
+  text-shadow:0 0 6px rgba(255,215,102,.8)}
+.rd-ico{display:block;width:96%;height:auto;margin-bottom:-2.6cqw;filter:drop-shadow(0 1.2cqw 1.6cqw rgba(0,0,0,.45));pointer-events:none}
+.rd-name{position:relative;padding:1cqw 2cqw;font-size:3.3cqw;color:#1d2550;
+  background:color-mix(in srgb,var(--sc) 75%,#fff);border:.5cqw solid color-mix(in srgb,var(--sc) 40%,#fff);
+  /* перенос лише між словами: «Математика», «Інформатика» не ріжемо посередині —
+     табличка може бути трохи ширша за картку */
+  max-width:120%;overflow-wrap:normal;word-break:keep-all;hyphens:none}
+.rd-name.long{font-size:2.6cqw;padding-inline:1.4cqw}   /* слово довше за 12 літер («Природознавство») */
+.rd-stat{font-size:2.8cqw;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.rd-pct{min-width:40%;font-size:3.9cqw;background:color-mix(in srgb,var(--sc) 70%,#fff);border-color:color-mix(in srgb,var(--sc) 35%,#fff)}
+.ab-radar.many .rd-ico{width:86%}
+
+.abil-top{display:flex;flex-direction:column;gap:12px}
+.ab-box{gap:8px;padding:12px;border-radius:18px;background:linear-gradient(180deg,#143066,#0b1f44);
+  border:2px solid var(--gold2);box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12)}
+.ab-box.pow{border-color:var(--gold2)}
+.ab-bh{display:flex;align-items:center;gap:10px;font-family:'Nunito',sans-serif;font-weight:900;font-size:1.22rem;color:#fff;
+  text-shadow:0 2px 3px rgba(0,0,0,.45)}
+.ab-bh img{width:38px;height:38px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.ab-bh span{flex:1;min-width:0}
+.ab-all{flex:none;display:flex;align-items:center;gap:6px;padding:5px 12px 5px 16px;border-radius:99px;font:800 .82rem/1 'Nunito',sans-serif;
+  color:#e8eeff;background:rgba(0,0,0,.25);border:1.5px solid rgba(140,190,255,.55);cursor:pointer;transition:background .15s}
+.ab-all b{font-size:1.15rem;line-height:.8;color:#8fc3ff}
+.ab-all:hover{background:rgba(140,190,255,.18)}
+.ab-all:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* рядок суперсили */
+.ab-box.pow .ab-chip{gap:12px;padding:8px 12px;border-radius:14px;background:rgba(20,45,95,.7);
+  border:1.5px solid rgba(140,175,235,.3);color:#fff;text-decoration:none;transition:transform .12s,border-color .15s}
+.ab-box.pow a.ab-chip:hover{transform:translateY(-1px);border-color:rgba(242,199,92,.6)}
+.ab-ti{flex:none;width:48px;height:44px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.ab-te{display:grid;place-items:center;font-size:1.6rem;line-height:1}
+.ab-box.pow .ab-tx b{font-size:.98rem;white-space:normal}
+.ab-box.pow .ab-tx small{color:#6fb6ff;font-size:.78rem;font-weight:800}
+.ab-box.pow .ab-stars{font-size:1.45rem;letter-spacing:2px;text-shadow:0 2px 3px rgba(0,0,0,.45)}
+.ab-box.pow .ab-stars i{color:rgba(120,160,230,.3)}
+
+/* картки «Що прокачати» — три в ряд навіть на телефоні */
+.ab-ups{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:6px}
+.ab-box.up .ab-chip{flex-direction:column;align-items:stretch;gap:5px;padding:7px 4px 8px;border-radius:14px;text-align:center;min-width:0;
+  background:rgba(20,45,95,.7);border:1.5px solid rgba(140,175,235,.3)}
+.ab-box.up .ab-ti{align-self:center;width:100%;max-width:150px;height:64px}
+.ab-box.up .ab-te{font-size:2.4rem}
+.ab-pill{align-self:center;max-width:100%;margin-top:-10px;position:relative;padding:3px 4px;letter-spacing:-.01em;border-radius:99px;
+  font-weight:900;font-size:.66rem;line-height:1.15;color:#1d2550;overflow-wrap:break-word;
+  background:color-mix(in srgb,var(--sc) 75%,#fff);border:2px solid color-mix(in srgb,var(--sc) 40%,#fff);box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.ab-box.up .ab-tx{align-items:center;flex:none}
+.ab-box.up .ab-tx b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:.8rem}
+.ab-box.up .ab-tx small{color:#8fc3ff;font-size:.66rem}
+.ab-bar{display:block;height:9px;margin-top:auto;border-radius:99px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);overflow:hidden}
+.ab-bar i{display:block;height:100%;min-width:4px;border-radius:inherit;background:linear-gradient(180deg,color-mix(in srgb,var(--sc) 60%,#fff),var(--sc))}
+.ab-pc{align-self:flex-end;margin-top:-3px;font-weight:900;font-size:.8rem;color:#fff}
+.ab-box.up .ab-go{width:auto;height:auto;padding:7px 2px;border-radius:99px;font-weight:900;font-size:.76rem;color:#3a2604;text-decoration:none;
+  background:linear-gradient(180deg,#ffe79a,#f2bf3c);border:2px solid #fff3c4;box-shadow:0 3px 0 #b8861a,0 4px 8px rgba(0,0,0,.4)}
+.ab-box.up .ab-go:active{transform:translateY(2px);box-shadow:0 1px 0 #b8861a}
+@media (min-width:600px){
+  .ab-pill{padding:3px 10px;font-size:.78rem}
+  .ab-box.up .ab-go{font-size:.86rem}
+}
+
+/* телефон: «Мої здібності» стоять у лівій панелі перед рейтингом (переносить скрипт у hero.html) */
+.hero-panel .abil-card{margin-top:14px}
+
+/* ====== МІЙ РОЗКЛАД (sk-schedule.js) — у тому ж стилі, що й «Задані завдання» ====== */
+.sched-list{position:relative;z-index:1;display:flex;flex-direction:column;gap:7px}
+.sched-row{display:flex;align-items:center;gap:10px;background:var(--inset-bg,rgba(8,20,42,.6));
+  border:1.5px solid var(--card-bd-soft,rgba(140,175,235,.3));border-left:5px solid #8fb4ea;border-radius:12px;padding:8px 11px}
+.sched-row.k-club{border-left-color:#6fdc9a}
+.sched-row.k-tutor{border-left-color:#f0a35e}
+.sched-row.k-other{border-left-color:#c9a0f5}
+.sched-row.past{opacity:.5}
+.sched-row.now{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,199,92,.3)}
+.sched-tm{flex:none;min-width:86px;font-weight:900;font-size:.82rem;color:var(--gold)}
+.sched-nm{flex:1;min-width:0}
+.sched-nm b{display:block;font-size:.95rem;line-height:1.2;overflow-wrap:anywhere}
+.sched-nm small{display:block;font-weight:700;font-size:.75rem;color:#c6d3ea;overflow-wrap:anywhere}
+.sched-tag{flex:none;font-weight:900;font-size:.72rem;line-height:1;border-radius:99px;padding:5px 9px;
+  background:rgba(242,199,92,.2);color:var(--gold);border:1.5px solid rgba(242,199,92,.6)}
+.sched-tag.now{background:linear-gradient(180deg,#8ff0b0,#3fce74);color:#0f2e17;border-color:#2aa257}
+.sched-day{margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
+.sched-dh{font-weight:900;color:var(--gold);font-size:.95rem}
+.sched-day.today .sched-dh{text-decoration:underline;text-underline-offset:3px}
+.sched-none{font-weight:700;font-size:.85rem;color:#a9bcd8;font-style:italic}
+@media(max-width:560px){ .sched-tm{min-width:74px;font-size:.78rem} }
+
+/* ====== МОЇ ГРОШІ (sk-money.js) ====== */
+.money-bal{position:relative;z-index:1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:-2px 0 10px}
+.money-bal b{font-family:'Fredoka One','Nunito',cursive;font-size:2rem;color:var(--gold);text-shadow:0 2px 4px rgba(0,0,0,.4);line-height:1}
+.money-bal small{font-weight:800;font-size:.78rem;color:#c6d3ea}
+.money-goal{position:relative;z-index:1;background:var(--inset-bg,rgba(8,20,42,.6));border:1.5px solid var(--card-bd-soft,rgba(140,175,235,.3));
+  border-radius:12px;padding:9px 11px;margin-bottom:8px}
+.money-goal.done{border-color:#3fce74}
+.money-gh{display:flex;justify-content:space-between;gap:8px;font-weight:900;font-size:.95rem}
+.money-gh b{color:var(--gold)}
+.money-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin:6px 0 4px}
+.money-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),#3fce74)}
+.money-goal small{font-weight:800;font-size:.75rem;color:#c6d3ea}
+.money-row{border-left-color:#3fce74}
+.money-row.out{border-left-color:#ff8a7a}
+.money-row.out .sched-tm{color:#ffb3a8}
+.money-row.in .sched-tm{color:#8ff0b0}
+
+/* ====== Терміни завдань (етап 2) ====== */
+.task-item.due-overdue{border-color:#ff8a7a;box-shadow:0 0 0 2px rgba(255,138,122,.45)}
+.task-item.due-overdue .t-tx small{color:#8a1d10}
+
+/* «Задані завдання» — найвище в панелі героя, над портретом (скарга 4.12) */
+.hero-panel{display:flex;flex-direction:column}
+.hero-panel > .assign-card{order:-1;margin-top:0;margin-bottom:12px}
+
+/* Головна: у шапці лише логотип і назва — ступені й стати вже є на сторінці (10.12) */
+.sk-hd .sk-hd__nav,.sk-hd .sk-hd__strip{display:none!important}
+
+/* ── ПІДВАЛ (QA 11.12, баг 17): раніше стилів не було — темно-синій текст поверх картинки, частково під нижнім меню ── */
+.site-foot{position:relative;z-index:1;max-width:520px;margin:22px auto 18px;padding:10px 16px 12px;
+  text-align:center;line-height:1.5;color:#dfe8f8;font-size:.74rem;font-weight:700;letter-spacing:.2px;
+  background:rgba(8,20,42,.62);border:1px solid rgba(242,199,92,.28);border-radius:14px}
+.site-foot .brand{color:var(--gold);font-weight:900;font-size:.86rem;letter-spacing:.4px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.site-foot .rights{opacity:.8}
+.site-foot a{color:#cfe0ff;font-weight:800}

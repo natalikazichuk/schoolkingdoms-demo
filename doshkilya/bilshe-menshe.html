@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Більше чи менше? — порівнюємо</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
+<style>
+:root{
+  --ink:#2c2b3a;--soft:#6b6a7d;--paper:#fff9ef;--line:#ece3d2;--card:#fff;
+  --red:#ff6b6b;--orange:#ffa94d;--yellow:#ffd43b;--green:#51cf66;--teal:#22b8cf;
+  --blue:#4dabf7;--indigo:#748ffc;--purple:#cc5de8;--pink:#f783ac;
+  --good:#37b26f;--good-bg:#e4f7ec;--bad:#e06666;--bad-bg:#fbe7e7;
+
+  /* ── СЕМАНТИКА КОЛЬОРІВ (ролі, а не просто кольори) ── */
+  --coral:#ff7a5c;          /* літера / поточне завдання — фірмовий колір алфавіту */
+  --primary:var(--blue);    /* основна дія */
+  --success:var(--green);   /* успіх */
+  --learn:var(--teal);      /* навчальний контент (прогрес) */
+  --nav:#16294f;            /* навігація */
+
+  /* ── ЄДИНА СИСТЕМА ELEVATION (мʼякі тіні для поверхонь) ── */
+  --e1:0 1px 3px rgba(44,43,58,.14);    /* рівень 1 — дрібні контроли (іконки) */
+  --e2:0 5px 16px rgba(44,43,58,.10);   /* рівень 2 — картки / поверхні */
+  --e3:0 12px 28px rgba(44,43,58,.16);  /* рівень 3 — оверлеї / модалки */
+  /* тактильна база для натискних кнопок (суцільний зсув) */
+  --shadow:0 6px 0 rgba(44,43,58,.13);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Nunito',system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%,rgba(255,212,59,.28),transparent 42%),
+    radial-gradient(circle at 88% 14%,rgba(77,171,247,.26),transparent 44%),
+    radial-gradient(circle at 78% 92%,rgba(204,93,232,.22),transparent 46%),
+    radial-gradient(circle at 8% 86%,rgba(81,207,102,.24),transparent 44%),
+    var(--paper);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  padding:14px;padding-bottom:calc(82px + env(safe-area-inset-bottom));
+}
+.wrap{width:100%;max-width:540px;flex:1;display:flex;flex-direction:column}
+h1,h2,h3,.disp{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;letter-spacing:.3px}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex;animation:pop .32s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ── дрібні кнопки ── */
+.iconbtn{width:44px;height:44px;border:2px solid var(--line);background:#fff;border-radius:14px;
+  font-size:20px;cursor:pointer;display:grid;place-items:center;flex:none;color:var(--ink)}
+.iconbtn.off{opacity:.4}
+.abcbtn{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:15px;letter-spacing:.5px;color:var(--coral)}
+.sndbtn svg{width:22px;height:22px;display:block}
+.iconbtn:active{transform:translateY(2px)}
+.big-btn{border:none;border-radius:18px;padding:16px 20px;font-family:'Fredoka','Nunito',sans-serif;font-size:20px;
+  cursor:pointer;color:#fff;background:var(--primary);box-shadow:0 6px 0 #2f8fd6;width:100%}
+.big-btn:active{transform:translateY(3px);box-shadow:0 3px 0 #2f8fd6}
+.big-btn.blue{background:var(--primary);box-shadow:0 6px 0 #2f8fd6}
+.big-btn.blue:active{box-shadow:0 3px 0 #2f8fd6}
+.big-btn.success{background:var(--success);box-shadow:0 6px 0 #37a052}
+.big-btn.success:active{box-shadow:0 3px 0 #37a052}
+.big-btn:disabled{filter:grayscale(.5);opacity:.65;cursor:not-allowed}
+
+/* ══════════════ START ══════════════ */
+#start{justify-content:flex-start;text-align:center;gap:11px;padding-top:6px;position:relative}
+/* Стартовий екран теж вміщаємо над фіксованим футером, щоб прогрес-бар було
+   видно без прокрутки. Картинка героя — гнучка: стискається, коли місця мало. */
+#start.screen{min-height:0}
+#start.screen.on{flex:0 0 auto;height:calc(100dvh - 96px - env(safe-area-inset-bottom));overflow-y:auto}
+.start-top{position:absolute;top:22px;left:0;width:auto;margin:0;z-index:5}
+.abc-blocks{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
+.ab{position:relative;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:34px;color:#fff;transform:rotate(var(--r));
+  box-shadow:0 6px 0 rgba(0,0,0,.14),inset 0 -5px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.28)}
+.ab::after{content:attr(data-o);position:absolute;right:-9px;bottom:-9px;font-size:23px;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.ab:nth-child(1){background:var(--red);--r:-7deg}.ab:nth-child(2){background:var(--orange);--r:5deg}
+.ab:nth-child(3){background:var(--green);--r:-4deg}.ab:nth-child(4){background:var(--blue);--r:6deg}
+.ab:nth-child(5){background:var(--purple);--r:-5deg}
+#start h1{font-family:'Comfortaa','Fredoka','Nunito',sans-serif;font-weight:700;font-size:38px;margin:8px 0 0;line-height:1.05;color:#1e3a6b}
+.sub{color:var(--soft);font-weight:800;margin:0;font-size:16px}
+.rhyme{background:#fff;border:3px dashed #cdd8ea;border-radius:20px;padding:13px 18px;
+  font-style:italic;color:#3a5a8c;font-weight:800;max-width:400px;margin:2px auto 0;box-shadow:var(--e1)}
+.start-hero{max-width:440px;width:100%;margin:0 auto;flex:1 1 auto;min-height:120px;
+  max-height:clamp(170px,34vh,340px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.start-hero img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+.start-btns{display:flex;flex-direction:column;gap:10px;max-width:440px;margin:2px auto 0;width:100%}
+.big-btn.blue.locked{background:#3d76bd;box-shadow:0 6px 0 #2d5990}
+.big-btn.blue.locked:active{box-shadow:0 3px 0 #2d5990}
+/* «Тренажер пройдено» — одразу під назвою, замість підказки-віршика */
+.done-card{display:none;align-items:center;gap:12px;max-width:440px;width:100%;margin:2px auto 0;
+  background:linear-gradient(180deg,#fffdf4,#fff6df);border:3px solid #f4c842;border-radius:20px;
+  padding:10px 14px;text-align:left;box-shadow:0 0 0 3px #fff9e6,var(--e2)}
+.done-card.on{display:flex}
+.done-card .dc-ic{font-size:30px;flex:none;animation:dctrophy 2.4s ease-in-out infinite}
+@keyframes dctrophy{0%,100%{transform:rotate(0)}45%{transform:rotate(-8deg) scale(1.08)}70%{transform:rotate(6deg)}}
+.done-card .dc-body{flex:1;min-width:0}
+.done-card .dc-got{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:15px;color:#8a5e16;line-height:1.2}
+.done-card .dc-go{font-weight:800;font-size:12px;color:var(--soft);margin-top:3px;line-height:1.25}
+.prog-card{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--line);
+  border-radius:20px;padding:12px 16px;max-width:440px;margin:2px auto 0;width:100%;box-shadow:var(--e2)}
+.prog-card .pc-ic{font-size:26px;flex:none}
+.prog-card .pc-body{flex:1;min-width:0;text-align:left}
+.prog-card .pc-txt{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;color:var(--ink);font-size:16px;margin-bottom:7px}
+.prog-card .pc-bar{height:12px;background:#efe6d3;border-radius:999px;overflow:hidden}
+.prog-card .pc-bar>span{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#51cf66,#94e08a);transition:width .5s ease}
+.prog-card .pc-star{font-size:22px;flex:none;filter:grayscale(1) opacity(.55);transition:filter .3s,transform .3s}
+.prog-card.done{border-color:#f4c842;box-shadow:0 0 0 3px #fff3c9,var(--e2)}
+.prog-card.done .pc-star{filter:none;animation:pcstar 1.2s ease-in-out infinite}
+@keyframes pcstar{0%,100%{transform:scale(1)}50%{transform:scale(1.18) rotate(8deg)}}
+
+/* ── верхня панель ── */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.topbar .title{flex:1;min-width:0;font-family:'Fredoka','Nunito',sans-serif;font-size:20px;line-height:1.1}
+.topbar .title small{display:block;font-family:'Nunito';font-weight:800;font-size:12px;color:var(--soft)}
+.progress-line{flex:1;min-width:0}
+.bar{height:12px;background:#f0e7d6;border-radius:8px;overflow:hidden}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--learn),#63d3e3);
+  border-radius:8px;transition:width .45s}
+.progress-line .pt{font-weight:800;font-size:12px;color:var(--soft);margin:3px 2px 0;display:block}
+
+/* вибір голосу */
+.voice-row{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--soft);
+  font-weight:800;margin:0 0 10px;padding:6px 10px;background:#fff;border:2px solid var(--line);border-radius:12px}
+.voice-row.hidden{display:none}
+.voice-row select{font:800 .82rem 'Nunito',sans-serif;color:var(--ink);border:none;background:transparent;flex:1;min-width:0}
+.voice-row select:focus{outline:2px solid var(--yellow)}
+/* ── СВЯТКОВА НАГОРОДА ── */
+.win-ov{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  padding:18px;background:rgba(28,27,42,.62);overflow:hidden}
+.win-ov.on{display:flex}
+.win-confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.win-card{position:relative;z-index:1;width:100%;max-width:400px;background:var(--paper);
+  border-radius:26px;padding:24px 20px 20px;text-align:center;box-shadow:var(--e3);
+  animation:winpop .42s cubic-bezier(.2,1.35,.4,1) both}
+@keyframes winpop{from{opacity:0;transform:scale(.82) translateY(18px)}to{opacity:1;transform:none}}
+.win-emoji{font-size:46px;line-height:1}
+.win-title{font-family:'Comfortaa','Fredoka','Nunito',sans-serif;font-weight:700;font-size:24px;color:var(--coral);margin:6px 0 2px}
+.win-sub{color:var(--ink);font-weight:800;font-size:15px;margin:0 0 14px}
+.win-coins{display:inline-flex;align-items:center;gap:8px;background:#fff6df;border:2px solid #f4c842;
+  color:#8a5e16;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:20px;padding:8px 18px;border-radius:999px;margin-bottom:16px}
+.win-coins .skc.g{color:#a8770a}.win-coins .skc.s{color:#5d6878}   /* золоті/срібні на світлому тлі */
+.reward-item{position:relative;display:flex;align-items:center;gap:14px;text-align:left;background:#fff;
+  border:3px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--e2);margin-bottom:18px}
+.reward-new{position:absolute;top:-9px;left:12px;background:var(--coral);color:#fff;font-family:'Fredoka','Nunito',sans-serif;
+  font-weight:700;font-size:10px;letter-spacing:.5px;padding:2px 9px;border-radius:8px}
+.reward-item .pic{width:88px;height:88px;flex:none;border-radius:16px;display:grid;place-items:center;
+  font-size:46px;background:linear-gradient(160deg,#efe4ff,#d3bcff);box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
+.reward-item .pic img{width:100%;height:100%;object-fit:contain;padding:8px}
+.reward-item .rx{flex:1;min-width:0}
+.reward-item .rname{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:17px;color:var(--ink);margin-bottom:5px;line-height:1.15}
+.reward-item .rstat{display:inline-block;background:var(--good-bg);color:var(--good);font-weight:800;font-size:13px;padding:3px 10px;border-radius:8px}
+.reward-item .rmeta{color:var(--soft);font-weight:700;font-size:12px;margin-top:5px}
+.win-actions{display:flex;flex-direction:column;gap:8px}
+.win-close{background:none;border:none;color:var(--soft);font-family:'Nunito',sans-serif;font-weight:800;
+  font-size:15px;cursor:pointer;padding:6px}
+.win-got{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:17px;color:var(--coral);margin:0 0 12px;line-height:1.2}
+.win-why{display:block;margin-top:6px;font-family:'Nunito',sans-serif;font-weight:700;
+  font-size:11px;color:var(--soft);word-break:break-word}
+.win-stat{display:inline-flex;align-items:center;gap:8px;background:#eaf7ef;border:2px solid #9ad8b4;
+  color:#1f7a4d;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:16px;padding:7px 16px;border-radius:999px;margin:0 0 10px}
+.gtile.done{border-color:#9ad8b4;background:#f4fcf7}
+.gtile.done .go{color:var(--good)}
+/* ══════════════ GAMES HUB ══════════════ */
+#games{gap:12px}
+.games-lock{background:#fff;border:3px dashed var(--line);border-radius:20px;padding:22px 18px;
+  text-align:center;display:none}
+.games-lock.on{display:block}
+.games-lock .lk{font-size:44px}
+.games-lock h3{margin:8px 0 4px;font-size:22px}
+.games-list{display:flex;flex-direction:column;gap:12px}
+.games-list.locked{opacity:.45;pointer-events:none;filter:grayscale(.6)}
+.gtile{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid var(--line);
+  border-radius:20px;padding:14px;cursor:pointer;box-shadow:var(--e2);transition:transform .12s,box-shadow .12s}
+.gtile:active{transform:translateY(1px) scale(.99);box-shadow:var(--e1)}
+.gtile .ic{width:60px;height:60px;border-radius:18px;flex:none;display:grid;place-items:center;
+  font-size:30px;color:#fff;background-color:var(--c,var(--blue));
+  background-image:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0) 45%),
+                  linear-gradient(0deg,rgba(0,0,0,.18),rgba(0,0,0,0) 42%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -5px 0 rgba(0,0,0,.18),0 4px 9px rgba(0,0,0,.20);
+  text-shadow:0 2px 3px rgba(0,0,0,.28)}
+.gtile .ic .gapU{font-family:'Comfortaa','Fredoka','Nunito',sans-serif;font-weight:700;font-size:26px;line-height:1;
+  padding:0 3px 3px;border-bottom:4px solid rgba(255,255,255,.9);border-radius:2px}
+.gtile .tx{flex:1;min-width:0}
+.gtile .tx b{font-family:'Fredoka','Nunito',sans-serif;font-size:19px;display:block;line-height:1.1}
+.gtile .tx span{color:var(--soft);font-size:13px;font-weight:800}
+.gtile .go{font-size:24px;color:var(--soft)}
+
+/* ══════════════ PLAY ══════════════ */
+#play{gap:8px}
+.play-top{display:flex;align-items:center;gap:10px}
+.dots-row{display:flex;gap:5px;flex:1;flex-wrap:wrap}
+.dots-row i{flex:1;min-width:12px;height:11px;border-radius:4px;background:#ecdfca}
+.dots-row i.ok{background:var(--green)}.dots-row i.no{background:#cdbfa6}
+.qbox{background:#fff;border:3px solid var(--line);border-radius:24px;box-shadow:var(--e2);
+  padding:12px 14px;text-align:center;position:relative}
+.qlabel{color:var(--coral);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.5px;margin:0 0 4px}
+.q-emoji{font-size:64px;line-height:1;margin:0;min-height:100px;display:flex;align-items:center;justify-content:center}
+.q-emoji img{max-width:150px;max-height:100px;width:auto;height:auto;object-fit:contain;display:block}
+.q-word{font-family:'Fredoka','Nunito',sans-serif;font-size:40px;letter-spacing:4px;margin:4px 0 2px}
+.q-word .gap{display:inline-block;min-width:.62em;text-align:center;color:var(--coral);border-bottom:5px solid var(--coral);border-radius:2px}
+.q-word .gap.filled{color:var(--good);border-bottom-color:var(--good);animation:gappop .35s ease}
+@keyframes gappop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.q-speak{margin-top:8px;background:var(--blue);color:#fff;border:none;border-radius:14px;
+  padding:9px 16px;font-family:'Fredoka','Nunito',sans-serif;font-size:16px;cursor:pointer;box-shadow:0 4px 0 #2f8fd6}
+.q-speak:active{transform:translateY(3px);box-shadow:0 1px 0 #2f8fd6}
+.q-sub{color:var(--soft);font-weight:800;margin:8px 0 0;font-size:15px}
+.q-ask{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;color:var(--ink);font-size:18px;margin:0}
+.sound-fx{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;
+  width:100%;height:92px;margin:0 auto;cursor:pointer}
+.sound-fx .sf-ic{font-size:46px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.2));animation:sfbob 1.8s ease-in-out infinite}
+.sf-arcs{display:inline-flex;align-items:center;gap:5px}
+.sf-arcs i{display:block;border:5px solid transparent;border-right-color:var(--blue);border-radius:50%;
+  animation:sfarc 1.5s ease-in-out infinite}
+.sf-arcs i:nth-child(1){width:11px;height:20px;animation-delay:0s}
+.sf-arcs i:nth-child(2){width:16px;height:32px;animation-delay:.18s}
+.sf-arcs i:nth-child(3){width:21px;height:44px;animation-delay:.36s}
+.sf-note{position:absolute;font-size:17px;pointer-events:none;animation:sffloat 2.4s ease-in-out infinite}
+.sf-note.n1{left:24%;top:0;animation-delay:0s}
+.sf-note.n2{right:20%;top:-2px;font-size:14px;animation-delay:.6s}
+.sf-note.n3{left:20%;bottom:4px;font-size:14px;animation-delay:1.2s}
+.sound-fx.on .sf-ic{animation-duration:.55s}
+.sound-fx.on .sf-arcs i{animation-duration:.7s}
+@keyframes sfarc{0%,100%{opacity:.16;transform:translateX(0)}50%{opacity:1;transform:translateX(3px)}}
+@keyframes sfbob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(4deg)}}
+@keyframes sffloat{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-9px);opacity:1}}
+.listen-btn{display:inline-flex;align-items:center;gap:10px;border:none;cursor:pointer;margin-top:4px;
+  background:var(--blue);color:#fff;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:16px;
+  padding:8px 20px 8px 8px;border-radius:999px;box-shadow:0 5px 0 #2f8fd6}
+.listen-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #2f8fd6}
+.listen-btn .pic{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.24);
+  display:grid;place-items:center;font-size:15px}
+@media(prefers-reduced-motion:reduce){
+  .sound-fx .sf-ic,.sf-arcs i,.sf-note{animation:none}
+  .sf-arcs i{opacity:.7}.sf-note{opacity:.8}}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.opt{position:relative;background:#fff;border:3px solid var(--line);border-radius:18px;padding:11px 8px;
+  font-family:'Fredoka','Nunito',sans-serif;font-size:28px;cursor:pointer;box-shadow:0 5px 0 rgba(44,43,58,.13);transition:transform .1s;color:var(--ink)}
+.opt.word{font-size:20px}
+/* мʼякі пастельні картки за позицією */
+.opts .opt:nth-child(1){background:#f3e8ff;border-color:#d8b4fe;box-shadow:0 5px 0 #c9a3f5}
+.opts .opt:nth-child(2){background:#e3f0ff;border-color:#9ec5fe;box-shadow:0 5px 0 #8fb8f5}
+.opts .opt:nth-child(3){background:#fde7f1;border-color:#f7a8cd;box-shadow:0 5px 0 #ef8fbc}
+.opts .opt:nth-child(4){background:#ffeede;border-color:#ffc98f;box-shadow:0 5px 0 #f5bd7f}
+.opts .opt:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(44,43,58,.22)}
+.opt.correct{background:var(--good-bg)!important;border-color:var(--good)!important;color:var(--good)!important;box-shadow:0 5px 0 #86d3a6!important}
+.opt.correct::after{content:"⭐";position:absolute;top:5px;right:9px;font-size:16px}
+.opt.shake{animation:optshake .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes optshake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.opt:disabled{cursor:default}
+.round-label{text-align:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;color:var(--coral);font-size:14px;margin:-2px 0 0}
+.mascot{margin-top:auto;display:flex;flex-direction:row;align-items:flex-end;justify-content:flex-end;
+  gap:10px;opacity:.96;pointer-events:none;padding:4px 2px 0;width:100%}
+.mascot .m-ic{line-height:0;font-size:54px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.15));animation:mfloat 3s ease-in-out infinite}
+.mascot .m-ic img.m-full{height:132px;width:auto;display:block;filter:drop-shadow(0 5px 6px rgba(0,0,0,.22))}
+.mascot .m-ic img.m-photo{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:var(--e2);display:block}
+.mascot .m-bubble{position:relative;align-self:center;margin-bottom:28px;background:#fff;border:2px solid var(--line);
+  border-radius:16px;padding:8px 14px;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:14px;color:var(--soft);box-shadow:var(--e1)}
+.mascot .m-bubble::after{content:"";position:absolute;right:-8px;top:50%;transform:translateY(-50%);
+  border:7px solid transparent;border-left-color:#fff}
+/* нижчі екрани — зменшуємо, але лишаємо героя внизу */
+@media(max-height:760px){.mascot .m-ic img.m-full{height:106px}.mascot .m-bubble{margin-bottom:22px}}
+@media(max-height:680px){.mascot .m-ic img.m-full{height:86px}.mascot .m-bubble{font-size:12px;padding:6px 10px;margin-bottom:16px}}
+@media(max-height:600px){.mascot{display:none}}
+@keyframes mfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.mascot .m-ic{animation:none}}
+.feedback{border-radius:18px;padding:10px;text-align:center;font-weight:800;font-size:16px;display:none}
+.feedback.on{display:block}
+.feedback.good{background:var(--good-bg);color:var(--good)}
+.feedback.bad{background:var(--bad-bg);color:var(--bad)}
+
+/* результат */
+.result-card{background:#fff;border:3px solid var(--line);border-radius:26px;padding:26px 20px;
+  box-shadow:var(--e2);text-align:center}
+.big-stars{font-size:52px;letter-spacing:8px}
+.big-stars .s{color:#e5dcc9}
+.big-stars .s.f{color:var(--yellow);animation:star .4s ease both}
+.big-stars .s.f:nth-child(2){animation-delay:.15s}.big-stars .s.f:nth-child(3){animation-delay:.3s}
+@keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.result-card h2{font-size:28px;margin:10px 0 4px}
+.btn-row{display:flex;gap:10px}
+.btn-row .big-btn{font-size:17px;padding:15px}
+
+.foot{text-align:center;color:var(--soft);font-size:12px;font-weight:800;padding:12px 0 2px}
+.no-voice .lc-listen,.no-voice .q-speak,.no-voice .listen-btn,.no-voice .voice-row{display:none!important}
+@media(max-width:440px){
+  /* цифри в один рядок + компактніший старт, щоб кнопки й прогрес влізли на телефоні */
+  .abc-blocks{gap:8px;margin:2px 0;padding-left:48px}  /* лишаємо місце під стрілку зліва */
+  .ab{width:52px;height:52px;border-radius:14px;font-size:28px}
+  .ab::after{font-size:19px;right:-7px;bottom:-7px}
+  #start{gap:8px;padding-top:8px}
+  #start h1{font-size:30px}
+  .sub{font-size:14px}
+  .rhyme{padding:9px 14px;font-size:14px;border-radius:16px}
+  .start-btns{gap:8px}
+  #start .big-btn{padding:13px 18px;font-size:18px}
+  .prog-card{padding:10px 14px}
+  .prog-card .pc-txt{margin-bottom:5px}
+}
+/* ── ЦИФРИ: лічба предметів ── */
+.count-box{display:flex;flex-direction:column;gap:10px;justify-content:center;align-items:center;min-height:110px;padding:8px}
+.cb-row{display:flex;gap:10px;justify-content:center;align-items:center}
+.count-box span{font-size:44px;line-height:1;animation:cbpop .3s ease both}
+.count-box.many{gap:7px}
+.count-box.many .cb-row{gap:7px}
+.count-box.many span{font-size:34px}
+.count-box.zero{flex-direction:column;gap:6px}
+.count-box.zero .cz-ic{font-size:clamp(96px,28vw,190px);opacity:.6}
+.count-box.zero .cz-t{font-weight:800;color:var(--soft);font-size:16px}
+@keyframes cbpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+/* ══════════════ «Більше чи менше?» — своє, поверх стилів «Вчимо цифри» ══════════════ */
+/* дві групи-варіанти: пастельні картки .opt (як у «Що більше?»), усередині — предмети рядками */
+.opts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.opt.grp{min-width:0;overflow:hidden;padding:8px 6px;min-height:clamp(130px,24vh,210px);display:flex;align-items:center;justify-content:center}
+.opt.grp .count-box{min-height:0;padding:4px;gap:8px}
+.opt.grp .cb-row{gap:8px}
+.opt.grp .count-box span{font-size:clamp(28px,8vw,42px)}
+.opt.grp .count-box.many span{font-size:clamp(24px,6.4vw,32px)}
+.opt.grp .count-box.many,.opt.grp .count-box.many .cb-row{gap:5px}
+/* число з крапочками-підказками (рівні 4–5) */
+.opt.numgrp{flex-direction:column;gap:6px}
+.opt.numgrp .nb{font-family:'Comfortaa','Fredoka','Nunito',sans-serif;font-size:clamp(48px,13vw,64px);line-height:1}
+.opt.numgrp .pips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:120px}
+.opt.numgrp .pip{width:10px;height:10px;border-radius:50%;background:var(--orange);display:block}
+/* третя кнопка «Порівну» / знаки > < = — на всю ширину під картками */
+.opts .opt.wide{grid-column:1/-1;font-size:22px;padding:12px 8px;background:#fff8e1!important;border-color:#ffd77a!important;box-shadow:0 5px 0 #f0c45a!important}
+.opts.signs{grid-template-columns:repeat(3,1fr)}
+.opts.signs .opt{font-size:40px;padding:6px 8px;font-family:'Comfortaa','Fredoka','Nunito',sans-serif;background:#e3f0ff!important;border-color:#9ec5fe!important;box-shadow:0 5px 0 #8fb8f5!important}
+.opts.signs .opt.correct{background:var(--good-bg)!important;border-color:var(--good)!important;box-shadow:0 5px 0 #86d3a6!important}
+.opt:disabled:not(.correct):not(.shake){opacity:.85}
+/* рівність / знак між числами в питанні */
+.q-cmp{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 0;
+  font-family:'Comfortaa','Fredoka','Nunito',sans-serif;font-size:40px;color:#3a5a8c}
+.q-cmp .gap{min-width:56px;height:56px;border-radius:14px;border:3px dashed var(--coral);color:var(--coral);
+  display:grid;place-items:center;background:#fff}
+.q-cmp .gap.filled{border-style:solid;border-color:var(--good);color:var(--good);background:var(--good-bg);animation:gappop .35s ease}
+@keyframes gappop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.feedback .why{display:block;margin-top:4px;font-weight:700;color:var(--ink);font-size:14px}
+.gtile .go.lk{font-size:20px}
+.restart-note{font-size:14px;font-weight:800;margin-top:6px;color:#7a5a12}
+</style>
+</head>
+<body>
+<!-- «Більше чи менше?» — Дошкільнятко, знайомимось із порівнянням.
+     Вигляд і поведінка — як у «Вчимо цифри» (doshkilya/vchymo-tsyfry.html): старт → список рівнів →
+     гра (8 завдань, сегменти прогресу, маскот, без помилок) → результат; за всі 5 рівнів — нагорода (sk-rewards).
+     Прогрес: sk_bilshe_menshe_v1 = {levels:{1:true…}, soundOn}. -->
+<div class="wrap">
+
+  <!-- ══════ START ══════ -->
+  <section id="start" class="screen on">
+    <div class="start-top">
+      <button class="iconbtn" onclick="stopAudio();location.href=(window.skBackUrl?skBackUrl('tests.html'):'../tests.html')" title="Назад до тестів" aria-label="Назад до тестів">←</button>
+    </div>
+    <div class="abc-blocks">
+      <div class="ab" data-o="🍎">3</div><div class="ab" data-o="🐟">&gt;</div><div class="ab" data-o="🐤">2</div><div class="ab" data-o="🎈">&lt;</div><div class="ab" data-o="⭐">=</div>
+    </div>
+    <h1>Більше чи менше?</h1>
+    <p class="sub">Порівнюємо · 5 рівнів</p>
+    <p class="rhyme">Де більше, де менше —<br>подивись уважніше!</p>
+
+    <div class="done-card" id="startDone">
+      <span class="dc-ic">🏆</span>
+      <div class="dc-body">
+        <div class="dc-got" id="doneGot">Тренажер пройдено!</div>
+        <div class="dc-go" id="doneGo">Вирушай за новими досягненнями!</div>
+      </div>
+    </div>
+
+    <div class="start-hero">
+      <img src="../img/tr/bilshe-menshe.webp" alt="" onerror="this.closest('.start-hero').style.display='none'">
+    </div>
+
+    <div class="start-btns">
+      <button class="big-btn" onclick="goLevels()">⚖️ Грати ▶</button>
+    </div>
+
+    <div class="prog-card" id="startProgCard">
+      <span class="pc-ic">📕</span>
+      <div class="pc-body">
+        <div class="pc-txt" id="startProgTxt">Пройдено 0 з 5</div>
+        <div class="pc-bar"><span id="startProgFill" style="width:0%"></span></div>
+      </div>
+      <span class="pc-star">⭐</span>
+    </div>
+  </section>
+
+  <!-- ══════ РІВНІ (як хаб ігор) ══════ -->
+  <section id="games" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" onclick="goStart()" title="Назад">←</button>
+      <div class="title">Більше чи менше?<small id="gamesSub">Пройдено 0 з 5 · нагорода за всі 🎁</small></div>
+      <button class="iconbtn sndbtn" onclick="toggleSound()" title="Звук" aria-label="Звук"></button>
+    </div>
+    <div class="games-list" id="gamesList"></div>
+  </section>
+
+  <!-- ══════ PLAY ══════ -->
+  <section id="play" class="screen">
+    <div class="play-top">
+      <button class="iconbtn" onclick="goLevels()" title="До рівнів">←</button>
+      <div class="dots-row" id="playDots"></div>
+      <button class="iconbtn sndbtn" onclick="toggleSound()" title="Звук" aria-label="Звук"></button>
+    </div>
+    <div class="round-label" id="roundLabel">🎯 Завдання 1 з 8</div>
+    <div id="playBody"></div>
+    <div class="feedback" id="playFb"></div>
+    <button class="big-btn" id="playNext" style="display:none" onclick="playAdvance()">Далі →</button>
+    <div class="mascot" aria-hidden="true">
+      <div class="m-bubble" id="mascotBubble">Порівняймо!</div>
+      <div class="m-ic"><img class="m-full" src="../img/mascot.webp" alt=""></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ══════ СВЯТКОВА НАГОРОДА (усі рівні) ══════ -->
+<div class="win-ov" id="winOv" onclick="if(event.target===this)closeWin()">
+  <canvas class="win-confetti" id="winConfetti"></canvas>
+  <div class="win-card">
+    <div class="win-emoji">🏆</div>
+    <div class="win-title">Усі рівні пройдено!</div>
+    <div class="win-sub">Ти вмієш порівнювати: більше, менше, порівну!</div>
+    <div class="win-got" id="winGot" style="display:none"></div>
+    <div class="win-coins" id="winCoins" style="display:none"></div>
+    <div class="win-stat" id="winStat" style="display:none"></div>
+    <div id="winReward"></div>
+    <div class="win-actions">
+      <button class="big-btn success" onclick="closeWin();goLevels()">⚖️ Грати ще</button>
+      <button class="win-close" onclick="closeWin()">Закрити</button>
+    </div>
+  </div>
+</div>
+
+<script src="../sk-footer.js?v=14" data-base="../" data-back="tests.html"></script>
+
+<script>
+/* ══════ РІВНІ ══════ */
+const LEVELS=[
+  {key:'more', name:'Де більше?',                 sub:'Дві групи — торкнись, де більше', ic:'🍎', c:'var(--red)',    max:5,  hint:'Де більше?'},
+  {key:'less', name:'Де менше?',                  sub:'Знайди, де менше',               ic:'🐤', c:'var(--orange)', max:6,  hint:'Де менше?'},
+  {key:'mix',  name:'Більше, менше чи порівну?',  sub:'А може, порівну?',               ic:'⚖️', c:'var(--green)',  max:8,  hint:'Подивись уважно!'},
+  {key:'num',  name:'Яке число більше?',          sub:'Числа до 10',                    ic:'🔢', c:'var(--purple)', max:10, hint:'Яке більше?'},
+  {key:'sign', name:'Знаки > < =',                sub:'Обери потрібний знак',           ic:'🐊', c:'var(--blue)', max:10, hint:'Який знак?'}
+];
+const PER=8;   // завдань у рівні
+const THINGS=['🍎','🍐','🍓','🐟','🐤','🎈','⭐','🚗','🌸','🐞','🍄','🧸','🍋','🦋','🥕'];
+
+/* ══════ СТАН ══════ */
+const SAVE_KEY='sk_bilshe_menshe_v1';
+const PRIZE_KEY='sk_bilshe_menshe_prize_v1';   // нагороду за всі рівні отримано (і що саме)
+const TR_HREF='bilshe-menshe.html';            // за цим іменем sk-rewards шукає нагороду з адмінки
+let state={levels:{},soundOn:true};
+function load(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s){ state.levels=s.levels||{}; state.soundOn=s.soundOn!==false; } }catch(e){} }
+function save(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(state)); }catch(e){} }
+function doneCount(){ return LEVELS.filter((L,i)=>state.levels[i+1]).length; }
+function allDone(){ return doneCount()>=LEVELS.length; }
+function refreshFinishGate(){ try{ if(window.SKTR&&SKTR.setDone) SKTR.setDone(allDone()); }catch(e){} }
+function prizeSummary(){ let raw=null; try{ raw=localStorage.getItem(PRIZE_KEY); }catch(e){} if(!raw) return null; try{ return JSON.parse(raw)||{}; }catch(e){ return {}; } }
+
+/* ══════ ЕКРАНИ ══════ */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  window.scrollTo(0,0);
+}
+function goStart(){ stopAudio(); clearTimeout(autoNextT); show('start'); refreshStart(); }
+function goLevels(){ stopAudio(); clearTimeout(autoNextT); show('games'); renderLevels(); }
+window.addEventListener('load',()=>{ if(window.skReportProgress) skReportProgress(doneCount(), LEVELS.length); refreshFinishGate(); });
+
+function refreshStart(){
+  if(window.skReportProgress) skReportProgress(doneCount(), LEVELS.length);
+  const n=doneCount(), done=n>=LEVELS.length;
+  document.getElementById('startProgTxt').textContent = done ? 'Усі рівні пройдено! 🏆' : ('Пройдено '+n+' з '+LEVELS.length+' · нагорода за всі 🎁');
+  document.getElementById('startProgFill').style.width=Math.round(n/LEVELS.length*100)+'%';
+  document.getElementById('startProgCard').classList.toggle('done',done);
+  const p=prizeSummary(), card=document.getElementById('startDone');
+  card.classList.toggle('on',!!p);
+  if(p){
+    document.getElementById('doneGot').textContent=(p.names&&p.names.length)?('Ти отримав нагороду — '+p.names.join(', ')+'!'):'Тренажер пройдено — нагороду отримано!';
+    const bits=[];
+    if(p.coins) bits.push((window.SKIT&&SKIT.coinsText)?SKIT.coinsText(p.coins):p.coins+' 🪙');
+    if(p.stat&&p.stat.value) bits.push('+'+p.stat.value+' '+p.stat.label);
+    bits.push('Вирушай за новими досягненнями!');
+    document.getElementById('doneGo').textContent=bits.join(' · ');
+  }
+}
+
+function renderLevels(){
+  document.getElementById('gamesSub').textContent = allDone()
+    ? 'Усі '+LEVELS.length+' рівнів пройдено 🏆'
+    : ('Пройдено '+doneCount()+' з '+LEVELS.length+' · нагорода за всі 🎁');
+  const list=document.getElementById('gamesList');
+  list.innerHTML=LEVELS.map((L,i)=>
+    '<div class="gtile'+(state.levels[i+1]?' done':'')+'" onclick="startGame('+i+')">'+
+      '<div class="ic" style="--c:'+L.c+'">'+L.ic+'</div>'+
+      '<div class="tx"><b>'+(i+1)+'. '+L.name+'</b><span>'+L.sub+'</span></div>'+
+      '<div class="go">'+(state.levels[i+1]?'✓':'▶')+'</div></div>').join('');
+  // другий шанс на нагороду (офлайн під час попапа)
+  if(allDone() && !prizeSummary()) setTimeout(openPrize,500);
+}
+
+/* ══════ ГРА ══════ */
+let game=null;   // {lv, rounds, i, correct, answered, restart}
+let autoNextT=null, userGesture=false;
+function randInt(n){ return Math.floor(Math.random()*n); }
+function rnd(a,b){ return a+randInt(b-a+1); }
+function pick(a){ return a[randInt(a.length)]; }
+function escH(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+/* 8 завдань рівня → {a, b, ask:'more'|'less'|'sign', ta, tb, ans:'A'|'B'|'='|'>'|'<'} */
+function makeTasks(lv){
+  const L=LEVELS[lv], out=[]; let prev='';
+  for(let k=0;k<PER;k++){
+    let a,b,t,guard=0;
+    do{
+      const eq=(L.key==='mix'&&k%4===2)||(L.key==='sign'&&k%4===1);   // «порівну» — двічі на рівень
+      a=rnd(1,L.max);
+      if(eq) b=a;
+      else { const gap=L.key==='more'?2:1; do{ b=rnd(1,L.max); }while(Math.abs(a-b)<gap); }
+      t=a+'-'+b;
+    }while(t===prev && ++guard<20);
+    prev=t;
+    const ask = L.key==='more'?'more' : L.key==='less'?'less' : L.key==='sign'?'sign' : (k%2?'less':'more');
+    const ta=pick(THINGS); let tb=ta;
+    if(L.key==='mix'||L.key==='less'){ do{ tb=pick(THINGS); }while(tb===ta); }
+    let ans;
+    if(ask==='sign') ans=a>b?'>':a<b?'<':'=';
+    else if(a===b) ans='=';
+    else ans=((ask==='more')===(a>b))?'A':'B';
+    out.push({a,b,ask,ta,tb,ans});
+  }
+  return out;
+}
+
+function startGame(lv){
+  userGesture=true;
+  show('play');
+  game={lv,i:0,correct:0,answered:false,rounds:makeTasks(lv)};
+  renderRound();
+}
+function setMascot(t){ const b=document.getElementById('mascotBubble'); if(b) b.textContent=t; }
+function renderDots(){
+  const d=document.getElementById('playDots'); d.innerHTML='';
+  game.rounds.forEach((r,i)=>{ const el=document.createElement('i'); if(i<game.i) el.classList.add(r.ok?'ok':'no'); d.appendChild(el); });
+}
+
+/* предмети рядками — як «Порахуй» у «Вчимо цифри» (гарні фігури 2/4/5) */
+const NUM_COLS={1:1,2:2,3:2,4:2,5:3,6:3,7:4,8:4,9:3,10:4};   // не більше 4 в ряд — дві картки однакової ширини
+function countHTML(n,e){
+  const cols=NUM_COLS[n]||5; let out='<div class="count-box'+(n>6?' many':'')+'">', left=n;
+  while(left>0){ const row=Math.min(cols,left); out+='<div class="cb-row">'; for(let k=0;k<row;k++) out+='<span>'+e+'</span>'; out+='</div>'; left-=row; }
+  return out+'</div>';
+}
+function numHTML(n){ let p=''; for(let i=0;i<n;i++) p+='<i class="pip"></i>'; return '<span class="nb">'+n+'</span><span class="pips">'+p+'</span>'; }
+
+function renderRound(){
+  const L=LEVELS[game.lv], r=game.rounds[game.i];
+  game.answered=false; game.restart=false;
+  renderDots();
+  document.getElementById('roundLabel').textContent='🎯 Завдання '+(game.i+1)+' з '+game.rounds.length;
+  setMascot(L.hint);
+  document.getElementById('playFb').className='feedback';
+  document.getElementById('playNext').style.display='none';
+  const isNum = L.key==='num'||L.key==='sign';
+  const word = r.ask==='less'?'менше':'більше';
+  let top, speak, opts='';
+  if(r.ask==='sign'){
+    top='<p class="qlabel">⚖️ Знаки</p><p class="q-ask">Який знак поставити?</p>'+
+        '<div class="q-cmp"><span>'+r.a+'</span><span class="gap" id="gapSlot">?</span><span>'+r.b+'</span></div>';
+    speak='Порівняй числа '+r.a+' і '+r.b+'. Який знак поставити: більше, менше чи дорівнює?';
+  } else if(L.key==='mix'){
+    top='<p class="qlabel">⚖️ Порівняй</p><p class="q-ask">Де '+word+'? А може, порівну?</p><p class="q-sub">Торкнись картки або «Порівну»</p>';
+    speak='Де '+word+'? А може, порівну?';
+  } else if(L.key==='num'){
+    top='<p class="qlabel">🔢 Числа</p><p class="q-ask">Яке число '+word+'?</p><p class="q-sub">Натисни на '+word+'</p>';
+    speak='Яке число '+word+'?';
+  } else {
+    top='<p class="qlabel">'+L.ic+' '+L.name+'</p><p class="q-ask">Де '+word+'?</p><p class="q-sub">Торкнись картки, де '+word+'</p>';
+    speak='Подивись на дві групи. Де '+word+'? Торкнись.';
+  }
+  const body=document.getElementById('playBody');
+  if(r.ask==='sign'){
+    opts='<div class="opts signs" id="optWrap">'+['>','<','='].map(s=>'<button class="opt" data-v="'+s+'">'+escH(s)+'</button>').join('')+'</div>';
+  } else {
+    opts='<div class="opts" id="optWrap">'+
+      '<button class="opt grp'+(isNum?' numgrp':'')+'" data-v="A">'+(isNum?numHTML(r.a):countHTML(r.a,r.ta))+'</button>'+
+      '<button class="opt grp'+(isNum?' numgrp':'')+'" data-v="B">'+(isNum?numHTML(r.b):countHTML(r.b,r.tb))+'</button>'+
+      (L.key==='mix'?'<button class="opt wide" data-v="=">🟰 Порівну</button>':'')+
+    '</div>';
+  }
+  body.innerHTML='<div class="qbox">'+top+'</div>'+opts;
+  document.querySelectorAll('#optWrap .opt').forEach(b=>{ b.onclick=()=>chooseOpt(b); });
+  r.speak=speak;
+  if(userGesture) setTimeout(()=>say(speak),200);
+}
+
+function explain(r){
+  const L=LEVELS[game.lv];
+  if(r.a===r.b) return 'Тут <b>порівну</b>: '+r.a+' і '+r.b+'.';
+  const big=Math.max(r.a,r.b), small=Math.min(r.a,r.b);
+  if(r.ask==='sign') return r.a+' '+(r.a>r.b?'&gt;':'&lt;')+' '+r.b+' — знак «дзьобиком» до меншого числа.';
+  if(L.key==='num') return '<b>'+big+' більше, ніж '+small+'</b> — у '+big+' більше крапочок.';
+  return 'Склади пари — де лишилися зайві, там <b>більше</b> ('+big+' і '+small+').';
+}
+function answerLabel(r){
+  if(r.ask==='sign') return r.ans;
+  if(r.ans==='=') return 'Порівну';
+  return '';
+}
+function chooseOpt(btn){
+  if(game.answered) return;
+  const r=game.rounds[game.i], v=btn.dataset.v, wrap=document.getElementById('optWrap');
+  [...wrap.children].forEach(c=>c.disabled=true);
+  if(v===r.ans){ btn.classList.add('correct'); finishRound(true); return; }
+  /* помилка — як у «Вчимо цифри»: показуємо правильне, пояснюємо, раунд спочатку за кнопкою */
+  game.answered=true; r.ok=false;
+  btn.classList.add('shake');
+  [...wrap.children].forEach(c=>{ if(c.dataset.v===r.ans) c.classList.add('correct'); });
+  if(r.ask==='sign'){ const g=document.getElementById('gapSlot'); if(g){ g.textContent=r.ans; g.classList.add('filled'); } }
+  const fb=document.getElementById('playFb');
+  fb.className='feedback on bad';
+  fb.innerHTML='Ой! Правильно — зелена картка.<span class="why">'+explain(r)+'</span>'+
+    '<div class="restart-note">💡 Щоб пройти рівень, потрібно без помилок — почнемо його спочатку.</div>';
+  setMascot('Нічого, спробуємо ще раз!');
+  say(fb.querySelector('.why').textContent);
+  game.restart=true;
+  const nb=document.getElementById('playNext');
+  nb.style.display='block'; nb.textContent='🔄 Почати спочатку';
+  setTimeout(()=>nb.scrollIntoView({block:'nearest',behavior:'smooth'}),60);
+}
+function finishRound(ok){
+  const r=game.rounds[game.i]; r.ok=ok; if(ok) game.correct++;
+  game.answered=true;
+  if(r.ask==='sign'){ const g=document.getElementById('gapSlot'); if(g){ g.textContent=r.ans; g.classList.add('filled'); } }
+  const fb=document.getElementById('playFb');
+  fb.className='feedback on good';
+  fb.innerHTML=pick(['🎉 Молодець!','⭐ Правильно!','👏 Так!','🥳 Супер!'])+(r.ans==='='&&r.ask!=='sign'?' Порівну!':'');
+  setMascot(pick(['Так тримати!','Молодець!','Ти супер!']));
+  say(r.a===r.b?'Правильно, порівну!':pick(['Молодець!','Так!','Правильно!']));
+  const nb=document.getElementById('playNext');
+  nb.style.display='block';
+  nb.textContent=(game.i>=game.rounds.length-1)?'Побачити результат →':'Далі →';
+  renderDots();
+  setTimeout(()=>nb.scrollIntoView({block:'nearest',behavior:'smooth'}),60);
+  const g=game, at=game.i; clearTimeout(autoNextT);
+  autoNextT=setTimeout(()=>{ if(game===g && game.i===at && !g.restart && document.getElementById('play').classList.contains('on')) playAdvance(); },1300);
+}
+function playAdvance(){
+  clearTimeout(autoNextT);
+  if(game.restart){ startGame(game.lv); return; }
+  game.i++;
+  if(game.i>=game.rounds.length){ endGame(); return; }
+  renderRound();
+}
+
+/* ── РЕЗУЛЬТАТ ── */
+function endGame(){
+  const wasAll=allDone();
+  state.levels[game.lv+1]=true; save(); refreshFinishGate();
+  if(window.skReportProgress) skReportProgress(doneCount(), LEVELS.length);
+  const total=game.rounds.length, stars=3;   // рівень пройдено лише без помилок
+  document.getElementById('playFb').className='feedback';
+  document.getElementById('playNext').style.display='none';
+  document.getElementById('playDots').innerHTML='';
+  document.getElementById('roundLabel').textContent='🎯 Рівень '+(game.lv+1)+' пройдено';
+  setMascot('Ура!');
+  const starHtml=[0,1,2].map(i=>'<span class="s'+(i<stars?' f':'')+'">★</span>').join('');
+  const nextLv = game.lv<LEVELS.length-1 ? game.lv+1 : -1;
+  document.getElementById('playBody').innerHTML='<div class="result-card">'+
+      '<div class="big-stars">'+starHtml+'</div>'+
+      '<h2>Ідеально!</h2>'+
+      '<p class="sub">«'+LEVELS[game.lv].name+'» · правильних: <b>'+game.correct+' з '+total+'</b></p>'+
+    '</div>'+
+    '<div class="btn-row" style="margin-top:14px">'+
+      '<button class="big-btn blue" onclick="startGame('+game.lv+')">↻ Ще раз</button>'+
+      (nextLv>=0 ? '<button class="big-btn" onclick="startGame('+nextLv+')">Рівень '+(nextLv+1)+' →</button>'
+                 : '<button class="big-btn" onclick="goLevels()">До рівнів →</button>')+
+    '</div>';
+  say('Рівень пройдено! Молодець!');
+  try{ if(navigator.vibrate) navigator.vibrate([40,60,40]); }catch(e){}
+  if(!wasAll && allDone() && !prizeSummary()) setTimeout(openPrize,700);
+}
+
+/* ══════ НАГОРОДА ЗА ВСІ РІВНІ (як у «Вчимо цифри») ══════ */
+let prizeShown=false, confettiRAF=null;
+async function openPrize(){
+  if(prizeShown) return; prizeShown=true;
+  try{ if(window.skFinishRecord) skFinishRecord(); }catch(e){}
+  ['winGot','winCoins','winStat'].forEach(id=>{ const el=document.getElementById(id); el.style.display='none'; });
+  document.getElementById('winReward').innerHTML='';
+  document.getElementById('winOv').classList.add('on');
+  launchConfetti();
+  say('Ура! Ти пройшов усі рівні!');
+  const res=await claimAndFill();
+  if(res && !res.skipped && !res.failed){
+    try{ localStorage.setItem(PRIZE_KEY, JSON.stringify({at:Date.now(), coins:res.coins||0,
+      names:(res.items||[]).map(i=>i.name), stat:res.stat?{label:res.stat.label,value:res.stat.value}:null})); }catch(e){}
+    refreshStart();
+  } else prizeShown=false;
+}
+async function claimAndFill(){
+  const gotEl=document.getElementById('winGot'), coinsEl=document.getElementById('winCoins'),
+        statEl=document.getElementById('winStat'), rew=document.getElementById('winReward');
+  let res=null;
+  try{ if(window.SKREWARD) res=await SKREWARD.claim(TR_HREF); }catch(e){ res=null; }
+  if(!res || res.skipped){
+    if(res && res.reason==='not-hero'){ gotEl.style.display=''; gotEl.textContent='🎁 Нагорода — для Героя. Увійди як Герой — вона чекатиме на тебе!'; }
+    return res||{skipped:true};
+  }
+  if(res.failed){ gotEl.style.display=''; gotEl.innerHTML='Нагорода не збереглась — заберемо її, щойно буде звʼязок 🎁<span class="win-why">'+escH(res.failed.join(' · '))+'</span>'; return res; }
+  if(res.already){ gotEl.style.display=''; gotEl.textContent='Нагороду вже отримано 🎁'; return res; }
+  if(res.coins>0){ coinsEl.style.display=''; coinsEl.innerHTML='+ '+((window.SKIT&&SKIT.coinsHtml)?SKIT.coinsHtml(res.coins):(res.coins+' 🪙 монет')); }
+  if(res.stat){ statEl.style.display=''; statEl.textContent='✨ +'+res.stat.value+' до «'+res.stat.label+'»'; }
+  if(res.items && res.items.length){
+    gotEl.style.display=''; gotEl.textContent='Ти отримав: '+res.items.map(x=>x.name).join(', ')+'!';
+    rew.innerHTML=res.items.map(it=>'<div class="reward-item"><span class="reward-new">НОВЕ</span>'+
+      '<div class="pic"><img src="'+escH(it.img)+'" alt="'+escH(it.name)+'" onerror="this.onerror=null;this.parentNode.textContent=\'🎁\'"></div>'+
+      '<div class="rx"><div class="rname">'+escH(it.name)+'</div><div class="rmeta">Додано в інвентар героя</div></div></div>').join('');
+  } else if(res.coins>0 || res.stat){ gotEl.style.display=''; gotEl.textContent='Ти отримав нагороду!'; }
+  return res;
+}
+function closeWin(){
+  document.getElementById('winOv').classList.remove('on');
+  if(confettiRAF){ cancelAnimationFrame(confettiRAF); confettiRAF=null; }
+}
+function launchConfetti(){
+  const cv=document.getElementById('winConfetti'); if(!cv) return;
+  const ctx=cv.getContext('2d'), dpr=Math.min(window.devicePixelRatio||1,2), W=cv.clientWidth, H=cv.clientHeight;
+  cv.width=W*dpr; cv.height=H*dpr; ctx.scale(dpr,dpr);
+  const cols=['#ff7a5c','#4dabf7','#51cf66','#ffd43b','#cc5de8','#22b8cf'], parts=[];
+  for(let i=0;i<140;i++) parts.push({x:Math.random()*W,y:-20-Math.random()*H*.5,w:6+Math.random()*7,h:8+Math.random()*8,
+    vy:2+Math.random()*3.5,vx:-1.5+Math.random()*3,rot:Math.random()*Math.PI,vr:-.2+Math.random()*.4,c:cols[i%cols.length],sway:Math.random()*6.28});
+  const start=performance.now(), DUR=2600;
+  function frame(t){
+    const el=t-start; ctx.clearRect(0,0,W,H);
+    parts.forEach(p=>{ p.sway+=.05; p.x+=p.vx+Math.sin(p.sway)*.6; p.y+=p.vy; p.rot+=p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle=p.c; ctx.globalAlpha=el>DUR-600?Math.max(0,(DUR-el)/600):1;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore(); });
+    if(el<DUR) confettiRAF=requestAnimationFrame(frame); else { ctx.clearRect(0,0,W,H); confettiRAF=null; }
+  }
+  if(confettiRAF) cancelAnimationFrame(confettiRAF);
+  confettiRAF=requestAnimationFrame(frame);
+}
+
+/* ══════ ЗВУК: озвучка питань + вимикач (як у «Вчимо цифри») ══════ */
+let ukVoice=null;
+function rankVoices(){ try{ const vs=speechSynthesis.getVoices()||[]; ukVoice=vs.filter(v=>/^uk/i.test(v.lang))[0]||null; }catch(e){} }
+if('speechSynthesis' in window){ rankVoices(); try{ speechSynthesis.onvoiceschanged=rankVoices; }catch(e){} }
+function say(text){
+  if(!state.soundOn || !text || !('speechSynthesis' in window)) return;
+  try{ speechSynthesis.cancel(); }catch(e){}
+  const u=new SpeechSynthesisUtterance(text);
+  if(ukVoice){ u.voice=ukVoice; u.lang=ukVoice.lang; } else u.lang='uk-UA';
+  u.rate=.9; u.pitch=1.05;
+  try{ speechSynthesis.speak(u); }catch(e){}
+}
+function stopAudio(){ if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} } }
+const SND_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8 8 0 0 1 0 12"/></svg>';
+const SND_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>';
+function renderSndBtns(){ document.querySelectorAll('.sndbtn').forEach(b=>{ b.innerHTML=state.soundOn?SND_ON:SND_OFF; b.classList.toggle('off',!state.soundOn); }); }
+function toggleSound(){
+  state.soundOn=!state.soundOn; save(); renderSndBtns();
+  if(!state.soundOn) stopAudio();
+  else if(game && document.getElementById('play').classList.contains('on')){ const r=game.rounds[game.i]; if(r && r.speak) say(r.speak); }
+}
+
+/* ══════ СТАРТ ══════ */
+load(); renderSndBtns(); refreshStart();
+/* для перевірки (tools/qa) */
+window.__BM={ makeTasks, LEVELS, PER };
+</script>
+<script src="../sk-voice.js?v=2"></script>
+
+<!-- Firebase лише для спільного футера / нагороди -->
+<script type="module" src="../firebase-config.js"></script>
+<script src="../sk-items.js?v=36"></script>
+<script src="../sk-curriculum.js?v=10"></script>
+<script src="../sk-rewards.js?v=13"></script>
+
+<script src="../sk-finish.js?v=9"></script>
+</body>
+</html>
