@@ -16,6 +16,7 @@
   var SHEET_URL = 'https://script.google.com/macros/s/AKfycbz0349jZ4IdThlR2mmwMHrl7CzbIokpEcUQWyEraT7uGqjB1twQQHnEmJaEl81aey5aag/exec';
   var TG = 'https://t.me/schoolkingdoms';
   var KEY = 'sk_demo_fb';
+  var WAIT = 10 * 60 * 1000;   // захист від повторних кліків: наступне надсилання не раніше ніж за 10 хв
   function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
   var S; try{ S = JSON.parse(ls(KEY) || 'null') || {}; }catch(e){ S = {}; }
   if (!S.code) S.code = 'D-' + Math.random().toString(36).slice(2, 8).toUpperCase();
@@ -90,6 +91,11 @@
       + '<div class="skdf-st"></div></div>';
     document.body.appendChild(back);
     var st = back.querySelector('.skdf-st'), go = back.querySelector('.go');
+    var left = S.sentAt ? WAIT - (Date.now() - S.sentAt) : 0;
+    if (left > 0 && /^https:\/\//.test(SHEET_URL)) {
+      go.disabled = true; go.textContent = 'Надіслано ✓';
+      st.textContent = 'Відгук уже надіслано. Змінити відповіді й надіслати ще раз можна через ' + Math.ceil(left / 60000) + ' хв.';
+    }
     if (!/^https:\/\//.test(SHEET_URL)) {
       go.textContent = 'Написати в Telegram';
       st.innerHTML = 'Надсилання ще налаштовується. Поділіться враженнями в групі <a href="' + TG + '" target="_blank" rel="noopener">t.me/schoolkingdoms</a>.';
@@ -109,13 +115,14 @@
     });
     go.onclick = function(){
       if (!/^https:\/\//.test(SHEET_URL)) { window.open(TG, '_blank', 'noopener'); return; }
+      if (go.disabled) return;
       var data = { 'Форма': 'demo', 'Код': S.code, 'Сторінки демо': Object.keys(S.pages).join(', '),
                    'Пристрій': navigator.userAgent.slice(0, 200) };
       Q.forEach(function(q){ data[LABEL[q.id]] = S.ans[q.id] || ''; });
       go.disabled = true; go.textContent = 'Надсилаємо…';
       fetch(SHEET_URL, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
         .then(function(){
-          S.sent = (S.sent || 0) + 1; save(); btn.textContent = '💬 Відгук ✓';
+          S.sent = (S.sent || 0) + 1; S.sentAt = Date.now(); save(); btn.textContent = '💬 Відгук ✓';
           back.querySelector('.skdf-win').innerHTML = '<h3>🏆 Дякуємо!</h3><p>Відгук надіслано. '
             + (S.ans.beta === 'Так' ? 'Ми напишемо вам про доступ до бета-версії. ' : '')
             + 'Новини — у групі <a href="' + TG + '" target="_blank" rel="noopener">t.me/schoolkingdoms</a>.</p>'
