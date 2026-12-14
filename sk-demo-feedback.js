@@ -13,7 +13,7 @@
   if (window.__skDemoFb) return;
   window.__skDemoFb = true;
 
-  var SHEET_URL = 'https://script.google.com/macros/s/AKfycbz0349jZ4IdThlR2mmwMHrl7CzbIokpEcUQWyEraT7uGqjB1twQQHnEmJaEl81aey5aag/exec';
+  var SHEET_URL = 'https://script.google.com/macros/s/AKfycbxSJfiKHEfe3L5k03Anf51sg9FayboDoJ1uZ5enr54YDZzC01Zn5OVKNeFck1oMNCc39Q/exec';
   var TG = 'https://t.me/schoolkingdoms';
   var KEY = 'sk_demo_fb';
   var WAIT = 10 * 60 * 1000;   // захист від повторних кліків: наступне надсилання не раніше ніж за 10 хв
