@@ -4,7 +4,7 @@
    Ідентичний футеру hero.html (ромби-роздільники ◈, ВЕЛИКІ підписи).
 
    Підключення (наприкінці <body>, там де раніше стояв <nav class="botnav">):
-     <script src="sk-footer.js?v=19" data-active="tests"></script>
+     <script src="sk-footer.js?v=20" data-active="tests"></script>
 
    Атрибути на теґу <script>:
      data-active = home | tests | navch | games | arena | tools | none
@@ -137,4 +137,4 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
   }
 })();
 
-(function(){ var me = document.currentScript; var b = me && me.src ? me.src.replace(/sk-footer\.js.*$/, '') : ''; var s = document.createElement('script'); s.src = b + 'sk-demo-feedback.js?v=4a3b5adb'; s.defer = true; document.head.appendChild(s); })();
+(function(){ var me = document.currentScript; var b = me && me.src ? me.src.replace(/sk-footer\.js.*$/, '') : ''; var s = document.createElement('script'); s.src = b + 'sk-demo-feedback.js?v=d7dadf8e'; s.defer = true; document.head.appendChild(s); })();

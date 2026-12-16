@@ -10,6 +10,9 @@
      SKCovers.byTitle('Досягнення', 'ЯДС')  // третій елемент правила — предмет:
                                          // таке правило діє лише для нього
      SKCovers.bySubject('Інформатика', 1)  // → обкладинка предмета для решти тем
+     SKCovers.byPage('klas-4/vyprobuvannia-ukrainska.html?sem=1')
+                                         // → обкладинка тренажера-посилання за шляхом сторінки;
+                                         // для сторінок з однаковою назвою в різних класах
 
    Тема без власної обкладинки і без збігу за назвою бере обкладинку
    предмета й класу (bySubject), якщо така є.
@@ -217,6 +220,19 @@
     for(var i=0;i<SUBJ_IMG.length;i++) if(SUBJ_IMG[i][1]===n && SUBJ_IMG[i][0].test(s)) return 'img/tr/'+SUBJ_IMG[i][2]+'.webp';
     return '';
   }
+  /* PAGE_IMG — обкладинка тренажера-посилання за шляхом сторінки (з класом).
+     Потрібна, коли в різних класах сторінки звуться однаково
+     (klas-1/ і klas-4/vyprobuvannia-ukrainska.html): img/tr/<назва>.webp
+     тоді спільна, а тут кожен клас має свою. Важливіша за img/tr/<назва>.webp,
+     поле «Обкладинка» в адмінці — важливіше за неї. */
+  var PAGE_IMG = [
+    [/(^|\/)klas-4\/vyprobuvannia-ukrainska\.html/, 'vyprobuvannia-ukr-4']
+  ];
+  function byPage(href){
+    var h = String(href||'').replace(/[?#].*$/,'');
+    for(var i=0;i<PAGE_IMG.length;i++) if(PAGE_IMG[i][0].test(h)) return 'img/tr/'+PAGE_IMG[i][1]+'.webp';
+    return '';
+  }
   var FORCED = [
     [/дні тижня|days of (the )?week/,  'eng-days-of-week', /англ|english/],
     [/попереднє.*наступне|наступне.*попереднє/, 'mat-poperednie-nastupne'],
@@ -235,5 +251,5 @@
     }
     return '';
   }
-  window.SKCovers = { byTitle: byTitle, bySubject: bySubject, forced: forced };
+  window.SKCovers = { byTitle: byTitle, bySubject: bySubject, forced: forced, byPage: byPage };
 })();

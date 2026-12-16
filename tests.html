@@ -204,11 +204,11 @@
     <div id="screen"><div class="empty">Завантаження тестів…</div></div>
   </main>
 
-<script src="sk-footer.js?v=19" data-active="navch" data-back="navchannia.html"></script>
+<script src="sk-footer.js?v=20" data-active="navch" data-back="navchannia.html"></script>
 
 <!-- Спільна карта королівства. МАЄ йти перед інлайн-скриптом нижче -->
 <script src="sk-curriculum.js?v=10"></script>
-<script src="sk-covers.js?v=25"></script>
+<script src="sk-covers.js?v=26"></script>
 <script>
 /* ── Запобіжник: sk-curriculum.js має бути свіжим ── */
 (function(){
@@ -416,6 +416,8 @@
     var imgs = [];
     /* Теми зі списку FORCED (sk-covers.js) беруть картинку звідти, а не з адмінки */
     var img = (window.SKCovers && SKCovers.forced(t.title, subjName)) || t.imgCard||t.cover||'';
+    /* Сторінка з однаковою назвою в різних класах — обкладинка за шляхом (SKCovers.byPage) */
+    if(!img && isLink && window.SKCovers && SKCovers.byPage) img = SKCovers.byPage(t.linkHref);
     /* Сторінка з параметрами (english-1-litery.html?m=3) — кілька записів на один файл:
        тут назва точніша за ім'я файла, тож спершу обкладинка за назвою. */
     if(!img && isLink && String(t.linkHref).indexOf('?')>=0 && window.SKCovers) img = SKCovers.byTitle(t.title, subjName);
@@ -1185,6 +1187,6 @@
 
 <!-- СПІЛЬНИЙ ХЕДЕР -->
 <script>window.SK_HEADER_SUB='Тести королівства';</script>
-<script src="sk-header.js?v=50"></script>
+<script src="sk-header.js?v=51"></script>
 </body>
 </html>

@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SchoolKingdoms — презентація</title>
+  <script>/* ?beta=1 — бета-режим у цьому браузері (вікно «код + згода», далі анкета 📝), ?beta=0 — вимкнути (sk-beta.js) */
+  try{var skB=new URLSearchParams(location.search).get('beta');if(skB==='1')localStorage.setItem('sk_beta_force','1');if(skB==='0')localStorage.removeItem('sk_beta_force');if(localStorage.getItem('sk_beta_force')==='1'){var skS=document.createElement('script');skS.id='sk-beta-loader';skS.src='sk-beta.js?v=8';skS.defer=true;document.head.appendChild(skS);}}catch(e){}</script>
 <!-- прев'ю посилання в месенджерах і соцмережах (Open Graph) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SchoolKingdoms">
 <meta property="og:title" content="SchoolKingdoms — презентація">
-<meta property="og:description" content="Гейміфікована освітня платформа для дошкілля й 1–5 класу: тести, тренажери, читанка, ігри, арена героїв і звіти для батьків — українською.">
+<meta property="og:description" content="Гейміфікована освітня платформа для дошкілля й 1–4 класу: тести, тренажери, читанка, ігри, арена героїв і звіти для батьків — українською.">
 <meta property="og:image:width" content="400">
 <meta property="og:image:height" content="400">
 <meta property="og:image:alt" content="Логотип SchoolKingdoms">
@@ -142,12 +144,25 @@
   .final{text-align:center}
   .final h2.sec{margin-bottom:10px}
   .final p{color:#cfe0f6;font-size:clamp(1.02rem,2.2vw,1.2rem);max-width:52ch;margin:0 auto 30px}
-  footer{padding:36px 24px 54px;text-align:center;color:#8ea4c8;font-weight:600;
-    line-height:1.6;font-size:.9rem;border-top:1px solid var(--line)}
-  footer .brand{color:var(--gold);font-weight:900;font-size:.95rem;letter-spacing:.4px}
-  footer .rights{opacity:.72}
+  /* ── ФУТЕР: озеро й зелень, золотий копірайт (за макетом 14.12) ── */
+  footer{position:relative;text-align:center;color:#eef4ff;font-weight:700;line-height:1.5;font-size:.9rem;
+    padding:clamp(34px,6vw,54px) 16px clamp(70px,12vw,120px);
+    background:linear-gradient(180deg,var(--night) 0%,rgba(8,23,51,0) 38%),
+      url(img/footer-bg.webp) center bottom/cover no-repeat;
+    border-top:1px solid var(--line)}
+  footer .brand{color:#ffd54a;font-weight:900;font-size:clamp(1.15rem,3.6vw,1.6rem);letter-spacing:.3px;
+    text-shadow:0 2px 0 #6b4a0c,0 0 14px rgba(255,200,40,.55),0 3px 10px rgba(0,0,0,.6)}
+  footer .rights{display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,28px);
+    margin-top:6px;font-size:clamp(.88rem,2.6vw,1.05rem);color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+  footer .rights::before,footer .rights::after{content:"";width:clamp(36px,12vw,96px);height:2px;flex:none;
+    background:linear-gradient(#fff,#fff) center/100% 2px no-repeat,
+      radial-gradient(circle,#fff 2.5px,transparent 3px) left center/6px 6px no-repeat,
+      radial-gradient(circle,#fff 2.5px,transparent 3px) right center/6px 6px no-repeat;
+    height:6px;opacity:.9;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
   footer b{color:var(--gold)}
-  footer .heart{margin-top:12px;color:#c7d6ef}
+  footer .heart{margin-top:12px;color:#e3ecfb;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+  footer .foot-link{display:inline-block;margin-top:4px;color:#fff;text-decoration:underline;font-weight:800;
+    text-shadow:0 1px 4px rgba(0,0,0,.8)}
   /* фіксований водяний знак — як на лендінгу */
   .watermark{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
     z-index:-1;pointer-events:none;width:clamp(300px,60vw,560px);height:auto}
@@ -198,21 +213,18 @@
     <div class="sec-head">
       <span class="eyebrow">Що всередині</span>
       <h2 class="sec">Усе для навчання — в одному місці</h2>
-      <p>Від дошкілля до 5 класу: дитина вчиться й грає, а батьки поруч і в курсі кожного кроку.</p>
+      <p>Від дошкілля до 4 класу: дитина вчиться й грає, а батьки поруч і в курсі кожного кроку.</p>
     </div>
     <div class="grid">
-      <div class="fcard"><div class="fcover" data-emoji="📜"><img src="img/tests.jpg?v=2" alt="Тести — приклад екрана" loading="lazy" onerror="this.closest('.fcover').classList.add('ph')"></div><div class="fbody"><h3>Тести</h3><p>Інтерактивні тести за програмою НУШ — від дошкілля до 5 класу.</p></div></div>
+      <div class="fcard"><div class="fcover" data-emoji="🏫"><img src="img/klasy.jpg" alt="Мої здібності — предмети класу й сила героя" loading="lazy" onerror="this.closest('.fcover').classList.add('ph')"></div><div class="fbody"><span class="new">Нове</span><h3>1–4 клас · молодша школа</h3><p>Дошкілля й молодша школа. Успіхи з кожного предмета стають силою героя.</p></div></div>
+      <div class="fcard"><div class="fcover" data-emoji="📜"><img src="img/tests.jpg?v=3" alt="Тести — приклад екрана" loading="lazy" onerror="this.closest('.fcover').classList.add('ph')"></div><div class="fbody"><h3>Тести</h3><p>Інтерактивні тести за програмою НУШ — від дошкілля до 4 класу.</p></div></div>
       <div class="fcard"><div class="fcover" data-emoji="🔤"><img src="img/trenazhery.jpg?v=2" alt="Тренажери — приклад екрана" loading="lazy" onerror="this.closest('.fcover').classList.add('ph')"></div><div class="fbody"><h3>Тренажери</h3><p>Абетка, склади, математика, англійська — з озвучкою.</p></div></div>
-      <div class="fcard"><div class="fcover emo" aria-hidden="true"><span>📚</span></div><div class="fbody"><span class="new">Нове</span><h3>Читанка</h3><p>Читання вголос: швидкість і розуміння, вірші напам'ять, бібліотека книжок.</p></div></div>
+      <div class="fcard"><div class="fcover" data-emoji="📚"><img src="img/chytanka.jpg" alt="Читанка — полиця книжок" loading="lazy" onerror="this.closest('.fcover').classList.add('ph')"></div><div class="fbody"><span class="new">Нове</span><h3>Читанка</h3><p>Читання вголос: швидкість і розуміння, вірші напам'ять, бібліотека книжок.</p></div></div>
       <div class="fcard"><div class="fcover" data-emoji="🧭"><img src="img/vyprobuvannya.jpg" alt="Випробування семестру — приклад екрана" loading="lazy" onerror="this.closest('.fcover').classList.add('ph')"></div><div class="fbody"><span class="new">Нове</span><h3>Випробування семестру</h3><p>Дитина оцінює себе, проходить перевірку, а батьки бачать звіт про прогалини й поради.</p></div></div>
-      <div class="fcard"><div class="fcover" data-emoji="🎮"><img src="img/igry.jpg?v=2" alt="Ігри — приклад екрана" loading="lazy" onerror="this.closest('.fcover').classList.add('ph')"></div><div class="fbody"><h3>Ігри</h3><p>«Світ навиворіт» і навчальні міні-ігри: логіка, пам'ять, аркади, пригоди.</p></div></div>
       <div class="fcard"><div class="fcover" data-emoji="📅"><img src="img/kalendaryk.jpg" alt="Подорож Календарика — приклад екрана" loading="lazy" onerror="this.closest('.fcover').classList.add('ph')"></div><div class="fbody"><span class="new">Нове</span><h3>Подорож Календарика</h3><p>Острови Тижня, Місяців і Року: дні, місяці й пори року в грі.</p></div></div>
       <div class="fcard"><div class="fcover" data-emoji="⚔️"><img src="img/arena.jpg?v=2" alt="Арена — приклад екрана" loading="lazy" onerror="this.closest('.fcover').classList.add('ph')"></div><div class="fbody"><span class="new">Нове</span><h3>Арена героїв</h3><p>Знання стають силою героя: Лицар, Слідопит, Чарівник, Цілитель. Бої з ботами й з іншими гравцями.</p></div></div>
-      <div class="fcard"><div class="fcover emo" aria-hidden="true"><span>🏆</span></div><div class="fbody"><span class="new">Нове</span><h3>Нагороди за навчання</h3><p>Серія днів, завдання дня й досягнення — щоб вчитися хотілося щодня.</p></div></div>
       <div class="fcard"><div class="fcover" data-emoji="👪"><img src="img/batky.jpg?v=2" alt="Кабінет батьків — приклад екрана" loading="lazy" onerror="this.closest('.fcover').classList.add('ph')"></div><div class="fbody"><h3>Кабінет батьків</h3><p>Прогрес дитини, журнал помилок і щотижневий звіт.</p></div></div>
       <div class="fcard"><div class="fcover" data-emoji="✅"><img src="img/zavdannya.jpg?v=2" alt="Завдання — приклад екрана" loading="lazy" onerror="this.closest('.fcover').classList.add('ph')"></div><div class="fbody"><h3>Завдання</h3><p>Батьки, вчитель чи репетитор дають — дитина виконує.</p></div></div>
-      <div class="fcard"><div class="fcover emo" aria-hidden="true"><span>🤝</span></div><div class="fbody"><h3>Друзі й рейтинг</h3><p>Сім'я та друзі, спільна пригода й рейтинг у навчанні та на Арені.</p></div></div>
-      <div class="fcard"><div class="fcover" data-emoji="🏫"><img src="img/klasy.jpg" alt="Мої здібності — предмети класу й сила героя" loading="lazy" onerror="this.closest('.fcover').classList.add('ph')"></div><div class="fbody"><span class="new">Нове</span><h3>1–5 клас</h3><p>Дошкілля, молодша школа й 5 клас. Успіхи з кожного предмета стають силою героя.</p></div></div>
     </div>
   </div>
 </section>
@@ -221,6 +233,7 @@
   <div class="brand">© 2026 SchoolKingdoms™</div>
   <div class="rights">All Rights Reserved.</div>
   <div class="heart">Зроблено з <span aria-hidden="true">❤️</span> для маленьких героїв</div>
+  <a class="foot-link" href="privacy.html">Політика конфіденційності</a>
 </footer>
 
 <audio id="bgm" src="audio/prezentaciya.mp3?v=2" loop preload="auto"></audio>

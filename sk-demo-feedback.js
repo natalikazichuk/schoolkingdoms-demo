@@ -44,6 +44,7 @@
   css.textContent =
     '.skdf-btn{position:fixed;left:12px;bottom:86px;z-index:9998;background:#f2c75c;color:#1f2f5c;border:0;border-radius:999px;'
   + 'padding:9px 14px;font:900 14px Nunito,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer}'
+  + '.skdf-btn.mini{left:6px;padding:9px 10px}.skdf-btn.mini span{display:none}'
   + '.skdf-back{position:fixed;inset:0;z-index:9999;background:rgba(10,20,45,.55);display:flex;align-items:center;justify-content:center;padding:12px}'
   + '.skdf-win{background:#fff;color:#1f2f5c;max-width:460px;width:100%;max-height:90vh;overflow:auto;border-radius:18px;'
   + 'padding:16px 18px;font:600 15px Nunito,system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35)}'
@@ -64,9 +65,46 @@
 
   var btn = document.createElement('button');
   btn.className = 'skdf-btn'; btn.type = 'button';
-  btn.textContent = S.sent ? '💬 Відгук ✓' : '💬 Залишити відгук';
+  btn.setAttribute('aria-label', 'Залишити відгук');
+  function label(){ btn.innerHTML = S.sent ? '💬<span> Відгук ✓</span>' : '💬<span> Залишити відгук</span>'; }
+  label();
   btn.onclick = open;
   (document.body || document.documentElement).appendChild(btn);
+
+  /* Кнопка не має закривати відповіді тесту. На сторінках без прокрутки (ігри, тренажери)
+     піднімаємо її над тим, що натискають або перетягують; де є прокрутка — стоїть на місці. */
+  var BASE = 86, STEP = 8, GAP = 6, held = false;
+  var HIT = 'button,a,input,select,textarea,label,[role="button"],[onclick],.piece,.win';
+  function busy(left, top, w, h){
+    for (var i = 0; i <= 6; i++) for (var j = 0; j <= 4; j++){
+      var els = document.elementsFromPoint(left - GAP + (w + 2 * GAP) * i / 6, top - GAP + (h + 2 * GAP) * j / 4);
+      var e = els[0] === btn ? els[1] : els[0];
+      if (e && (e.closest(HIT) || /pointer|grab|move/.test(getComputedStyle(e).cursor))) return true;
+    }
+    return false;
+  }
+  function spot(mini, max){
+    btn.classList.toggle('mini', mini);
+    var r = btn.getBoundingClientRect();
+    for (var b = BASE; b <= max; b += STEP) if (!busy(r.left, window.innerHeight - b - r.height, r.width, r.height)) return b;
+    return 0;
+  }
+  function place(){
+    if (held || document.hidden || document.querySelector('.skdf-back')) return;
+    var de = document.documentElement, H = window.innerHeight, b = BASE;
+    var fixed = getComputedStyle(de).overflowY === 'hidden' || getComputedStyle(document.body).overflowY === 'hidden' || de.scrollHeight <= H + 2;
+    if (fixed){
+      /* спершу трохи вище з написом; якщо тісно — лише значок 💬 біля краю */
+      b = spot(false, BASE + 90) || spot(true, H * .7) || BASE;
+    } else btn.classList.remove('mini');
+    if (btn.style.bottom !== b + 'px') btn.style.bottom = b + 'px';
+  }
+  /* поки дитина тягне цифру, кнопка не рухається */
+  document.addEventListener('pointerdown', function(){ held = true; }, true);
+  ['pointerup', 'pointercancel'].forEach(function(t){ window.addEventListener(t, function(){ held = false; setTimeout(place, 350); }, true); });
+  window.addEventListener('resize', place);
+  setInterval(place, 700);
+  place();
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function field(q){
@@ -122,7 +160,7 @@
       go.disabled = true; go.textContent = 'Надсилаємо…';
       fetch(SHEET_URL, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
         .then(function(){
-          S.sent = (S.sent || 0) + 1; S.sentAt = Date.now(); save(); btn.textContent = '💬 Відгук ✓';
+          S.sent = (S.sent || 0) + 1; S.sentAt = Date.now(); save(); label();
           back.querySelector('.skdf-win').innerHTML = '<h3>🏆 Дякуємо!</h3><p>Відгук надіслано. '
             + (S.ans.beta === 'Так' ? 'Ми напишемо вам про доступ до бета-версії. ' : '')
             + 'Новини — у групі <a href="' + TG + '" target="_blank" rel="noopener">t.me/schoolkingdoms</a>.</p>'

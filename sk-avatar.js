@@ -239,8 +239,13 @@
   function gridHTML(selected, opt){
     opt = opt||{}; injectCSS();
     var cells = CATALOG.concat(TOTS).map(function(h){ return optCell(tokenOf(h.id), h.name, selected); });
-    if(opt.emojis!==false){ EMOJIS.forEach(function(e){ cells.push(optCell(e, '', selected)); }); }
-    return '<div class="ska-grid">'+cells.join('')+'</div>';
+    var html = '<div class="ska-grid">'+cells.join('')+'</div>';
+    /* бета 16.12: емодзі — окремою сіткою. У спільній перші з них (🦁, 🐯) потрапляли в ряд
+       до високих (3:4) героїв і розтягувалися на їхню висоту — сітка ставала нерівною. */
+    if(opt.emojis!==false){
+      html += '<div class="ska-grid" style="margin-top:10px">'+EMOJIS.map(function(e){ return optCell(e, '', selected); }).join('')+'</div>';
+    }
+    return html;
   }
   function bindGrid(el, cb){
     if(!el) return;

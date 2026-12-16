@@ -195,6 +195,14 @@
      Діє в effective(), тож картка речі й бій показують те саме число; ціна речі не змінюється. */
   var STAT_MUL = { agility: 1.2 };
   function mulOf(stat, f) { return (f || 1) * (STAT_MUL[canon(stat)] || 1); }
+  /* ⚔️ 15.12: урон самої зброї (основна характеристика «Урон» / «Магічний урон» у категорії «Зброя») × WEAPON.mul — бій коротшає.
+     Лише діапазон зброї; «Фіз. Урон» / «Маг. Урон» у % на інших речах не чіпаємо. Симулятор може підміняти SKIT.WEAPON.mul */
+  var WEAPON = { mul: 1.15 };
+  function baseMul(base, f) {
+    var k = canon(base.stat);
+    if (base.category === 'Зброя' && (k === 'damage' || k === 'magicDamage') && WEAPON.mul !== 1) return (f || 1) * WEAPON.mul;
+    return mulOf(base.stat, f);
+  }
   function effective(base, inst) {
     var f = inst.bonus;
     var addStats = (base.addStats || []).map(function (e) {
@@ -207,8 +215,8 @@
       category: base.category,
       grade: base.grade,
       stat: base.stat,
-      valueMin: scaleStat(base.valueMin, mulOf(base.stat, f)),
-      valueMax: scaleStat(base.valueMax, mulOf(base.stat, f)),
+      valueMin: scaleStat(base.valueMin, baseMul(base, f)),
+      valueMax: scaleStat(base.valueMax, baseMul(base, f)),
       consumable: !!base.consumable,
       bonus: f,
       durMax: inst.durMax,
@@ -836,7 +844,7 @@
 
   var SKIT = {
     imagePrompt: imagePrompt, PROMPT_TIERS: PROMPT_TIERS,
-    BONUS_TABLE: BONUS_TABLE,
+    BONUS_TABLE: BONUS_TABLE, WEAPON: WEAPON,
     STAT_MAP: STAT_MAP,
     FLAG_STATS: FLAG_STATS,
     isFlagEntry: isFlagEntry,

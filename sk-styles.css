@@ -193,3 +193,24 @@ body{font-family:'Nunito',sans-serif;color:#fff;min-height:100vh;position:relati
   .lvgrid .lv,.nv-grid .lv{aspect-ratio:16/9;min-height:150px}
   .lv-body{padding:12px 14px}
 }
+
+/* ── Спільний футер-копірайт (index.html, login.html): озеро й зелень, золотий «© … SchoolKingdoms™».
+   Йде одразу за вмістом сторінки; верх і низ розчиняються у фоні сторінки (mask), без різкої смуги. ── */
+.sk-foot{position:relative;z-index:1;margin-top:clamp(10px,2vh,22px);text-align:center;color:#eef4ff;
+  font-family:'Nunito',sans-serif;font-weight:700;line-height:1.5;font-size:.9rem;
+  padding:clamp(40px,7vw,60px) 16px clamp(56px,10vw,90px);
+  background:url(img/footer-bg.webp) center bottom/cover no-repeat;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 34%,#000 100%);
+          mask-image:linear-gradient(180deg,transparent 0,#000 34%,#000 100%)}
+.sk-foot .foot-brand{display:block;color:#ffd54a;font-weight:900;font-size:clamp(1.15rem,3.6vw,1.6rem);letter-spacing:.3px;
+  text-shadow:0 2px 0 #6b4a0c,0 0 14px rgba(255,200,40,.55),0 3px 10px rgba(0,0,0,.6)}
+.sk-foot .rights{display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,28px);
+  margin-top:6px;font-size:clamp(.88rem,2.6vw,1.05rem);color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.sk-foot .rights::before,.sk-foot .rights::after{content:"";width:clamp(36px,12vw,96px);height:6px;flex:none;
+  background:linear-gradient(#fff,#fff) center/100% 2px no-repeat,
+    radial-gradient(circle,#fff 2.5px,transparent 3px) left center/6px 6px no-repeat,
+    radial-gradient(circle,#fff 2.5px,transparent 3px) right center/6px 6px no-repeat;
+  opacity:.9;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.sk-foot .heart{margin-top:10px;color:#e3ecfb;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.sk-foot .foot-link{display:inline-block;margin-top:4px;color:#fff;text-decoration:underline;font-weight:800;
+  text-shadow:0 1px 4px rgba(0,0,0,.8)}
